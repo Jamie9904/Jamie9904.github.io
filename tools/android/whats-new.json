@@ -1,10 +1,9 @@
 {
   "_about": "Shown once on each phone after it installs a new Android update (not on a first install). Replace the list with what this update changes, in plain words, each time an Android update is approved and built.",
   "items": [
-    "With pallets from more than one DC, each row shows its DC, and the filters have a DC filter (All DCs, Vault, Rugby…).",
-    "In the dark, the camera scanner turns the torch on by itself. Tap Torch off if you don’t want it, or turn it off in Settings.",
-    "Changing an LPN in the log now checks it like a new one, and a note says if it doesn’t look right (Undo puts it back).",
-    "The Manifest check’s Excel now shows LOG ONLY and NO MANIFEST in full, without stretching the column.",
-    "A calmer look: orange for the main button on each screen, plainer Settings headings, clearer status icons, and Live read’s buttons now match the camera scanner."
+    "The bar at the bottom (Home, Log, Check, Saved) now shows on Log pallets and Manifest check too, so you can switch between them in one tap. On short phones it steps aside on Log pallets to leave room for the log.",
+    "The app now follows your phone’s light or dark mode. To keep it dark, turn off Follow phone in Settings › Colours (your own colours stay as they are).",
+    "↓ Latest sits in the middle, clear of the remove buttons, and on short screens the pallet count fits on one line.",
+    "In the Manifest check, the summary lists Missing and Log only first, and Export is a lighter button so Check results stands out."
   ]
 }
