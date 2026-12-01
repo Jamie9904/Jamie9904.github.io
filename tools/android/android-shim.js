@@ -172,6 +172,7 @@
     + "#apkDcExp{border:0;margin:12px 0 0;padding:0;min-width:0}#apkDcExp legend{padding:0;font-weight:700;margin-bottom:6px}#apkDcExp .apkopt{font-weight:400;opacity:.8}"
     + ".apkdcgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}.apkdcgrid label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;min-width:0}.apkdcgrid input{width:100%;min-height:44px;box-sizing:border-box}#apkDcExp .note{margin:6px 0 0}"
     + "#flash.apktap{pointer-events:auto;cursor:pointer}"
+    + "html.rd #body button.d{display:inline-flex;align-items:center;justify-content:center}html.rd #body td:last-child{padding-left:10px}"
     + ".apkdctag{display:inline-block;margin-left:8px;padding:1px 7px;border:1px solid var(--line,#35507f);border-radius:999px;font:600 .72rem/1.4 system-ui,sans-serif;color:var(--mu,#9db0d0);vertical-align:middle;white-space:nowrap}"
     + ".apkmaill{display:block;font-weight:700;margin:4px 0}#apkMailTo{width:100%;min-height:46px;box-sizing:border-box}.apkmailr{flex-wrap:wrap;gap:6px;margin:8px 0 0}.apkmailr:empty{display:none}.apkmailc{min-height:40px;max-width:100%;overflow:hidden;text-overflow:ellipsis}.apkmailb{margin-top:10px;flex-wrap:wrap}#apkMailMsg:empty{display:none}"
     + ".apkoldbar{border:1px solid var(--rule,#223a63);border-radius:12px;padding:10px 12px;margin:8px 0}.apkoldbar p{margin:0 0 8px}"
@@ -546,10 +547,26 @@
       const t = document.createElement("span"); t.className = "apkdctag"; t.textContent = g; t.setAttribute("aria-hidden", "true"); b.after(t);
     });
   }
+  /* Follow phone on by default in the Android app (1 Dec 2026): light when the phone is in light mode, navy and orange
+     when it's dark. Done once (lpnapkfollow1), and only while the colours are still the standard navy and orange, so
+     anyone who chose their own colours keeps them; turning Follow phone off afterwards sticks. */
+  function followOnce() {
+    try {
+      if (localStorage.getItem("lpnapkfollow1") || typeof theme === "undefined" || typeof THEME_DEFAULT === "undefined" || typeof applyTheme !== "function") return;
+      localStorage.setItem("lpnapkfollow1", "1");
+      const std = String(theme.bg).toLowerCase() === THEME_DEFAULT.bg && String(theme.ac).toLowerCase() === THEME_DEFAULT.ac;
+      if (std && !theme.follow) { theme = Object.assign({}, theme, { follow: true }); saveTheme(); applyTheme(); if (window.themeSync) window.themeSync(); }
+    } catch (e) {}
+  }
+  window.LPN_APK_FOLLOW1 = followOnce;
+  document.addEventListener("DOMContentLoaded", followOnce);
+  // Each row's remove button: the app's line cross instead of the ✕ character (its label stays "Delete <LPN>").
+  const CROSS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+  function rowIcons() { document.querySelectorAll("#body button.d").forEach(b => { if (b.textContent === "✕") b.innerHTML = CROSS; }); }
   document.addEventListener("DOMContentLoaded", () => {
     if (typeof render !== "function" || render.dcf) return;
     const r0 = render;
-    render = function () { const x = r0.apply(this, arguments); try { if (syncDcFilter()) r0.apply(this, arguments); dcTags(); } catch (e) {} return x; };
+    render = function () { const x = r0.apply(this, arguments); try { if (syncDcFilter()) r0.apply(this, arguments); dcTags(); rowIcons(); } catch (e) {} return x; };
     render.dcf = true;
     // Tapping a total above the table, and Simple view (which hides the filters), clear the DC filter as they do the others.
     document.addEventListener("click", e => { if (e.target && e.target.closest && e.target.closest("#sum .sumbtn")) { const f = $("fltDc"); if (f) f.value = ""; } }, true);
@@ -626,6 +643,8 @@
         }
       } catch (e) {}
       try { if (window.LPN_APK_GLYPHS) window.LPN_APK_GLYPHS($("flash")); } catch (e) {}
+      // On Log pallets the bottom bar sits under the entry bar: the note goes above both.
+      try { const el = $("flash"), nh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--navh")) || 0; if (nh && document.documentElement.classList.contains("apkm-log") && el.style.bottom) el.style.bottom = (parseFloat(el.style.bottom) + nh) + "px"; } catch (e) {}
       return x;
     };
     flashAdded.dc = true;

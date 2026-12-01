@@ -633,7 +633,8 @@ async function shareCmp(C){
 }
 function renderCmp(C){
   const {res,cnt,man,kind}=C;
-  $("cmpSum").innerHTML=(cnt.noman?"<span>⊘ No manifest: <b>"+cnt.noman+"</b></span>":"")+"<span>On manifest: <b>"+man.length+"</b></span><span>✓ Matched: <b>"+cnt.ok+"</b></span><span>✗ Missing (report): <b>"+cnt.missing+"</b></span><span>⚠ On log only (book in): <b>"+cnt.book+"</b></span>"+(C.noLpn?"<span>No LPN (check by hand): <b>"+C.noLpn+"</b></span>":"");
+  // What to act on first: missing, log only, no manifest; then matched and the manifest total.
+  $("cmpSum").innerHTML="<span>✗ Missing (report): <b>"+cnt.missing+"</b></span><span>⚠ On log only (book in): <b>"+cnt.book+"</b></span>"+(cnt.noman?"<span>⊘ No manifest: <b>"+cnt.noman+"</b></span>":"")+"<span>✓ Matched: <b>"+cnt.ok+"</b></span><span>On manifest: <b>"+man.length+"</b></span>"+(C.noLpn?"<span>No LPN (check by hand): <b>"+C.noLpn+"</b></span>":"");
   const box=$("cmpRes");box.hidden=false;box.innerHTML="";
   if(feat("shareMissing")){
   const sh=document.createElement("div");sh.className="row";sh.style.margin="0 0 8px";
@@ -936,6 +937,7 @@ $("cmpPrn").onclick=async()=>{
 };
 $("cmpMail").onclick=()=>emailVia($("cmpGo").onclick,"cmpMsg");
 $("cmpToggle").onclick=()=>{
+  if(document.documentElement.classList.contains("cmponly"))return; // the only thing on the page: it stays open
   fillCmpHist();
   const open=$("cmpBody").hidden;
   $("cmpBody").hidden=!open;$("cmpToggle").setAttribute("aria-expanded",open?"true":"false");

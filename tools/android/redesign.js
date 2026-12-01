@@ -192,12 +192,15 @@
     // The bar at the bottom of Home
     const nav = document.createElement("nav"); nav.id = "rdNav"; nav.setAttribute("aria-label", "Main");
     const navB = (label, ic, fn, cur) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = "<span>" + svg(ic) + "</span>" + label; b.onclick = fn; if (cur) b.setAttribute("aria-current", "page"); nav.appendChild(b); return b; };
-    navB("Home", IC.home, () => LPN_APK_MODE("menu"), true);
-    if (has("palletLog")) navB("Log", IC.list, () => LPN_APK_MODE("log"));
-    if (has("manifestCheck")) navB("Check", IC.check, () => LPN_APK_MODE("cmp"));
+    navB("Home", IC.home, () => LPN_APK_MODE("menu"), true).dataset.m = "menu";
+    if (has("palletLog")) navB("Log", IC.list, () => LPN_APK_MODE("log")).dataset.m = "log";
+    if (has("manifestCheck")) navB("Check", IC.check, () => LPN_APK_MODE("cmp")).dataset.m = "cmp";
     navB("Saved", IC.folder, () => openHelp("history", "Saved deliveries"));
     nav.style.gridTemplateColumns = "repeat(" + nav.children.length + ",minmax(0,1fr))";
     document.body.appendChild(nav);
+    // The bar's height (it grows with the text size and the gesture bar), for what sits above it on Log and Check.
+    const navH = () => H.style.setProperty("--navh", (getComputedStyle(nav).display === "none" ? 0 : nav.offsetHeight) + "px");
+    if (window.ResizeObserver) new ResizeObserver(navH).observe(nav); navH();
     new MutationObserver(updHome).observe($("apkGoLogT"), { childList: true, characterData: true, subtree: true });
     updHome();
   }
@@ -539,6 +542,33 @@
   ].join("");
   document.head.appendChild(css2);
 
+  /* The bottom bar on every top page (Home, Log, Check), marking the one you're on; on Log the entry bar sits just
+     above it, and on Check the action bar does (1 Dec 2026). */
+  function syncNav() {
+    const nav = $("rdNav"); if (!nav) return; const m = typeof LPN_APK_MODE === "function" ? LPN_APK_MODE() : "menu";
+    nav.querySelectorAll("button[data-m]").forEach(b => { if (b.dataset.m === m) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    requestAnimationFrame(() => H.style.setProperty("--navh", (getComputedStyle(nav).display === "none" ? 0 : nav.offsetHeight) + "px"));
+  }
+  window.LPN_APK_SYNCNAV = syncNav;
+  const css4 = document.createElement("style");
+  css4.textContent = [
+    "html.rd.apkm-log #rdNav,html.rd.apkm-cmp #rdNav{display:grid}",
+    // Short screens (under 700 px): on Log pallets the entry bar needs the room, so the bar steps aside there
+    "@media (max-height:699px){html.rd.apkm-log #rdNav{display:none}}",
+    "html.rd.apkm-log #rdNav,html.rd.apkm-cmp #rdNav{padding-top:4px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}html.rd.apkm-log #rdNav button,html.rd.apkm-cmp #rdNav button{min-height:52px}",
+    "html.rd.apkm-log .card.entry{bottom:var(--navh,0px)!important;padding-bottom:10px!important;box-shadow:0 -8px 20px rgba(0,0,0,.28)!important}",
+    "html.rd.apkm-log{scroll-padding-bottom:calc(var(--dockh,220px) + var(--navh,0px) + 12px)}html.rd.apkm-log.haslatest{scroll-padding-bottom:calc(var(--dockh,220px) + var(--navh,0px) + 72px)}",
+    "html.rd.apkm-log .tolatest{bottom:calc(var(--dockh,220px) + var(--navh,0px) + 14px)!important}",
+    "html.rd.apkm-log #undoBar{bottom:calc(var(--dockh,220px) + var(--navh,0px) + 10px)!important}",
+    "html.rd.apkm-log main{padding-bottom:calc(var(--navh,0px) + 16px)}",
+    "html.rd.apkm-cmp #cmpBody>.act{bottom:var(--navh,0px)!important;padding-bottom:12px!important}html.rd.apkm-cmp main{padding-bottom:calc(var(--navh,0px) + 16px)}",
+    // ↓ Latest in the middle, clear of each row's remove button on the right
+    "html.rd .tolatest{right:auto!important;left:50%!important;transform:translateX(-50%)}",
+    // Short screens: the count card on one line (number, then the type totals), so more of the log shows
+    "@media (max-height:760px){html.rd.apkm-log #logCard #sum{grid-template-columns:auto repeat(3,minmax(0,1fr));column-gap:8px;padding:10px 12px}html.rd.apkm-log #sum>span:first-child{grid-row:1/span 2}html.rd.apkm-log #sum>span:first-child b{font-size:2rem}html.rd.apkm-log #sum .sumbtn{min-height:32px;padding:2px 6px;font-size:.9rem}}"
+  ].join("");
+  document.head.appendChild(css4);
+
   /* Polish (26 Nov 2026): orange for the one main action on each screen (Carry on scanning, Live scan, Check results,
      Excel in its sheet); other buttons are dark with an orange icon. Settings labels in sentence case. Bold kept for
      titles and the big numbers (the app's font comes in regular and bold only); secondary text regular. */
@@ -648,7 +678,7 @@
     if (typeof applySimple === "function" && !applySimple.rd) { const a = applySimple; applySimple = function () { const x = a.apply(this, arguments); try { syncBar(); syncEntry(); } catch (e) {} return x; }; applySimple.rd = true; }
     const pb = $("panelBody"); if (pb) new MutationObserver(() => { try { groupPanel(); } catch (e) {} }).observe(pb, { childList: true });
     const was = window.LPN_APK_MODE;
-    window.LPN_APK_MODE = m => { const r = was(m); if (m && m !== "log") setSearch(false); if (m) { closeDel(); updHome(); syncSteps(); } return r; };
+    window.LPN_APK_MODE = m => { const r = was(m); if (m && m !== "log") setSearch(false); if (m) { closeDel(); updHome(); syncSteps(); syncNav(); } return r; };
     const nb = $("rdNav"), mn = document.querySelector("main");
     if (nb && mn) new MutationObserver(() => { if (!mn.dataset.rdInert) nb.inert = mn.inert; }).observe(mn, { attributes: true, attributeFilter: ["inert"] });
   }
