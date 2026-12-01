@@ -658,10 +658,11 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     out.log = getComputedStyle(nav).display + "|" + cur() + "|" + (nh === Math.round(nav.getBoundingClientRect().height) + "px" && getComputedStyle(document.querySelector(".card.entry")).bottom === nh);
     LPN_APK_MODE("cmp"); await wait(80); const act = document.querySelector("#cmpBody>.act").getBoundingClientRect(); out.cmp = getComputedStyle(nav).display + "|" + cur() + "|" + (act.bottom <= nav.getBoundingClientRect().top + 2);
     LPN_APK_MODE("menu"); await wait(50); out.menu = cur();
+    document.documentElement.classList.remove("apkm-menu"); document.documentElement.classList.add("apkm-cmp"); await wait(50); out.byClass = cur(); LPN_APK_MODE("menu"); await wait(50);
     LPN_APK_MODE("log"); await wait(50); const tb = document.getElementById("toLatest"), wasH = tb.hidden; tb.hidden = false; const tl = getComputedStyle(tb); out.latest = Math.abs(parseFloat(tl.left) - innerWidth / 2) < 2; tb.hidden = wasH;
     out.cross = !!document.querySelector("#body button.d svg") && document.querySelector("#body button.d").getAttribute("aria-label").startsWith("Delete ");
     rows = keep; save(); render(); LPN_APK_MODE("menu"); return out; });
-  check("the bottom bar shows on Home, Log and Check, marking the page you're on, with the entry bar and Check's action bar just above it", s.log === "grid|Log|true" && /^grid\|Check\|true$/.test(s.cmp) && s.menu === "Home", s);
+  check("the bottom bar shows on Home, Log and Check, marking the page you're on, with the entry bar and Check's action bar just above it", s.log === "grid|Log|true" && /^grid\|Check\|true$/.test(s.cmp) && s.menu === "Home" && s.byClass === "Check", s);
   check("↓ Latest sits in the middle (clear of the remove buttons), and each row's remove button is a line cross labelled Delete <LPN>", s.latest && s.cross, s);
   // Follow phone on by default, once, only while the colours are the standard ones.
   s = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), out = { on: !!theme.follow, flag: localStorage.getItem("lpnapkfollow1") };

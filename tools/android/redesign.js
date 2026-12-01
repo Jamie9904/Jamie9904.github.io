@@ -201,6 +201,7 @@
     // The bar's height (it grows with the text size and the gesture bar), for what sits above it on Log and Check.
     const navH = () => H.style.setProperty("--navh", (getComputedStyle(nav).display === "none" ? 0 : nav.offsetHeight) + "px");
     if (window.ResizeObserver) new ResizeObserver(navH).observe(nav); navH();
+    new MutationObserver(() => syncNav()).observe(H, { attributes: true, attributeFilter: ["class"] }); syncNav();
     new MutationObserver(updHome).observe($("apkGoLogT"), { childList: true, characterData: true, subtree: true });
     updHome();
   }
@@ -545,7 +546,8 @@
   /* The bottom bar on every top page (Home, Log, Check), marking the one you're on; on Log the entry bar sits just
      above it, and on Check the action bar does (1 Dec 2026). */
   function syncNav() {
-    const nav = $("rdNav"); if (!nav) return; const m = typeof LPN_APK_MODE === "function" ? LPN_APK_MODE() : "menu";
+    // The page from the html class (apkm-menu/log/cmp), which every way of switching sets (buttons, Back, shortcuts, intents).
+    const nav = $("rdNav"); if (!nav) return; const m = H.classList.contains("apkm-log") ? "log" : H.classList.contains("apkm-cmp") ? "cmp" : "menu";
     nav.querySelectorAll("button[data-m]").forEach(b => { if (b.dataset.m === m) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     requestAnimationFrame(() => H.style.setProperty("--navh", (getComputedStyle(nav).display === "none" ? 0 : nav.offsetHeight) + "px"));
   }
