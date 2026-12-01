@@ -220,8 +220,8 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     out.nav = [...document.querySelectorAll("#rdNav button")].map(b => b.textContent).join(","); out.navOnMenu = vis(document.getElementById("rdNav"));
     document.querySelectorAll("#rdNav button")[1].click(); await wait(50); out.navLog = LPN_APK_MODE(); out.navOnLog = vis(document.getElementById("rdNav"));
     document.getElementById("expect").value = ""; save(); return out; });
-  check("Home shows the delivery in progress as a big count with the type split, and a bar at the bottom (only on Home) for Home, Log, Check and Saved",
-    s.num === "5" && s.numL === "pallets of 8 expected" && s.bar === 4 && /BB 2.*FMCG 1.*FPP 1.*Mixed 1/.test(s.leg) && s.date && s.nav === "Home,Log,Check,Saved" && s.navOnMenu && s.navLog === "log" && !s.navOnLog, s);
+  check("Home shows the delivery in progress as a big count with the type split, and a bar at the bottom for Home, Log, Check and Saved (also on Log and Check)",
+    s.num === "5" && s.numL === "pallets of 8 expected" && s.bar === 4 && /BB 2.*FMCG 1.*FPP 1.*Mixed 1/.test(s.leg) && s.date && s.nav === "Home,Log,Check,Saved" && s.navOnMenu && s.navLog === "log" && s.navOnLog, s);
   s = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), vis = e => !!e && e.getClientRects().length > 0, N = window.Capacitor.Plugins.LpnNative, out = {};
     LPN_APK_MODE("log"); await wait(30);
     out.bar = ["rdSearch", "rdExport", "rdMenuBtn"].map(i => vis(document.getElementById(i))); out.flt = vis(document.querySelector("#logCard .flt"));
@@ -658,7 +658,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     out.log = getComputedStyle(nav).display + "|" + cur() + "|" + (nh === Math.round(nav.getBoundingClientRect().height) + "px" && getComputedStyle(document.querySelector(".card.entry")).bottom === nh);
     LPN_APK_MODE("cmp"); await wait(80); const act = document.querySelector("#cmpBody>.act").getBoundingClientRect(); out.cmp = getComputedStyle(nav).display + "|" + cur() + "|" + (act.bottom <= nav.getBoundingClientRect().top + 2);
     LPN_APK_MODE("menu"); await wait(50); out.menu = cur();
-    LPN_APK_MODE("log"); await wait(50); const tl = getComputedStyle(document.getElementById("toLatest")); out.latest = Math.abs(parseFloat(tl.left) - innerWidth / 2) < 2;
+    LPN_APK_MODE("log"); await wait(50); const tb = document.getElementById("toLatest"), wasH = tb.hidden; tb.hidden = false; const tl = getComputedStyle(tb); out.latest = Math.abs(parseFloat(tl.left) - innerWidth / 2) < 2; tb.hidden = wasH;
     out.cross = !!document.querySelector("#body button.d svg") && document.querySelector("#body button.d").getAttribute("aria-label").startsWith("Delete ");
     rows = keep; save(); render(); LPN_APK_MODE("menu"); return out; });
   check("the bottom bar shows on Home, Log and Check, marking the page you're on, with the entry bar and Check's action bar just above it", s.log === "grid|Log|true" && /^grid\|Check\|true$/.test(s.cmp) && s.menu === "Home", s);
