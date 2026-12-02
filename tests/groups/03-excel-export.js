@@ -92,6 +92,27 @@ module.exports = async ({ browser, URL0 }) => {
     && s.head === "⊘ No manifest received (3)" && s.row === "Rugby: 3 pallets on the log" && s.share === "No manifest received: Rugby (3 pallets)", s);
   check("No manifest goes on the Excel (each pallet's result, the summary count and which DCs), and Count as log only puts a DC back to log only until Clear",
     s.xlRow === "⊘ NO MANIFEST" && s.xlSum === 3 && s.xlFrom === "Rugby" && s.after === "VLT003977038,RBY006291167,IM00012345678,RBY006291168|0" && s.clear === 0, s);
+  // Found by hand (a missing pallet that turned up) and the same LPN more than once on the manifest.
+  s = await p.evaluate(async () => {
+    window.__wb = null; const out = {};
+    document.getElementById("cmpLogNums").value = ["VLT003977037", "QUB001899182"].join("\n");
+    document.getElementById("cmpNums").value = ["VLT003977037", "V0013323651", "QUB001899182", "qub001899182", "V0013323652"].join("\n");
+    document.getElementById("cmpCheck").click(); await new Promise(r => setTimeout(r, 50));
+    const res = document.getElementById("cmpRes");
+    out.dup = (res.querySelector("h3.dp") || {}).textContent + "|" + cmpData().man.length;
+    const fb = [...res.querySelectorAll(".ri button")].find(b => b.getAttribute("aria-label") === "Found V0013323651 by hand"); fb.click(); await new Promise(r => setTimeout(r, 50));
+    const C = cmpData(); out.cnt = C.cnt.ok + "," + C.cnt.missing + "," + C.cnt.found; out.head = (document.getElementById("cmpRes").querySelector("h3.fd") || {}).textContent;
+    out.share = cmpShareText(C).split("\n").filter(l => /^Matched|more than once/.test(l)).join("|");
+    await document.getElementById("cmpGo").onclick();
+    const ws = window.__wb.sheets.find(w => /Manifest/.test(w.name)), val = (k, c) => ws.rows[k]._c[c] && ws.rows[k]._c[c].value, ks = Object.keys(ws.rows);
+    const fk = ks.find(k => val(k, 2) === "V0013323651"); out.xl = val(fk, 4) + "|" + val(fk, 5) + "|" + val(ks.find(k => val(k, 7) === "On manifest more than once"), 8);
+    [...document.getElementById("cmpRes").querySelectorAll(".ri button")].find(b => /not found after all/.test(b.getAttribute("aria-label"))).click();
+    out.undo = cmpData().cnt.found; cmpFound.add("V0013323652"); document.getElementById("cmpClear").click(); out.clear = cmpFound.size; return out;
+  });
+  check("a missing pallet tapped Found counts as matched (found by hand on screen, the shared list and the Excel), Not found undoes it and Clear forgets it",
+    s.cnt === "3,1,1" && s.head === "✓ Found by hand (1)" && /^Matched: 3 of 4 on the manifest \(1 found by hand: V0013323651\)/.test(s.share) && /^By hand\|✓ FOUND BY HAND\|/.test(s.xl) && s.undo === 0 && s.clear === 0, s);
+  check("an LPN listed more than once on the manifest is counted once and pointed out on screen, in the shared list and on the Excel",
+    s.dup === "⚠ On the manifest more than once (1)|4" && /On the manifest more than once: QUB001899182/.test(s.share) && /\|QUB001899182$/.test(s.xl), s);
   s = await p.evaluate(() => ({ note: document.getElementById("expNote").textContent, next: !document.getElementById("nextBar").hidden }));
   check("export is noted and a new delivery is offered", /Exported at \d\d:\d\d/.test(s.note) && s.next, s);
   await p.click("#nextNew");

@@ -64,6 +64,12 @@ public class ScanActivity extends AppCompatActivity {
     // The torch comes on by itself when the picture stays too dark to read a label (Settings › Android app can turn
     // this off); once the torch button has been used, it's left to the user.
     static volatile boolean sAutoTorch = true;
+    // Night mode (Settings › Android app): the picture around the aiming frame much darker and the screen dimmer, so the
+    // screen's glare doesn't reflect off shrink-wrap in a dark trailer.
+    static volatile boolean sNight = false;
+    // Pinch to zoom: once the picture has been pinched, the automatic zoom leaves it alone until the scanner closes.
+    private volatile boolean userZoom = false;
+    private boolean pinching = false;
     private long darkSince = 0, lightAt = 0;
     private String closeReason = "done";
     private static final String[] TYPES = { "BB", "FMCG", "FPP", "Mixed" };
@@ -106,7 +112,7 @@ public class ScanActivity extends AppCompatActivity {
         status = new TextView(this);
         status.setTextColor(Color.WHITE);
         status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-        status.setText("Line the barcode up in the frame. Tap the picture to focus.");
+        status.setText("Line the barcode up in the frame. Tap the picture to focus, pinch to zoom.");
         status.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);
         strip.addView(status);
         // Pallets per DC so far ("Rugby 12 · Vault 8"), from the page.
@@ -170,6 +176,10 @@ public class ScanActivity extends AppCompatActivity {
         row.addView(done, gap(new LinearLayout.LayoutParams(0, dp(52), 1f)));
         panel.addView(row);
         frame = new FrameView(this, strip, panel, getResources().getDisplayMetrics().density);
+        if (sNight) {
+            frame.night();
+            WindowManager.LayoutParams wl = getWindow().getAttributes(); wl.screenBrightness = 0.25f; getWindow().setAttributes(wl);
+        }
         root.addView(frame, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         root.addView(strip, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
         root.addView(panel, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
@@ -192,7 +202,19 @@ public class ScanActivity extends AppCompatActivity {
         strip.addOnLayoutChangeListener(redraw);
         panel.addOnLayoutChangeListener(redraw);
         setContentView(root);
+        android.view.ScaleGestureDetector pinch = new android.view.ScaleGestureDetector(this, new android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            @Override public boolean onScaleBegin(android.view.ScaleGestureDetector d) { pinching = true; return camera != null; }
+            @Override public boolean onScale(android.view.ScaleGestureDetector d) {
+                if (camera == null || camera.getCameraInfo().getZoomState().getValue() == null) return false;
+                androidx.camera.core.ZoomState z = camera.getCameraInfo().getZoomState().getValue();
+                float r = Math.max(z.getMinZoomRatio(), Math.min(z.getMaxZoomRatio(), z.getZoomRatio() * d.getScaleFactor()));
+                userZoom = true; camera.getCameraControl().setZoomRatio(r); return true;
+            }
+        });
         preview.setOnTouchListener((v, e) -> {
+            pinch.onTouchEvent(e);
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) pinching = false;
+            if (pinching || e.getPointerCount() > 1) return true;
             if (e.getAction() == MotionEvent.ACTION_UP && camera != null) {
                 MeteringPoint p = preview.getMeteringPointFactory().createPoint(e.getX(), e.getY());
                 camera.getCameraControl().startFocusAndMetering(new FocusMeteringAction.Builder(p).build());
@@ -222,6 +244,7 @@ public class ScanActivity extends AppCompatActivity {
             line.setStyle(android.graphics.Paint.Style.STROKE);
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
+        void night() { dim.setColor(Color.parseColor("#E0000000")); invalidate(); }
         void flash(int c) {
             colour = c; invalidate();
             postDelayed(() -> { colour = Color.WHITE; invalidate(); }, 650);
@@ -280,7 +303,7 @@ public class ScanActivity extends AppCompatActivity {
                 if (camera.getCameraInfo().getZoomState().getValue() != null) max = camera.getCameraInfo().getZoomState().getValue().getMaxZoomRatio();
                 final Camera cam = camera;
                 BarcodeScannerOptions.Builder o = new BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS);
-                if (max > 1f) o.setZoomSuggestionOptions(new ZoomSuggestionOptions.Builder(ratio -> { cam.getCameraControl().setZoomRatio(ratio); return true; }).setMaxSupportedZoomRatio(max).build());
+                if (max > 1f) o.setZoomSuggestionOptions(new ZoomSuggestionOptions.Builder(ratio -> { if (userZoom) return false; cam.getCameraControl().setZoomRatio(ratio); return true; }).setMaxSupportedZoomRatio(max).build());
                 scanner = BarcodeScanning.getClient(o.build());
             } catch (Exception e) { closeReason = "error"; finish(); }
         }, ContextCompat.getMainExecutor(this));

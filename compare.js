@@ -543,7 +543,7 @@ function showPfxAdd(){
     box.appendChild(b);
   });
 }
-$("cmpClear").onclick=()=>{cmpForgetPhotos();cmpNoManKeep.clear();$("cmpNotes").value="";saveCmpNotes();cmpTrailer="";logSrc=null;logPdfSrc=null;logSheets=null;$("cmpNums").value="";$("cmpLogNums").value="";$("cmpLogName").textContent="";$("cmpSum").innerHTML="";$("cmpRes").hidden=true;$("cmpRes").innerHTML="";cmpMsg("")};
+$("cmpClear").onclick=()=>{cmpForgetPhotos();cmpNoManKeep.clear();cmpFound.clear();$("cmpNotes").value="";saveCmpNotes();cmpTrailer="";logSrc=null;logPdfSrc=null;logSheets=null;$("cmpNums").value="";$("cmpLogNums").value="";$("cmpLogName").textContent="";$("cmpSum").innerHTML="";$("cmpRes").hidden=true;$("cmpRes").innerHTML="";cmpMsg("")};
 /* Which DC a pallet comes from, by its LPN prefix (the letters before the numbers). Each DC has its own prefixes, with
    an extra one for its FPP pallets. A prefix not listed here counts as a DC of its own. */
 const DCS={Vault:["VLT","V"],Runcorn:["RUN","R"],Qube:["QUB","Q"],Rugby:["RBY","IM"]};
@@ -577,24 +577,31 @@ function cmpByDc(C){
 const dcResText=(o,sep)=>{const p=[],bad=o.missing+o.book+o.noman;if(o.noman)p.push("no manifest ("+o.noman+" on the log)");if(o.missing)p.push(o.missing+" missing");if(o.book)p.push(o.book+" extra");if(o.ok)p.push(bad?o.ok+" matched":o.ok===1?"1 matched":"all "+o.ok+" matched");return p.join(sep||" · ")};
 // DCs whose pallets were said to be on the manifest after all (Count as log only), until Clear.
 const cmpNoManKeep=new Set();
+// Missing pallets marked as found by hand (for example at the back of the trailer), by LPN, until Clear: they count as
+// matched, and the results, Excel, PDF and shared list say they were found by hand.
+const cmpFound=new Set();
 function cmpData(){
   const lines=id=>$(id).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
   const uniq=a=>{const seen=new Set();return a.filter(x=>{const k=norm(x);if(!k||seen.has(k))return false;seen.add(k);return true})};
   // Pallets logged with no LPN can't be matched to the manifest: they're counted and shown on their own.
-  const allLog=uniq(lines("cmpLogNums")),noLpn=allLog.filter(isNoLpn).length,logList=allLog.filter(x=>!isNoLpn(x)),man=uniq(lines("cmpNums"));
+  const allLog=uniq(lines("cmpLogNums")),noLpn=allLog.filter(isNoLpn).length,logList=allLog.filter(x=>!isNoLpn(x)),manAll=lines("cmpNums"),man=uniq(manAll);
+  // The same LPN more than once on the manifest (usually a typing mistake on the supplier's side): counted once, and listed.
+  const mc={};manAll.forEach(x=>{const k=norm(x);if(k)mc[k]=(mc[k]||0)+1});
+  const dups=man.filter(x=>mc[norm(x)]>1).map(x=>({n:x,times:mc[norm(x)]}));
   if(!logList.length&&!noLpn){cmpMsg("Add the LPN log first: use the current log, a saved delivery, an uploaded file or a photo of the printed copy.");return null}
   if(!man.length){cmpMsg("Add manifest photos or type the manifest numbers first.");return null}
   const ms=new Set(man.map(norm)),ls=new Set(logList.map(norm));
   const res=[];
-  man.forEach(n=>res.push({n,man:true,log:ls.has(norm(n))}));
+  man.forEach(n=>{const log=ls.has(norm(n));res.push({n,man:true,log,found:!log&&cmpFound.has(norm(n))})});
   // A DC with pallets on the log but none at all on the manifest didn't send its manifest: those pallets are "No
   // manifest", not "log only" (unless that was turned off for it with Count as log only).
   const manDcs=new Set(man.map(dcOf).filter(Boolean));
   logList.forEach(n=>{if(!ms.has(norm(n))){const dc=dcOf(n);res.push({n,man:false,log:true,nm:dc&&!manDcs.has(dc)&&!cmpNoManKeep.has(dc)?dc:""})}});
-  const kind=x=>x.man&&x.log?"ok":x.man?"missing":x.nm?"noman":"book";
+  const kind=x=>x.man&&(x.log||x.found)?"ok":x.man?"missing":x.nm?"noman":"book";
   const cnt={ok:0,missing:0,book:0,noman:0,noLpn:noLpn};res.forEach(x=>cnt[kind(x)]++);
   const nmDcs=[];res.forEach(x=>{if(kind(x)!=="noman")return;const g=nmDcs.find(d=>d.dc===x.nm);if(g)g.n++;else nmDcs.push({dc:x.nm,n:1})});
-  return {logList,man,res,cnt,kind,noLpn,nmDcs};
+  cnt.found=res.filter(x=>x.found).length;
+  return {logList,man,res,cnt,kind,noLpn,nmDcs,dups};
 }
 function replaceLine(id,old,nv){
   const k=norm(old);
@@ -609,6 +616,7 @@ const cmpNotes=()=>String(($("cmpNotes")||{}).value||"").replace(/\s+/g," ").tri
 const saveCmpNotes=()=>{try{const v=$("cmpNotes").value;if(v.trim())localStorage.setItem("lpncmpnotes",v.slice(0,500));else localStorage.removeItem("lpncmpnotes")}catch(e){}};
 try{const v=localStorage.getItem("lpncmpnotes");if(v&&$("cmpNotes"))$("cmpNotes").value=String(v).slice(0,500)}catch(e){}
 if($("cmpNotes"))$("cmpNotes").addEventListener("input",saveCmpNotes);
+const dupText=a=>a.map(d=>d.n+(d.times>2?" ("+d.times+" times)":"")).join(", ");
 const nmText=a=>a.map(d=>d.dc+" ("+d.n+(d.n===1?" pallet":" pallets")+")").join(", ");
 function cmpShareText(C){
   const {res,cnt,man,kind}=C,d=$("cmpDate").value;
@@ -617,7 +625,8 @@ function cmpShareText(C){
     "Missing from the log ("+miss.length+"): "+(miss.join(", ")||"none"),
     "On the log only, to book in ("+book.length+"): "+(book.join(", ")||"none"),
     ...(C.nmDcs&&C.nmDcs.length?["No manifest received: "+nmText(C.nmDcs)]:[]),
-    "Matched: "+cnt.ok+" of "+man.length+" on the manifest",
+    "Matched: "+cnt.ok+" of "+man.length+" on the manifest"+(cnt.found?" ("+cnt.found+" found by hand: "+res.filter(x=>x.found).map(x=>x.n).join(", ")+")":""),
+    ...(C.dups&&C.dups.length?["On the manifest more than once: "+dupText(C.dups)]:[]),
     ...(cmpByDc(C).length?["By DC: "+cmpByDc(C).map(o=>o.dc+": "+dcResText(o,", ")).join("; ")]:[])].concat(C.noLpn?["Pallets with no LPN (check by hand): "+C.noLpn]:[]).concat(cmpNotes()?["Notes: "+cmpNotes()]:[]).join("\n");
 }
 async function shareCmp(C){
@@ -634,14 +643,14 @@ async function shareCmp(C){
 function renderCmp(C){
   const {res,cnt,man,kind}=C;
   // What to act on first: missing, log only, no manifest; then matched and the manifest total.
-  $("cmpSum").innerHTML="<span>✗ Missing (report): <b>"+cnt.missing+"</b></span><span>⚠ On log only (book in): <b>"+cnt.book+"</b></span>"+(cnt.noman?"<span>⊘ No manifest: <b>"+cnt.noman+"</b></span>":"")+"<span>✓ Matched: <b>"+cnt.ok+"</b></span><span>On manifest: <b>"+man.length+"</b></span>"+(C.noLpn?"<span>No LPN (check by hand): <b>"+C.noLpn+"</b></span>":"");
+  $("cmpSum").innerHTML="<span>✗ Missing (report): <b>"+cnt.missing+"</b></span><span>⚠ On log only (book in): <b>"+cnt.book+"</b></span>"+(cnt.noman?"<span>⊘ No manifest: <b>"+cnt.noman+"</b></span>":"")+"<span>✓ Matched: <b>"+cnt.ok+"</b>"+(cnt.found?" ("+cnt.found+" by hand)":"")+"</span><span>On manifest: <b>"+man.length+"</b></span>"+(C.noLpn?"<span>No LPN (check by hand): <b>"+C.noLpn+"</b></span>":"");
   const box=$("cmpRes");box.hidden=false;box.innerHTML="";
   if(feat("shareMissing")){
   const sh=document.createElement("div");sh.className="row";sh.style.margin="0 0 8px";
   const sb=document.createElement("button");sb.type="button";sb.id="cmpShare";sb.textContent="Share missing list";
   sb.onclick=()=>shareCmp(C);sh.appendChild(sb);box.appendChild(sh);testNote("shareMissing",box);
   }
-  const mk=(title,cls,items,src,hint)=>{
+  const mk=(title,cls,items,src,hint,found)=>{
     const h=document.createElement("h3");h.className=cls;h.textContent=title+" ("+items.length+")";box.appendChild(h);
     const note=document.createElement("div");note.className="note";note.style.margin="0 0 4px";note.textContent=items.length?hint:"None";box.appendChild(note);
     items.forEach(x=>{
@@ -658,10 +667,27 @@ function renderCmp(C){
         inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();fin(true)}else if(e.key==="Escape")fin(false)};
       };
       del.onclick=()=>{replaceLine(src,x.n,"");refreshCmp()};
-      row.append(l,fix,del);box.appendChild(row);
+      if(found){const fb=document.createElement("button");fb.type="button";fb.textContent="Found";fb.setAttribute("aria-label","Found "+x.n+" by hand");
+        fb.onclick=()=>{cmpFound.add(norm(x.n));refreshCmp()};row.append(l,fb,fix,del)}
+      else row.append(l,fix,del);
+      box.appendChild(row);
     });
   };
-  mk("✗ Missing from the log","m",res.filter(x=>kind(x)==="missing"),"cmpNums","On the manifest but not in your log: report these. If one was misread, tap Fix.");
+  mk("✗ Missing from the log","m",res.filter(x=>kind(x)==="missing"),"cmpNums","On the manifest but not in your log: report these. If one was misread, tap Fix. If it turned up (for example at the back of the trailer), tap Found.",true);
+  const fd=res.filter(x=>x.found);
+  if(fd.length){
+    const h=document.createElement("h3");h.className="fd";h.textContent="✓ Found by hand ("+fd.length+")";box.appendChild(h);
+    const note=document.createElement("div");note.className="note";note.style.margin="0 0 4px";note.textContent="Counted as matched. They aren’t in your log, so add them there too if they’re being booked in.";box.appendChild(note);
+    fd.forEach(x=>{const row=document.createElement("div");row.className="ri";
+      const l=document.createElement("span");l.className="l";l.textContent=x.n;
+      const b=document.createElement("button");b.type="button";b.textContent="Not found";b.setAttribute("aria-label",x.n+": not found after all");
+      b.onclick=()=>{cmpFound.delete(norm(x.n));refreshCmp()};row.append(l,b);box.appendChild(row)});
+  }
+  if(C.dups.length){
+    const h=document.createElement("h3");h.className="dp";h.textContent="⚠ On the manifest more than once ("+C.dups.length+")";box.appendChild(h);
+    const note=document.createElement("div");note.className="note";note.style.cssText="margin:0 0 8px;overflow-wrap:anywhere";
+    note.textContent="Usually a typing mistake on the supplier’s side, so check their manifest. Each is counted once: "+dupText(C.dups);box.appendChild(note);
+  }
   if(C.nmDcs.length){
     const h=document.createElement("h3");h.className="nm";h.textContent="⊘ No manifest received ("+cnt.noman+")";box.appendChild(h);
     const note=document.createElement("div");note.className="note";note.style.margin="0 0 4px";
@@ -680,7 +706,7 @@ function renderCmp(C){
   const ok=res.filter(x=>kind(x)==="ok");
   const det=document.createElement("details");
   const sm=document.createElement("summary");sm.textContent="✓ Matched ("+ok.length+")";det.appendChild(sm);
-  const ml=document.createElement("div");ml.className="note";ml.style.cssText="margin:0;overflow-wrap:anywhere";ml.textContent=ok.map(x=>x.n).join(", ")||"None";det.appendChild(ml);
+  const ml=document.createElement("div");ml.className="note";ml.style.cssText="margin:0;overflow-wrap:anywhere";ml.textContent=ok.map(x=>x.n+(x.found?" (found by hand)":"")).join(", ")||"None";det.appendChild(ml);
   box.appendChild(det);
 }
 function setLogFrom(list,rowsArr,d,recv,label,trailer){
@@ -729,10 +755,11 @@ $("cmpGo").onclick=async()=>{
     while(wb.getWorksheet(tab))tab="Manifest Check "+(tn++);
     const ws=wb.addWorksheet(tab);
     const lpnW=xlLpnWidth(res.map(x=>x.n),21);
-    const ST={ok:{t:"✓ Matched",f:null},missing:{t:"✗ MISSING",f:"FFA6A6A6"},book:{t:"⚠ LOG ONLY",f:"FFD0D0D0"},noman:{t:"⊘ NO MANIFEST",f:"FFE4E4E4"}};
+    const ST={ok:{t:"✓ Matched",f:null},found:{t:"✓ FOUND BY HAND",f:null},missing:{t:"✗ MISSING",f:"FFA6A6A6"},book:{t:"⚠ LOG ONLY",f:"FFD0D0D0"},noman:{t:"⊘ NO MANIFEST",f:"FFE4E4E4"}};
     // The Result column fits the longest result on this sheet ("⚠ LOG ONLY", "⊘ NO MANIFEST") in bold 14 pt with its
     // indent, so nothing wraps out of sight (about 13.5 px a capital, 7 px a width unit).
-    const resW=Math.max(19,...[...new Set(res.map(x=>ST[kind(x)].t))].map(t=>Math.ceil((t.length*13.5+24)/7)));
+    const stOf=x=>x.found?ST.found:ST[kind(x)];
+    const resW=Math.max(19,...[...new Set(res.map(x=>stOf(x).t))].map(t=>Math.ceil((t.length*13.5+24)/7)));
     ws.columns=[{width:7},{width:lpnW},{width:18},{width:12},{width:resW},{width:3},{width:25},{width:18}];
     const bc={argb:"FF000000"},med={style:"medium",color:bc};
     const border={top:med,left:med,bottom:med,right:med};
@@ -743,6 +770,7 @@ $("cmpGo").onclick=async()=>{
       {v:["Summary","Count"],h:1},
       {v:["On manifest",man.length]},
       {v:["✓ Matched",cnt.ok]},
+      ...(cnt.found?[{v:["✓ of which found by hand",cnt.found]}]:[]),
       {v:["✗ Missing",cnt.missing]},
       {v:["⚠ Log only",cnt.book]},
       ...(cnt.noman?[{v:["⊘ No manifest",cnt.noman]}]:[]),
@@ -751,17 +779,18 @@ $("cmpGo").onclick=async()=>{
       {v:["Delivery Details",""],h:1,merge:1},
       {v:["Date",ukDate(d)],l:1},
       ...(C.nmDcs.length?[{v:["No manifest from",C.nmDcs.map(g=>g.dc).join(", ")],l:1}]:[]),
+      ...(C.dups.length?[{v:["On manifest more than once",dupText(C.dups)],l:1}]:[]),
       ...(bd.length?[{v:["By DC",""],h:1,merge:1}].concat(bd.map(o=>({v:[o.dc,dcResText(o)],l:1}))):[]),
       ...(notes?[{v:["Notes",""],h:1,merge:1},{v:[notes,""],merge:1,note:1}]:[])
     ];
     const HD="FFE6E9ED";
     const n=Math.max(res.length,side.length-1);
     const H=xlTitle(ws,off,8,"Manifest check","Date: "+ukDate(d)+"     On manifest: "+man.length+"     Matched: "+cnt.ok+"     Missing: "+cnt.missing+"     Log only: "+cnt.book+(cnt.noman?"     No manifest: "+cnt.noman:"")+(cnt.noLpn?"     No LPN: "+cnt.noLpn:""));
-    const nl=(cnt.noLpn?1:0)+(cnt.noman?1:0),lastL=H+res.length,s1=H+4+nl,s2a=H+6+nl,s2b=H+7+nl+(C.nmDcs.length?1:0)+(bd.length?1+bd.length:0)+(notes?2:0);
+    const nl=(cnt.noLpn?1:0)+(cnt.noman?1:0)+(cnt.found?1:0),lastL=H+res.length,s1=H+4+nl,s2a=H+6+nl,s2b=H+7+nl+(C.nmDcs.length?1:0)+(C.dups.length?1:0)+(bd.length?1+bd.length:0)+(notes?2:0);
     for(let i=-1;i<n;i++){
       const r=ws.getRow(H+i+1);
-      const head=i<0,x=head?null:res[i],k0=x?kind(x):null,st=k0?ST[k0]:null;
-      const left=head?["#","LPN","On manifest","On log","Result"]:x?[i+1,x.n,x.man?"Yes":"No",x.log?"Yes":"No",st.t]:null;
+      const head=i<0,x=head?null:res[i],k0=x?kind(x):null,st=x?stOf(x):null;
+      const left=head?["#","LPN","On manifest","On log","Result"]:x?[i+1,x.n,x.man?"Yes":"No",x.log?"Yes":x.found?"By hand":"No",st.t]:null;
       const right=side[i+1]||null;
       const put=(col,val,o)=>{
         const c=r.getCell(col);c.value=val;
@@ -799,7 +828,7 @@ $("cmpGo").onclick=async()=>{
       });
     }
     const outName=mergeSrc?mergeSrc.name.replace(/\.xlsx$/i,"")+" (with manifest check).xlsx":"Manifest-check-"+d+fileTag(cmpTrailer)+".xlsx";
-    pdfJob=()=>buildCmpPdf(res,cnt,man.length,d,merge?{list:logList,pdf:logPdfSrc,sheets:logSheets}:null,notes,C.nmDcs,cmpByDc(C));
+    pdfJob=()=>buildCmpPdf(res,cnt,man.length,d,merge?{list:logList,pdf:logPdfSrc,sheets:logSheets}:null,notes,C.nmDcs,cmpByDc(C),C.dups);
     await sendFile(await wb.xlsx.writeBuffer(),outName,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     cmpMsg("");
   }catch(err){
@@ -931,7 +960,7 @@ $("cmpPrn").onclick=async()=>{
   const d=$("cmpDate").value||"no-date",merge=mergeLog;
   try{
     cmpMsg("Preparing the print copy…");
-    const buf=await buildCmpPdf(C.res,C.cnt,C.man.length,d,merge?{list:C.logList,pdf:logPdfSrc,sheets:logSheets}:null,cmpNotes(),C.nmDcs,cmpByDc(C));
+    const buf=await buildCmpPdf(C.res,C.cnt,C.man.length,d,merge?{list:C.logList,pdf:logPdfSrc,sheets:logSheets}:null,cmpNotes(),C.nmDcs,cmpByDc(C),C.dups);
     await printBuf(buf,"Manifest-check-"+d+fileTag(cmpTrailer)+".pdf",{set textContent(t){cmpMsg(t)}});
   }catch(e){cmpMsg("Couldn’t prepare the print copy: "+((e&&e.message)||"error"))}
 };

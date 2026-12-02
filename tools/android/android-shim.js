@@ -437,10 +437,12 @@
         + '<h4 class="apksub">Scanning</h4>'
         + (has("liveScan") ? '<label class="chk"><input type="checkbox" id="apkVol"><span>Volume-down button starts and stops Live scan (volume-up still changes the volume)</span></label>'
           + '<label class="chk"><input type="checkbox" id="apkCam"><span>Live scan with the phone’s own camera scanner (faster, with tap-to-focus and automatic zoom). Untick to use the one inside the app.</span></label>' : "")
-        + (has("palletLog") ? '<label class="chk"><input type="checkbox" id="apkSpeak"><span>Say the count out loud after each pallet (and “already logged” or “check” for a warning)</span></label>' : "")
+        + (has("palletLog") ? '<label class="chk"><input type="checkbox" id="apkSpeak"><span>Say the count out loud after each pallet (and “already logged” or “check” for a warning), and the totals by type when you export</span></label>' : "")
         + (has("palletLog") ? '<label class="chk"><input type="checkbox" id="apkDcWarn"><span>Warn when a pallet’s LPN doesn’t start with a known DC prefix (Vault, Runcorn, Qube or Rugby), so a misread or wrong label is caught at the dock</span></label>' : "")
         + (has("palletLog") ? '<label class="chk"><input type="checkbox" id="apkFpp"><span>Set the pallet type to FPP for LPNs with an FPP prefix (V, R, Q and IM), whatever type is chosen</span></label>' : "")
         + (has("liveScan") && has("torch") ? '<label class="chk"><input type="checkbox" id="apkAutoTorch"><span>Torch on by itself in the camera scanner when it’s too dark to read a label</span></label>' : "")
+        + (has("palletLog") ? '<label class="chk"><input type="checkbox" id="apkTen"><span>A longer buzz on every tenth pallet, to keep count without looking</span></label>' : "")
+        + (has("liveScan") ? '<label class="chk"><input type="checkbox" id="apkNight"><span>Night mode in the camera scanner: darker around the aiming frame and a dimmer screen, so the glare doesn’t reflect off shrink-wrap in a dark trailer</span></label>' : "")
         + '<label class="chk"><input type="checkbox" id="apkQuiet"><span>No scan sounds or spoken count while the phone is on silent, vibrate or Do Not Disturb (it still buzzes)</span></label>'
         + '<label class="chk"><input type="checkbox" id="apkHand"><span>Warehouse handheld scanner (Zebra or Honeywell): scans come straight into the app, so they can’t land in the wrong box. Untick if your scanner should type like a keyboard.</span></label>'
         + '<h4 class="apksub">Display</h4>'
@@ -454,7 +456,7 @@
       $("apkFilesSet").onclick = () => showFiles();
       const sw = (id, key, def) => { const c = $(id); if (!c) return; c.checked = pref(key, def); c.onchange = () => { try { localStorage.setItem(key, c.checked ? "on" : "off"); } catch (e) {} }; };
       sw("apkQuiet", "lpnapkquiet", true); sw("apkDcWarn", "lpnapkdcwarn", true); sw("apkFpp", "lpnapkfpp", true); sw("apkAutoTorch", "lpnapkautotorch", true);
-      sw("apkCam", "lpnapkcamscan", true); sw("apkSpeak", "lpnapkspeak", false); sw("apkBig", "lpnapkbig", false); sw("apkHand", "lpnapkhand", true);
+      sw("apkCam", "lpnapkcamscan", true); sw("apkSpeak", "lpnapkspeak", false); sw("apkBig", "lpnapkbig", false); sw("apkHand", "lpnapkhand", true); sw("apkTen", "lpnapkten", true); sw("apkNight", "lpnapknight", false);
       if ($("apkHand")) $("apkHand").addEventListener("change", syncHand);
       const dirShow = () => { const d = dirGet(), n = $("apkDirNote"); if (!n) return;
         n.textContent = "Exports are saved in Documents › LPN Pallet Log" + (d ? " and in " + d.name + "." : ". Choose a folder (for example a OneDrive or Google Drive folder on this phone) to put a copy of every export there too.");
@@ -686,7 +688,7 @@
   const FPP_PFX = ["V", "R", "Q", "IM"];
   let fppSet = "";
   window.LPN_APK_FPPAUTO = v => { try { return pref("lpnapkfpp", true) && typeof lpnPfx === "function" && FPP_PFX.indexOf(lpnPfx(v)) >= 0; } catch (e) { return false; } };
-  const scanState = () => ({ allIn: allIn(), type: ($("type") || {}).value || "BB", fsdu: !!($("fsdu") || {}).checked, canUndo: rows.length > 0, big: pref("lpnapkbig", false), colours: typeColours(), dcs: window.LPN_APK_DCS(rows, dcExp), autoTorch: has("torch") && pref("lpnapkautotorch", true),
+  const scanState = () => ({ allIn: allIn(), type: ($("type") || {}).value || "BB", fsdu: !!($("fsdu") || {}).checked, canUndo: rows.length > 0, big: pref("lpnapkbig", false), colours: typeColours(), dcs: window.LPN_APK_DCS(rows, dcExp), autoTorch: has("torch") && pref("lpnapkautotorch", true), night: pref("lpnapknight", false),
     recent: rows.slice(-3).reverse().map(r => r.lpn + " · " + r.type + (r.fsdu ? " + FSDU" : "")).join("\n") });
   function pushScan(text) { if (N()) N().scanStatus(text ? { text, state: scanState() } : { state: scanState() }).catch(() => {}); }
   window.LPN_APK_SCANSTATE = scanState;
@@ -1300,10 +1302,25 @@
   window.LPN_APK_OPENCHECK = openCheck;
   if (N()) window.addEventListener("load", () => setTimeout(() => { try { openCheck(); } catch (e) {} }, 1200));
 
+  /* "26 pallets: 20 BB, 4 FMCG, 2 FPP. 1 damaged." (types with none are left out). */
+  function exportSummary() {
+    const n = rows.length, c = {}, names = { BB: "BB", FMCG: "FMCG", FPP: "FPP", MIXED: "mixed", Mixed: "mixed" };
+    rows.forEach(r => { c[r.type] = (c[r.type] || 0) + 1; });
+    const parts = Object.keys(c).map(k => c[k] + " " + (names[k] || k));
+    const dm = rows.filter(r => r.dmg).length, rf = rows.filter(r => r.ref).length;
+    return n + (n === 1 ? " pallet" : " pallets") + (parts.length > 1 ? ": " + parts.join(", ") : parts.length ? ", all " + parts[0].replace(/^\d+ /, "") : "") + "."
+      + (dm ? " " + dm + " damaged." : "") + (rf ? " " + rf + " refused." : "");
+  }
+  window.LPN_APK_EXPSUM = exportSummary;
   /* The count out loud after each pallet, and a word for a warning (Settings › Android app). */
   function sayIt(t) { if (N() && pref("lpnapkspeak", false) && !hushed()) N().speak({ text: t }).catch(() => {}); }
   if (N()) window.addEventListener("load", () => {
-    if (typeof window.addValue === "function") { const orig = window.addValue; window.addValue = function () { const r = orig.apply(this, arguments); const n = rows.length, ex = parseInt(($("expect") || {}).value, 10); sayIt(ex > 0 ? n + " of " + ex : String(n)); return r; }; }
+    if (typeof window.addValue === "function") { const orig = window.addValue; window.addValue = function () { const was = rows.length, r = orig.apply(this, arguments); const n = rows.length, ex = parseInt(($("expect") || {}).value, 10); sayIt(ex > 0 ? n + " of " + ex : String(n));
+      // A longer buzz on every tenth pallet (after the usual short one), to keep count without looking (Settings › Android app).
+      if (n > was && Math.floor(n / 10) > Math.floor(was / 10) && pref("lpnapkten", true)) setTimeout(() => navigator.vibrate([0, 450]), 220);
+      return r; }; }
+    // On Export (Excel, Email PDF, Print), with the spoken count on: the totals out loud, to check with hands full.
+    document.addEventListener("click", e => { if (e.target && e.target.closest && e.target.closest("#dl,#dlMail,#prn") && rows.length) sayIt(exportSummary()); }, true);
     const bar = $("chkBar");
     if (bar) new MutationObserver(() => { if (!bar.hidden) { const t = ($("chkTxt") || {}).textContent || ""; sayIt(/already logged/.test(t) ? "Already logged" : /Check /.test(t) ? "Check" : "Add it?"); } }).observe(bar, { attributes: true, attributeFilter: ["hidden"] });
   });

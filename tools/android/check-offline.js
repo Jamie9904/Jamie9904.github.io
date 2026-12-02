@@ -838,6 +838,24 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     vis: getComputedStyle(document.body).visibility, ocr: typeof window.LPN_OCR, media: await fetch("media/demo.mp4").then(r => r.ok, () => false) }));
   check("the page opens hidden on its own colour and shows once the Android layout is ready", s.head && !s.boot && s.vis === "visible", s);
   check("no phone text reader setting for photos, and no Guide or Changelog videos inside the app", s.ocr === "undefined" && !s.media, s);
+  // Fewer pallets than expected: the Export sheet asks first. The tenth pallet gets a longer buzz, Export says the totals
+  // out loud (with the spoken count on), and the scanner hears about Night mode.
+  s = await page.evaluate(async () => {
+    const N = window.Capacitor.Plugins.LpnNative, wait = ms => new Promise(r => setTimeout(r, ms)), out = {};
+    const keep = rows.slice(), ex0 = document.getElementById("expect").value;
+    rows = []; for (let i = 1; i <= 9; i++) rows.push({ lpn: "VLT00404090" + i, type: i < 7 ? "BB" : "FPP", fsdu: false }); rows[0].dmg = "Wrap torn"; save(); render();
+    document.getElementById("expect").value = "12";
+    window.LPN_APK_EXPORTSHEET(); await wait(100);
+    const sh = document.querySelector(".rdshort"); out.short = sh ? sh.querySelector("b").textContent : null; out.tilesHidden = !!document.querySelector(".rdtiles[hidden]");
+    if (sh) sh.querySelector("button.p").click(); await wait(50); out.after = !document.querySelector(".rdshort") && !document.querySelector(".rdtiles[hidden]");
+    document.querySelectorAll(".apkask").forEach(x => x.remove()); await wait(50);
+    out.sum = window.LPN_APK_EXPSUM();
+    N.calls = []; addValue("VLT004040910"); await wait(400); out.vib = N.calls.filter(c => c[0] === "vib").map(c => c[1]).join(" ");
+    localStorage.setItem("lpnapknight", "on"); out.night = window.LPN_APK_SCANSTATE().night; localStorage.removeItem("lpnapknight");
+    rows = keep; save(); render(); document.getElementById("expect").value = ex0; return out; });
+  check("with fewer pallets than expected, Export asks first (Export anyway shows the choices)", s.short === "9 of 12 expected pallets logged. Export anyway?" && s.tilesHidden && s.after, s);
+  check("Export's spoken totals by type, damaged included", s.sum === "9 pallets: 6 BB, 3 FPP. 1 damaged.", s.sum);
+  check("the tenth pallet gets a longer buzz after the usual one, and Night mode reaches the camera scanner", /\b0,450\b/.test(s.vib) && s.night === true, s);
   // A folder chosen for exports gets a copy of every export.
   s = await page.evaluate(async () => { const N = window.Capacitor.Plugins.LpnNative, wait = ms => new Promise(r => setTimeout(r, ms)); N.calls = [];
     openHelp("settings", "Settings"); await wait(150); const before = document.getElementById("apkDirNote").textContent; document.getElementById("apkDirPick").click(); await wait(100);
