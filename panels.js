@@ -186,7 +186,7 @@ function drawQuick(){
   box.innerHTML="";const list=quickNotes();box.hidden=!list.length||!feat("palletLog");
   list.forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent="+ "+t;b.setAttribute("aria-label","Add to delivery notes: "+t);
     b.onclick=()=>{const cur=n.value.replace(/\s+$/,"");if(cur.split(/[.;\n]\s*/).some(x=>x.trim().toLowerCase()===t.toLowerCase())){$("msg").textContent="“"+t+"” is already in the notes.";return}
-      n.value=(cur?cur.replace(/[.;]?$/,".")+" ":"")+t+".";n.dispatchEvent(new Event("input",{bubbles:true}));$("msg").textContent="Added “"+t+"” to the delivery notes."};
+      const nv=(cur?cur.replace(/[.;]?$/,".")+" ":"")+t+".";if(nv.length>2000){$("msg").textContent="The delivery notes are full, so “"+t+"” wasn’t added.";return}n.value=nv;n.dispatchEvent(new Event("input",{bubbles:true}));$("msg").textContent="Added “"+t+"” to the delivery notes."};
     box.appendChild(b)});
 }
 drawQuick();

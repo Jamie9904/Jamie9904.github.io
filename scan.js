@@ -23,7 +23,7 @@ function onCode(raw){
   if(!v)return;
   if(/^LPNM\d+ /.test(v)){qrPart(v);return} // a code from another phone's Share log screen, never a pallet
   const now=Date.now();
-  if(v===lastCode&&now-lastAt<2500){lastAt=now;return}
+  if(v===lastCode&&now-lastAt<2500&&!(refWait&&v.toUpperCase().replace(/\s+/g,"")===refWait.k)){lastAt=now;return}
   if(pendingAdd)return;
   lastCode=v;lastAt=now;
   const ok=tryAdd(v,true);

@@ -427,7 +427,8 @@ function add(){
   const v=tidyLpn($("lpn").value);
   if(!v){$("msg").textContent="Enter an LPN number first.";return}
   // The same LPN again within 2 seconds of being added is a scanner trigger pressed twice: ignored, not asked about.
-  if(lastAdded&&lastAdded.v===v&&performance.now()-lastAdded.t<2000&&rows.length&&rows[rows.length-1].lpn===v){
+  const refFor=v=>!!refWait&&String(v).toUpperCase().replace(/\s+/g,"")===refWait.k; // confirming a refusal is never a double scan
+  if(lastAdded&&lastAdded.v===v&&performance.now()-lastAdded.t<2000&&rows.length&&rows[rows.length-1].lpn===v&&!refFor(v)){
     $("lpn").value="";$("msg").textContent=v+" was added a moment ago, so the second scan was ignored.";$("lpn").focus();return}
   // A warning is waiting for an answer: keep this LPN in the box rather than losing it (a handheld scanner types
   // and presses Enter without anyone looking at the screen).
