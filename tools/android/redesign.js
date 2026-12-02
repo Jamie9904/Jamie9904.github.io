@@ -684,5 +684,9 @@
     const nb = $("rdNav"), mn = document.querySelector("main");
     if (nb && mn) new MutationObserver(() => { if (!mn.dataset.rdInert) nb.inert = mn.inert; }).observe(mn, { attributes: true, attributeFilter: ["inert"] });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  // Show the page (android-head.js kept it hidden) once the Android layout is in place: after start() and anything
+  // else waiting for the page to load (android.js's opening page and Follow phone), on the next frame.
+  const show = () => requestAnimationFrame(() => { if (window.LPN_APK_SHOW) window.LPN_APK_SHOW(); });
+  const startShow = () => { try { start(); } finally { show(); } };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startShow); else startShow();
 })();

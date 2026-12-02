@@ -103,8 +103,9 @@ module.exports = async ({ browser, URL0 }) => {
     const dark = await bg();
     await q.emulateMedia({ colorScheme: "light" }); await q.waitForTimeout(150);
     const light = await bg();
-    s = await q.evaluate(() => ({ saved: JSON.parse(localStorage.getItem("lpntheme")), hex: document.getElementById("setBgHex").value }));
+    s = await q.evaluate(() => ({ saved: JSON.parse(localStorage.getItem("lpntheme")), hex: document.getElementById("setBgHex").value, ac: getComputedStyle(document.documentElement).getPropertyValue("--ac").trim() }));
     check("Follow phone uses navy in dark mode and light in light mode, switching straight away", dark === "#0c1830" && light === "#eef1f6" && s.saved.follow === true && s.hex === "#eef1f6", { dark, light, s });
+    check("the light theme keeps the B&M orange (a darker shade that reads on light)", s.ac === "#c2410c", s);
     await q.fill("#setAcHex", "#aa3300"); await q.waitForTimeout(100);
     s = await q.evaluate(() => ({ follow: document.getElementById("setFollow").checked, saved: JSON.parse(localStorage.getItem("lpntheme")) }));
     check("choosing your own colour turns Follow phone off and keeps the colours shown", !s.follow && !s.saved.follow && s.saved.bg === "#eef1f6" && s.saved.ac === "#aa3300", s);

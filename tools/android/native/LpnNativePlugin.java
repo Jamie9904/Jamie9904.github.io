@@ -235,6 +235,10 @@ public class LpnNativePlugin extends Plugin {
         getActivity().runOnUiThread(() -> {
             try {
                 int c = android.graphics.Color.parseColor(colour);
+                // Remembered for the next start (MainActivity.startColour), with the phone's light or dark mode now.
+                getActivity().getSharedPreferences("lpn_ui", android.content.Context.MODE_PRIVATE).edit()
+                    .putString("bg", colour).putBoolean("night", MainActivity.night(getActivity())).apply();
+                if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().setBackgroundColor(c);
                 getActivity().getWindow().getDecorView().setBackgroundColor(c);
                 android.view.View content = getActivity().findViewById(android.R.id.content);
                 if (content != null) content.setBackgroundColor(c);

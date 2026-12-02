@@ -13,7 +13,7 @@ const path = require("path");
 const AND = path.join(__dirname, "android", "app");
 const RES = path.join(AND, "src", "main", "res");
 const ICON = path.join(__dirname, "..", "..", "icon-512.png");
-const BG = "#0c1830";
+const BG = "#0c1830", BG_LIGHT = "#eef1f6"; // the dark and light themes' backgrounds (panels.js THEME_DEFAULT, THEME_LIGHT)
 const GH = !!process.env.GITHUB_ACTIONS;
 const fail = m => { console.log((GH ? "::error title=Android project::" : "FAIL ") + m); process.exit(1); };
 const [code, name] = process.argv.slice(2);
@@ -128,13 +128,28 @@ for (const [d, k] of Object.entries(DENS)) {
   jobs.push({ f: path.join(dir, "ic_launcher_foreground.png"), w: fg, h: fg, s: Math.round(fg * 0.72), bg: null });
   jobs.push({ f: path.join(dir, "ic_launcher_monochrome.png"), w: fg, h: fg, s: Math.round(fg * 0.72), bg: null, mono: true });
 }
-// Start-up screen: the dark background with the icon in the middle, at each size Capacitor ships.
+// Start-up screen: the icon in the middle of the app's background, at each size Capacitor ships. It follows the
+// phone: light (the light theme's background) in light mode, navy in dark mode (Android picks drawable-…-night-…), so a
+// phone in light mode no longer shows navy for a moment before the light app.
+const splashes = new Map();
 for (const d of fs.readdirSync(RES).filter(d => /^drawable/.test(d))) {
   const f = path.join(RES, d, "splash.png"); if (!fs.existsSync(f)) continue;
-  const [w, h] = pngSize(f); jobs.push({ f, w, h, s: Math.round(Math.min(w, h) * 0.28), bg: BG });
+  const [w, h] = pngSize(f), s = Math.round(Math.min(w, h) * 0.28);
+  if (/-night/.test(d)) { splashes.set(f, { f, w, h, s, bg: BG }); continue; }
+  if (!splashes.has(f)) splashes.set(f, { f, w, h, s, bg: BG_LIGHT });
+  // Android's order: drawable[-port|-land]-night[-density]
+  const nd = d.replace(/^(drawable(?:-port|-land)?)/, "$1-night"); fs.mkdirSync(path.join(RES, nd), { recursive: true });
+  const nf = path.join(RES, nd, "splash.png"); splashes.set(nf, { f: nf, w, h, s, bg: BG });
 }
-if (!jobs.some(j => /splash/.test(j.f))) fail("found no start-up screen images to replace");
-fs.writeFileSync(path.join(RES, "values", "ic_launcher_background.xml"), `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">${BG}</color>\n</resources>\n`);
+if (!splashes.size) fail("found no start-up screen images to replace");
+jobs.push(...splashes.values());
+fs.writeFileSync(path.join(RES, "values", "ic_launcher_background.xml"), `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">${BG}</color>\n    <color name="lpn_start_bg">${BG_LIGHT}</color>\n</resources>\n`);
+fs.mkdirSync(path.join(RES, "values-night"), { recursive: true });
+fs.writeFileSync(path.join(RES, "values-night", "lpn_start.xml"), `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="lpn_start_bg">${BG}</color>\n</resources>\n`);
+// Android 12 and later draw their own start-up screen (the icon on a plain colour) before the one above: same colours.
+edit(path.join(RES, "values", "styles.xml"), /(<style name="AppTheme\.NoActionBarLaunch"[^>]*>)/, `$1
+        <item name="windowSplashScreenBackground">@color/lpn_start_bg</item>
+        <item name="android:windowBackground">@color/lpn_start_bg</item>`);
 (async () => {
   const { chromium } = require("playwright");
   const b = await chromium.launch(), page = await b.newPage();
