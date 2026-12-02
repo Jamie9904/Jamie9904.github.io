@@ -510,8 +510,11 @@ html.cmponly:not(.nf-tallySheet) #cmpTally{display:inline-block!important}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.quick[hidden]{display:none}
 .quick button{min-height:40px;padding:6px 12px;border-radius:20px;font-weight:400;font-size:.92rem}
 /* Manifest check results: a Booked in tick box at the start of every LPN */
-#cmpRes .bkhit{flex:none;display:flex;align-items:center;justify-content:center;width:44px;min-height:44px;margin:0 2px 0 -8px;cursor:pointer}
-#cmpRes .bkchk{flex:none;width:26px;height:26px;min-height:0;padding:0;margin:0;accent-color:var(--ac);cursor:pointer}
+/* "☐ Booked in" after each LPN: a 44 px tall tap area with its words, highlighted once ticked */
+#cmpRes .bkhit{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 8px;border:1px solid var(--bd);border-radius:22px;cursor:pointer;font-weight:600;font-size:.95rem;color:var(--mu);white-space:nowrap}
+#cmpRes .bkhit:has(.bkchk:checked){border-color:var(--ac);background:var(--sel);color:var(--ink)}
+#cmpRes .bkhit:has(.bkchk:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+#cmpRes .bkchk{flex:none;width:24px;height:24px;min-height:0;padding:0;margin:0;accent-color:var(--ac);cursor:pointer}
 /* On a narrow phone the buttons (Found, Fix, ✕) drop under the LPN rather than squeezing it into two lines */
 #cmpRes .ri{flex-wrap:wrap}#cmpRes .ri>.l{min-width:9em}#cmpRes .ribtns{display:flex;gap:8px;margin-left:auto}
 #cmpRes .bkri .l{flex:1}

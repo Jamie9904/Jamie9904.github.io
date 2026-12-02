@@ -659,10 +659,10 @@ function renderCmp(C){
   // A Booked in tick box for each LPN, whatever its result: ticking it doesn't redraw the results (so the Matched list
   // stays open), it only updates the count.
   // The tick box sits in a 44 px tap area (a label round it), so it's easy to hit with a thumb or a glove.
-  const bkBox=x=>{const w=document.createElement("label");w.className="bkhit";const c=document.createElement("input");w.appendChild(c);c.type="checkbox";c.className="bkchk";c.checked=!!x.booked;c.setAttribute("aria-label",x.n+": booked in");c.title="Booked in";
+  const bkBox=x=>{const w=document.createElement("label");w.className="bkhit";const c=document.createElement("input");w.appendChild(c);const t=document.createElement("span");t.className="bktxt";t.textContent="Booked in";w.appendChild(t);c.type="checkbox";c.className="bkchk";c.checked=!!x.booked;c.setAttribute("aria-label",x.n+": booked in");c.title="Booked in";
     c.onchange=()=>{const k=norm(x.n);if(c.checked)cmpBooked.add(k);else cmpBooked.delete(k);x.booked=c.checked;saveBooked();const b=$("cmpBkN");if(b)b.textContent=String(res.filter(y=>cmpBooked.has(norm(y.n))).length)};return w};
-  const bkRow=(x,extra)=>{const row=document.createElement("div");row.className="ri bkri";row.appendChild(bkBox(x));const l=document.createElement("span");l.className="l";l.textContent=x.n+(extra||"");row.appendChild(l);return row};
-  {const bh=document.createElement("p");bh.className="note bknote";bh.textContent="Tick each pallet once it’s booked in. On the Excel and PDF, the Booked in box stays blank for any not ticked, to fill in by hand.";box.appendChild(bh)}
+  const bkRow=(x,extra)=>{const row=document.createElement("div");row.className="ri bkri";const l=document.createElement("span");l.className="l";l.textContent=x.n+(extra||"");row.append(l,bkBox(x));return row};
+  {const bh=document.createElement("p");bh.className="note bknote";bh.textContent="Tick Booked in by each pallet once it’s booked in. On the Excel and PDF, the Booked in box stays blank for any not ticked, to fill in by hand.";box.appendChild(bh)}
   const mk=(title,cls,items,src,hint,found)=>{
     const h=document.createElement("h3");h.className=cls;h.textContent=title+" ("+items.length+")";box.appendChild(h);
     const note=document.createElement("div");note.className="note";note.style.margin="0 0 4px";note.textContent=items.length?hint:"None";box.appendChild(note);
@@ -683,7 +683,7 @@ function renderCmp(C){
       let fb=null;if(found){fb=document.createElement("button");fb.type="button";fb.textContent="Found";fb.setAttribute("aria-label","Found "+x.n+" by hand");
         fb.onclick=()=>{cmpFound.add(norm(x.n));refreshCmp()}}
       // The buttons stay together, so on a narrow phone they move under the LPN as one group.
-      const bs=document.createElement("span");bs.className="ribtns";if(found)bs.appendChild(fb);bs.append(fix,del);row.append(bkBox(x),l,bs);
+      const bs=document.createElement("span");bs.className="ribtns";if(found)bs.appendChild(fb);bs.append(fix,del);row.append(l,bkBox(x),bs);
       box.appendChild(row);
     });
   };
@@ -692,10 +692,10 @@ function renderCmp(C){
   if(fd.length){
     const h=document.createElement("h3");h.className="fd";h.textContent="✓ Found by hand ("+fd.length+")";box.appendChild(h);
     const note=document.createElement("div");note.className="note";note.style.margin="0 0 4px";note.textContent="Counted as matched. They aren’t in your log, so add them there too if they’re being booked in.";box.appendChild(note);
-    fd.forEach(x=>{const row=document.createElement("div");row.className="ri";row.appendChild(bkBox(x));
+    fd.forEach(x=>{const row=document.createElement("div");row.className="ri";
       const l=document.createElement("span");l.className="l";l.textContent=x.n;
       const b=document.createElement("button");b.type="button";b.textContent="Not found";b.setAttribute("aria-label",x.n+": not found after all");
-      b.onclick=()=>{cmpFound.delete(norm(x.n));refreshCmp()};row.append(l,b);box.appendChild(row)});
+      b.onclick=()=>{cmpFound.delete(norm(x.n));refreshCmp()};const bs=document.createElement("span");bs.className="ribtns";bs.appendChild(b);row.append(l,bkBox(x),bs);box.appendChild(row)});
   }
   if(C.dups.length){
     const h=document.createElement("h3");h.className="dp";h.textContent="⚠ On the manifest more than once ("+C.dups.length+")";box.appendChild(h);
