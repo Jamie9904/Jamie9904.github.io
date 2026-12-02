@@ -105,14 +105,14 @@ module.exports = async ({ browser, URL0 }) => {
     out.share = cmpShareText(C).split("\n").filter(l => /^Matched|more than once/.test(l)).join("|");
     await document.getElementById("cmpGo").onclick();
     const ws = window.__wb.sheets.find(w => /Manifest/.test(w.name)), val = (k, c) => ws.rows[k]._c[c] && ws.rows[k]._c[c].value, ks = Object.keys(ws.rows);
-    const fk = ks.find(k => val(k, 2) === "V0013323651"); out.xl = val(fk, 4) + "|" + val(fk, 5) + "|" + val(ks.find(k => val(k, 7) === "On manifest more than once"), 8);
+    const fk = ks.find(k => val(k, 2) === "V0013323651"); const dk = ks.find(k => val(k, 7) === "On manifest more than once"); out.xl = val(fk, 4) + "|" + val(fk, 5) + "|" + val(+dk + 1, 7) + "|" + ws.rows[fk]._c[5].font.bold;
     [...document.getElementById("cmpRes").querySelectorAll(".ri button")].find(b => /not found after all/.test(b.getAttribute("aria-label"))).click();
     out.undo = cmpData().cnt.found; cmpFound.add("V0013323652"); document.getElementById("cmpClear").click(); out.clear = cmpFound.size; return out;
   });
   check("a missing pallet tapped Found counts as matched (found by hand on screen, the shared list and the Excel), Not found undoes it and Clear forgets it",
-    s.cnt === "3,1,1" && s.head === "✓ Found by hand (1)" && /^Matched: 3 of 4 on the manifest \(1 found by hand: V0013323651\)/.test(s.share) && /^By hand\|✓ FOUND BY HAND\|/.test(s.xl) && s.undo === 0 && s.clear === 0, s);
+    s.cnt === "3,1,1" && s.head === "✓ Found by hand (1)" && /^Matched: 3 of 4 on the manifest \(1 found by hand: V0013323651\)/.test(s.share) && /^By hand\|✓ BY HAND\|/.test(s.xl) && s.undo === 0 && s.clear === 0, s);
   check("an LPN listed more than once on the manifest is counted once and pointed out on screen, in the shared list and on the Excel",
-    s.dup === "⚠ On the manifest more than once (1)|4" && /On the manifest more than once: QUB001899182/.test(s.share) && /\|QUB001899182$/.test(s.xl), s);
+    s.dup === "⚠ On the manifest more than once (1)|4" && /On the manifest more than once: QUB001899182/.test(s.share) && /\|QUB001899182\|true$/.test(s.xl), s);
   s = await p.evaluate(() => ({ note: document.getElementById("expNote").textContent, next: !document.getElementById("nextBar").hidden }));
   check("export is noted and a new delivery is offered", /Exported at \d\d:\d\d/.test(s.note) && s.next, s);
   await p.click("#nextNew");

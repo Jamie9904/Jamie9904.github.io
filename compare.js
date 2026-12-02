@@ -755,7 +755,7 @@ $("cmpGo").onclick=async()=>{
     while(wb.getWorksheet(tab))tab="Manifest Check "+(tn++);
     const ws=wb.addWorksheet(tab);
     const lpnW=xlLpnWidth(res.map(x=>x.n),21);
-    const ST={ok:{t:"✓ Matched",f:null},found:{t:"✓ FOUND BY HAND",f:null},missing:{t:"✗ MISSING",f:"FFA6A6A6"},book:{t:"⚠ LOG ONLY",f:"FFD0D0D0"},noman:{t:"⊘ NO MANIFEST",f:"FFE4E4E4"}};
+    const ST={ok:{t:"✓ Matched",f:null},found:{t:"✓ BY HAND",f:null},missing:{t:"✗ MISSING",f:"FFA6A6A6"},book:{t:"⚠ LOG ONLY",f:"FFD0D0D0"},noman:{t:"⊘ NO MANIFEST",f:"FFE4E4E4"}};
     // The Result column fits the longest result on this sheet ("⚠ LOG ONLY", "⊘ NO MANIFEST") in bold 14 pt with its
     // indent, so nothing wraps out of sight (about 13.5 px a capital, 7 px a width unit).
     const stOf=x=>x.found?ST.found:ST[kind(x)];
@@ -764,7 +764,7 @@ $("cmpGo").onclick=async()=>{
     const bc={argb:"FF000000"},med={style:"medium",color:bc};
     const border={top:med,left:med,bottom:med,right:med};
     let off=0;
-    try{off=await xlLogo(wb,ws,Math.round((7+lpnW+18+12+19)*7.1))}catch(e){off=0}
+    try{off=await xlLogo(wb,ws,Math.round((7+lpnW+18+12+resW)*7.1))}catch(e){off=0}
     const bd=cmpByDc(C);
     const side=[
       {v:["Summary","Count"],h:1},
@@ -779,14 +779,15 @@ $("cmpGo").onclick=async()=>{
       {v:["Delivery Details",""],h:1,merge:1},
       {v:["Date",ukDate(d)],l:1},
       ...(C.nmDcs.length?[{v:["No manifest from",C.nmDcs.map(g=>g.dc).join(", ")],l:1}]:[]),
-      ...(C.dups.length?[{v:["On manifest more than once",dupText(C.dups)],l:1}]:[]),
+      // Under its own label across both columns (as Notes), the first 30 then "and n more", so the row stays a sensible height.
+      ...(C.dups.length?[{v:["On manifest more than once",""],l:1,merge:1},{v:[dupText(C.dups.slice(0,30))+(C.dups.length>30?" and "+(C.dups.length-30)+" more":""),""],merge:1,note:1}]:[]),
       ...(bd.length?[{v:["By DC",""],h:1,merge:1}].concat(bd.map(o=>({v:[o.dc,dcResText(o)],l:1}))):[]),
       ...(notes?[{v:["Notes",""],h:1,merge:1},{v:[notes,""],merge:1,note:1}]:[])
     ];
     const HD="FFE6E9ED";
     const n=Math.max(res.length,side.length-1);
     const H=xlTitle(ws,off,8,"Manifest check","Date: "+ukDate(d)+"     On manifest: "+man.length+"     Matched: "+cnt.ok+"     Missing: "+cnt.missing+"     Log only: "+cnt.book+(cnt.noman?"     No manifest: "+cnt.noman:"")+(cnt.noLpn?"     No LPN: "+cnt.noLpn:""));
-    const nl=(cnt.noLpn?1:0)+(cnt.noman?1:0)+(cnt.found?1:0),lastL=H+res.length,s1=H+4+nl,s2a=H+6+nl,s2b=H+7+nl+(C.nmDcs.length?1:0)+(C.dups.length?1:0)+(bd.length?1+bd.length:0)+(notes?2:0);
+    const nl=(cnt.noLpn?1:0)+(cnt.noman?1:0)+(cnt.found?1:0),lastL=H+res.length,s1=H+4+nl,s2a=H+6+nl,s2b=H+7+nl+(C.nmDcs.length?1:0)+(C.dups.length?2:0)+(bd.length?1+bd.length:0)+(notes?2:0);
     for(let i=-1;i<n;i++){
       const r=ws.getRow(H+i+1);
       const head=i<0,x=head?null:res[i],k0=x?kind(x):null,st=x?stOf(x):null;
@@ -799,14 +800,14 @@ $("cmpGo").onclick=async()=>{
         c.alignment=o.center?{vertical:"middle",horizontal:"center",wrapText:true}:{vertical:"middle",horizontal:"left",indent:1,wrapText:true};
         if(o.fill)c.fill=xlFill(o.fill);
       };
-      if(left)left.forEach((v,k)=>put(k+1,v,{bold:head||k0!=="ok",mono:!head&&k===1,fill:head?HD:(st.f||(i%2?XL_ZEBRA:null)),center:k!==1&&k!==4,box:xlBox(1,5,H,lastL,k+1,r.number)}));
+      if(left)left.forEach((v,k)=>put(k+1,v,{bold:head||k0!=="ok"||x.found,mono:!head&&k===1,fill:head?HD:(st.f||(i%2?XL_ZEBRA:null)),center:k!==1&&k!==4,box:xlBox(1,5,H,lastL,k+1,r.number)}));
       if(right){
         const hd=!!right.h,inB1=i+1<=4+nl,bx=c=>inB1?xlBox(7,8,H,s1,c,r.number):xlBox(7,8,s2a,s2b,c,r.number);
         put(7,right.v[0],{bold:hd||!!right.l,fill:(hd||right.l)?HD:null,box:bx(7)});
         put(8,right.v[1],{bold:hd,fill:hd?HD:null,center:typeof right.v[1]==="number",box:bx(8)});
         if(right.merge)ws.mergeCells(r.number,7,r.number,8);
       }
-      r.height=(head||(right&&right.h))?32:Math.max(24,x?xlLpnLines(x.n,lpnW)*18+6:0,right&&typeof right.v[0]==="string"?xlLines(right.v[0],right.note?43:25)*18+6:0,right&&!right.merge&&typeof right.v[1]==="string"&&right.v[1]?xlLines(right.v[1],18)*18+6:0);
+      r.height=(head||(right&&right.h))?32:Math.min(409,Math.max(24,x?xlLpnLines(x.n,lpnW)*18+6:0,right&&typeof right.v[0]==="string"?xlLines(right.v[0],right.note?43:25)*18+6:0,right&&!right.merge&&typeof right.v[1]==="string"&&right.v[1]?xlLines(right.v[1],18)*18+6:0));
     }
     xlMadeWith(ws,H+n+2,8);
     xlPrint(ws,H);
