@@ -509,3 +509,8 @@ html.cmponly:not(.nf-tallySheet) #cmpTally{display:inline-block!important}
 /* Quick notes under Delivery notes */
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.quick[hidden]{display:none}
 .quick button{min-height:40px;padding:6px 12px;border-radius:20px;font-weight:400;font-size:.92rem}
+/* Manifest check results: a Booked in tick box at the start of every LPN */
+#cmpRes .bkchk{flex:none;width:26px;height:26px;min-height:0;padding:0;margin:0 10px 0 0;accent-color:var(--ac);cursor:pointer}
+#cmpRes .bkri .l{flex:1}
+#cmpRes details .bkri{margin:2px 0}
+#cmpRes .bknote{margin:0 0 8px}

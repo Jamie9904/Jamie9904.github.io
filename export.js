@@ -307,9 +307,10 @@ async function buildCmpPdf(res,cnt,manCount,d,logCopy,notes,nmDcs,byDc,dups){
   const kd=x=>x.found?"found":x.man&&x.log?"ok":x.man?"missing":x.nm?"noman":"book";
   doc.autoTable(Object.assign({},PDF_BASE,{
     startY:y0,margin:{left:L,right:210-L-LW,top:12,bottom:16},tableWidth:LW,
-    head:[["#","LPN","On manifest","On log","Result"]],
-    body:res.map((x,i)=>{const st=ST[kd(x)];return [pdfCell(i+1,st.s),pdfCell(x.n,st.s),pdfCell(x.man?"Yes":"No",st.s),pdfCell(x.log?"Yes":x.found?"By hand":"No",st.s),pdfCell(st.t,st.s)]}),
-    columnStyles:{0:{cellWidth:11,halign:"center"},1:{cellWidth:36,font:"courier"},2:{cellWidth:24,halign:"center"},3:{cellWidth:16,halign:"center"},4:{cellWidth:25}}
+    head:[["#","LPN","On manifest","On log","Result","Booked in"]],
+    // Booked in: "Yes" for pallets ticked in the app, blank for the rest (to fill in by hand on the printed copy).
+    body:res.map((x,i)=>{const st=ST[kd(x)];return [pdfCell(i+1,st.s),pdfCell(x.n,st.s),pdfCell(x.man?"Yes":"No",st.s),pdfCell(x.log?"Yes":x.found?"By hand":"No",st.s),pdfCell(st.t,st.s),pdfCell(x.booked?"Yes":"",st.s)]}),
+    columnStyles:{0:{cellWidth:9,halign:"center"},1:{cellWidth:33,font:"courier"},2:{cellWidth:18,halign:"center"},3:{cellWidth:14,halign:"center"},4:{cellWidth:23},5:{cellWidth:15,halign:"center"}}
   }));
   if(logCopy){
     if(logCopy.pdf){

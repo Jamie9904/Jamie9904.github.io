@@ -65,8 +65,8 @@ module.exports = async ({ browser, URL0 }) => {
     document.getElementById("cmpLogNums").value = "VLT003977037\nRBY006291167"; document.getElementById("cmpNums").value = "VLT003977037";
     await document.getElementById("cmpGo").onclick();
     const ws = window.__wb.sheets.find(w => /Manifest/.test(w.name)), val = (k, c) => ws.rows[k]._c[c] && ws.rows[k]._c[c].value;
-    const kl = Object.keys(ws.rows).find(k => val(k, 7) === "Notes"), kt = Object.keys(ws.rows).find(k => val(k, 7) === note);
-    const out = { label: !!kl, text: !!kt, below: kl && kt && +kt === +kl + 1, merged: ws.merges.some(m => m[0] === +kt && m[2] === +kt && m[1] === 7 && m[3] === 8), h: kt ? ws.rows[kt].height : 0,
+    const kl = Object.keys(ws.rows).find(k => val(k, 8) === "Notes"), kt = Object.keys(ws.rows).find(k => val(k, 8) === note);
+    const out = { label: !!kl, text: !!kt, below: kl && kt && +kt === +kl + 1, merged: ws.merges.some(m => m[0] === +kt && m[2] === +kt && m[1] === 8 && m[3] === 9), h: kt ? ws.rows[kt].height : 0,
       stored: localStorage.getItem("lpncmpnotes"), share: cmpShareText(cmpData()).split("\n").pop() };
     document.getElementById("cmpClear").click(); out.cleared = nb.value === "" && localStorage.getItem("lpncmpnotes") === null; return out;
   });
@@ -83,7 +83,7 @@ module.exports = async ({ browser, URL0 }) => {
     out.share = cmpShareText(cmpData()).split("\n").find(l => /^No manifest/.test(l));
     await document.getElementById("cmpGo").onclick();
     const ws = window.__wb.sheets.find(w => /Manifest/.test(w.name)), val = (k, c) => ws.rows[k]._c[c] && ws.rows[k]._c[c].value, ks = Object.keys(ws.rows);
-    out.xlRow = val(ks.find(k => val(k, 2) === "RBY006291167"), 5); out.xlSum = val(ks.find(k => val(k, 7) === "⊘ No manifest"), 8); out.xlFrom = val(ks.find(k => val(k, 7) === "No manifest from"), 8);
+    out.xlRow = val(ks.find(k => val(k, 2) === "RBY006291167"), 5); out.xlSum = val(ks.find(k => val(k, 8) === "⊘ No manifest"), 9); out.xlFrom = val(ks.find(k => val(k, 8) === "No manifest from"), 9);
     res.querySelector(".nmri button").click(); const C2 = cmpData(); out.after = C2.res.filter(x => C2.kind(x) === "book").map(x => x.n).join(",") + "|" + C2.nmDcs.length;
     document.getElementById("cmpClear").click(); out.clear = cmpNoManKeep.size; return out;
   });
@@ -105,7 +105,7 @@ module.exports = async ({ browser, URL0 }) => {
     out.share = cmpShareText(C).split("\n").filter(l => /^Matched|more than once/.test(l)).join("|");
     await document.getElementById("cmpGo").onclick();
     const ws = window.__wb.sheets.find(w => /Manifest/.test(w.name)), val = (k, c) => ws.rows[k]._c[c] && ws.rows[k]._c[c].value, ks = Object.keys(ws.rows);
-    const fk = ks.find(k => val(k, 2) === "V0013323651"); const dk = ks.find(k => val(k, 7) === "On manifest more than once"); out.xl = val(fk, 4) + "|" + val(fk, 5) + "|" + val(+dk + 1, 7) + "|" + ws.rows[fk]._c[5].font.bold;
+    const fk = ks.find(k => val(k, 2) === "V0013323651"); const dk = ks.find(k => val(k, 8) === "On manifest more than once"); out.xl = val(fk, 4) + "|" + val(fk, 5) + "|" + val(+dk + 1, 8) + "|" + ws.rows[fk]._c[5].font.bold;
     [...document.getElementById("cmpRes").querySelectorAll(".ri button")].find(b => /not found after all/.test(b.getAttribute("aria-label"))).click();
     out.undo = cmpData().cnt.found; cmpFound.add("V0013323652"); document.getElementById("cmpClear").click(); out.clear = cmpFound.size; return out;
   });
@@ -113,6 +113,29 @@ module.exports = async ({ browser, URL0 }) => {
     s.cnt === "3,1,1" && s.head === "✓ Found by hand (1)" && /^Matched: 3 of 4 on the manifest \(1 found by hand: V0013323651\)/.test(s.share) && /^By hand\|✓ BY HAND\|/.test(s.xl) && s.undo === 0 && s.clear === 0, s);
   check("an LPN listed more than once on the manifest is counted once and pointed out on screen, in the shared list and on the Excel",
     s.dup === "⚠ On the manifest more than once (1)|4" && /On the manifest more than once: QUB001899182/.test(s.share) && /\|QUB001899182\|true$/.test(s.xl), s);
+  // Booked in: a tick box on every LPN in the results (any result); the Excel has a Booked in box on every LPN, ticked
+  // for those ticked and blank for the rest (to fill in by hand).
+  s = await p.evaluate(async () => {
+    window.__wb = null; const out = {};
+    document.getElementById("cmpLogNums").value = ["VLT003977037", "QUB001899182", "RBY006291167"].join("\n");
+    document.getElementById("cmpNums").value = ["VLT003977037", "V0013323651", "QUB001899182"].join("\n");
+    document.getElementById("cmpCheck").click(); await new Promise(r => setTimeout(r, 50));
+    const res = document.getElementById("cmpRes"), boxes = () => [...res.querySelectorAll("input.bkchk")];
+    out.labels = boxes().map(b => b.getAttribute("aria-label").split(":")[0]).sort().join(",");
+    const det = res.querySelector("details"); det.open = true;
+    const tick = l => { const b = boxes().find(x => x.getAttribute("aria-label") === l + ": booked in"); b.click(); };
+    tick("QUB001899182"); tick("RBY006291167"); out.open = res.querySelector("details").open; out.count = document.getElementById("cmpBkN").textContent;
+    out.stored = JSON.parse(localStorage.getItem("lpncmpbooked")).sort().join(",");
+    out.share = cmpShareText(cmpData()).split("\n").find(l => /^Booked in/.test(l));
+    await document.getElementById("cmpGo").onclick();
+    const ws = window.__wb.sheets.find(w => /Manifest/.test(w.name)), val = (k, c) => ws.rows[k]._c[c] && ws.rows[k]._c[c].value, ks = Object.keys(ws.rows);
+    const head = ks.find(k => val(k, 2) === "LPN"); out.head = val(head, 6);
+    out.xl = ["VLT003977037", "V0013323651", "QUB001899182", "RBY006291167"].map(l => { const k = ks.find(k => val(k, 2) === l); return l + "=" + val(k, 6) + (ws.rows[k]._c[6].border ? "" : "(no box)"); }).join(",");
+    out.side = !!ks.find(k => val(k, 8) === "Summary");
+    document.getElementById("cmpClear").click(); out.clear = cmpBooked.size + ":" + localStorage.getItem("lpncmpbooked"); return out; });
+  check("every LPN in the Manifest check results has a Booked in tick box (missing, log only, no manifest and matched)", s.labels === "QUB001899182,RBY006291167,V0013323651,VLT003977037", s);
+  check("ticking Booked in counts it straight away without closing the Matched list, is kept on the phone, and is in the shared list", s.open && s.count === "2" && s.stored === "QUB001899182,RBY006291167" && s.share === "Booked in: 2 of 4", s);
+  check("the Manifest check Excel has a Booked in box on every LPN: ticked if ticked in the app, blank otherwise; Clear forgets the ticks", s.head === "Booked in" && s.xl === "VLT003977037=,V0013323651=,QUB001899182=✓,RBY006291167=✓" && s.side && s.clear === "0:null", s);
   s = await p.evaluate(() => ({ note: document.getElementById("expNote").textContent, next: !document.getElementById("nextBar").hidden }));
   check("export is noted and a new delivery is offered", /Exported at \d\d:\d\d/.test(s.note) && s.next, s);
   await p.click("#nextNew");
@@ -129,7 +152,7 @@ module.exports = async ({ browser, URL0 }) => {
     window.__wb = null; document.getElementById("cmpLogNums").value = "VLT004040801\nVLT004040802\nRBY006292401\nRUN0001830801"; document.getElementById("cmpNums").value = "VLT004040801\nVLT004040899\nRUN0001830801";
     await document.getElementById("cmpGo").onclick();
     const wc = window.__wb.sheets.find(w => /Manifest/.test(w.name)), vc = (k, c) => wc.rows[k]._c[c] && wc.rows[k]._c[c].value, kc = Object.keys(wc.rows).map(Number).sort((a, b) => a - b);
-    const kh = kc.find(k => vc(k, 7) === "By DC"); out.cmpXl = kh ? [1, 2, 3].map(i => vc(kh + i, 7) + ": " + vc(kh + i, 8)).join("|") : "";
+    const kh = kc.find(k => vc(k, 8) === "By DC"); out.cmpXl = kh ? [1, 2, 3].map(i => vc(kh + i, 8) + ": " + vc(kh + i, 9)).join("|") : "";
     out.cmpShare = cmpShareText(cmpData()).split("\n").pop(); out.resW = wc.columns[4].width;
     window.__wb = null; document.getElementById("cmpLogNums").value = "VLT004040801\nVLT004040802"; document.getElementById("cmpNums").value = "VLT004040801"; await document.getElementById("cmpGo").onclick();
     out.resW2 = window.__wb.sheets.find(w => /Manifest/.test(w.name)).columns[4].width;

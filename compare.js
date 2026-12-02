@@ -543,7 +543,7 @@ function showPfxAdd(){
     box.appendChild(b);
   });
 }
-$("cmpClear").onclick=()=>{cmpForgetPhotos();cmpNoManKeep.clear();cmpFound.clear();$("cmpNotes").value="";saveCmpNotes();cmpTrailer="";logSrc=null;logPdfSrc=null;logSheets=null;$("cmpNums").value="";$("cmpLogNums").value="";$("cmpLogName").textContent="";$("cmpSum").innerHTML="";$("cmpRes").hidden=true;$("cmpRes").innerHTML="";cmpMsg("")};
+$("cmpClear").onclick=()=>{cmpForgetPhotos();cmpNoManKeep.clear();cmpFound.clear();cmpBooked.clear();saveBooked();$("cmpNotes").value="";saveCmpNotes();cmpTrailer="";logSrc=null;logPdfSrc=null;logSheets=null;$("cmpNums").value="";$("cmpLogNums").value="";$("cmpLogName").textContent="";$("cmpSum").innerHTML="";$("cmpRes").hidden=true;$("cmpRes").innerHTML="";cmpMsg("")};
 /* Which DC a pallet comes from, by its LPN prefix (the letters before the numbers). Each DC has its own prefixes, with
    an extra one for its FPP pallets. A prefix not listed here counts as a DC of its own. */
 const DCS={Vault:["VLT","V"],Runcorn:["RUN","R"],Qube:["QUB","Q"],Rugby:["RBY","IM"]};
@@ -580,6 +580,10 @@ const cmpNoManKeep=new Set();
 // Missing pallets marked as found by hand (for example at the back of the trailer), by LPN, until Clear: they count as
 // matched, and the results, Excel, PDF and shared list say they were found by hand.
 const cmpFound=new Set();
+// LPNs ticked as booked in on the results (any result), kept on this phone until Clear or Start new delivery. On the
+// Excel and PDF the Booked in box is ticked for these and left blank for the rest, to fill in by hand on paper.
+const cmpBooked=new Set((()=>{try{const a=JSON.parse(localStorage.getItem("lpncmpbooked")||"[]");return Array.isArray(a)?a.filter(x=>typeof x==="string").slice(0,5000):[]}catch(e){return []}})());
+const saveBooked=()=>{try{if(cmpBooked.size)localStorage.setItem("lpncmpbooked",JSON.stringify([...cmpBooked]));else localStorage.removeItem("lpncmpbooked")}catch(e){}};
 function cmpData(){
   const lines=id=>$(id).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
   const uniq=a=>{const seen=new Set();return a.filter(x=>{const k=norm(x);if(!k||seen.has(k))return false;seen.add(k);return true})};
@@ -601,6 +605,7 @@ function cmpData(){
   const cnt={ok:0,missing:0,book:0,noman:0,noLpn:noLpn};res.forEach(x=>cnt[kind(x)]++);
   const nmDcs=[];res.forEach(x=>{if(kind(x)!=="noman")return;const g=nmDcs.find(d=>d.dc===x.nm);if(g)g.n++;else nmDcs.push({dc:x.nm,n:1})});
   cnt.found=res.filter(x=>x.found).length;
+  res.forEach(x=>{x.booked=cmpBooked.has(norm(x.n))});cnt.booked=res.filter(x=>x.booked).length;
   return {logList,man,res,cnt,kind,noLpn,nmDcs,dups};
 }
 function replaceLine(id,old,nv){
@@ -627,6 +632,7 @@ function cmpShareText(C){
     ...(C.nmDcs&&C.nmDcs.length?["No manifest received: "+nmText(C.nmDcs)]:[]),
     "Matched: "+cnt.ok+" of "+man.length+" on the manifest"+(cnt.found?" ("+cnt.found+" found by hand: "+res.filter(x=>x.found).map(x=>x.n).join(", ")+")":""),
     ...(C.dups&&C.dups.length?["On the manifest more than once: "+dupText(C.dups)]:[]),
+    ...(cnt.booked?["Booked in: "+cnt.booked+" of "+res.length]:[]),
     ...(cmpByDc(C).length?["By DC: "+cmpByDc(C).map(o=>o.dc+": "+dcResText(o,", ")).join("; ")]:[])].concat(C.noLpn?["Pallets with no LPN (check by hand): "+C.noLpn]:[]).concat(cmpNotes()?["Notes: "+cmpNotes()]:[]).join("\n");
 }
 async function shareCmp(C){
@@ -643,13 +649,19 @@ async function shareCmp(C){
 function renderCmp(C){
   const {res,cnt,man,kind}=C;
   // What to act on first: missing, log only, no manifest; then matched and the manifest total.
-  $("cmpSum").innerHTML="<span>✗ Missing (report): <b>"+cnt.missing+"</b></span><span>⚠ On log only (book in): <b>"+cnt.book+"</b></span>"+(cnt.noman?"<span>⊘ No manifest: <b>"+cnt.noman+"</b></span>":"")+"<span>✓ Matched: <b>"+cnt.ok+"</b>"+(cnt.found?" ("+cnt.found+" by hand)":"")+"</span><span>On manifest: <b>"+man.length+"</b></span>"+(C.noLpn?"<span>No LPN (check by hand): <b>"+C.noLpn+"</b></span>":"");
+  $("cmpSum").innerHTML="<span>✗ Missing (report): <b>"+cnt.missing+"</b></span><span>⚠ On log only (book in): <b>"+cnt.book+"</b></span>"+(cnt.noman?"<span>⊘ No manifest: <b>"+cnt.noman+"</b></span>":"")+"<span>✓ Matched: <b>"+cnt.ok+"</b>"+(cnt.found?" ("+cnt.found+" by hand)":"")+"</span><span>On manifest: <b>"+man.length+"</b></span><span>Booked in: <b id=\"cmpBkN\">"+cnt.booked+"</b> of "+res.length+"</span>"+(C.noLpn?"<span>No LPN (check by hand): <b>"+C.noLpn+"</b></span>":"");
   const box=$("cmpRes");box.hidden=false;box.innerHTML="";
   if(feat("shareMissing")){
   const sh=document.createElement("div");sh.className="row";sh.style.margin="0 0 8px";
   const sb=document.createElement("button");sb.type="button";sb.id="cmpShare";sb.textContent="Share missing list";
   sb.onclick=()=>shareCmp(C);sh.appendChild(sb);box.appendChild(sh);testNote("shareMissing",box);
   }
+  // A Booked in tick box for each LPN, whatever its result: ticking it doesn't redraw the results (so the Matched list
+  // stays open), it only updates the count.
+  const bkBox=x=>{const c=document.createElement("input");c.type="checkbox";c.className="bkchk";c.checked=!!x.booked;c.setAttribute("aria-label",x.n+": booked in");c.title="Booked in";
+    c.onchange=()=>{const k=norm(x.n);if(c.checked)cmpBooked.add(k);else cmpBooked.delete(k);x.booked=c.checked;saveBooked();const b=$("cmpBkN");if(b)b.textContent=String(res.filter(y=>cmpBooked.has(norm(y.n))).length)};return c};
+  const bkRow=(x,extra)=>{const row=document.createElement("div");row.className="ri bkri";row.appendChild(bkBox(x));const l=document.createElement("span");l.className="l";l.textContent=x.n+(extra||"");row.appendChild(l);return row};
+  {const bh=document.createElement("p");bh.className="note bknote";bh.textContent="Tick each pallet once it’s booked in. On the Excel and PDF, the Booked in box stays blank for any not ticked, to fill in by hand.";box.appendChild(bh)}
   const mk=(title,cls,items,src,hint,found)=>{
     const h=document.createElement("h3");h.className=cls;h.textContent=title+" ("+items.length+")";box.appendChild(h);
     const note=document.createElement("div");note.className="note";note.style.margin="0 0 4px";note.textContent=items.length?hint:"None";box.appendChild(note);
@@ -668,8 +680,8 @@ function renderCmp(C){
       };
       del.onclick=()=>{replaceLine(src,x.n,"");refreshCmp()};
       if(found){const fb=document.createElement("button");fb.type="button";fb.textContent="Found";fb.setAttribute("aria-label","Found "+x.n+" by hand");
-        fb.onclick=()=>{cmpFound.add(norm(x.n));refreshCmp()};row.append(l,fb,fix,del)}
-      else row.append(l,fix,del);
+        fb.onclick=()=>{cmpFound.add(norm(x.n));refreshCmp()};row.append(bkBox(x),l,fb,fix,del)}
+      else row.append(bkBox(x),l,fix,del);
       box.appendChild(row);
     });
   };
@@ -678,7 +690,7 @@ function renderCmp(C){
   if(fd.length){
     const h=document.createElement("h3");h.className="fd";h.textContent="✓ Found by hand ("+fd.length+")";box.appendChild(h);
     const note=document.createElement("div");note.className="note";note.style.margin="0 0 4px";note.textContent="Counted as matched. They aren’t in your log, so add them there too if they’re being booked in.";box.appendChild(note);
-    fd.forEach(x=>{const row=document.createElement("div");row.className="ri";
+    fd.forEach(x=>{const row=document.createElement("div");row.className="ri";row.appendChild(bkBox(x));
       const l=document.createElement("span");l.className="l";l.textContent=x.n;
       const b=document.createElement("button");b.type="button";b.textContent="Not found";b.setAttribute("aria-label",x.n+": not found after all");
       b.onclick=()=>{cmpFound.delete(norm(x.n));refreshCmp()};row.append(l,b);box.appendChild(row)});
@@ -698,15 +710,15 @@ function renderCmp(C){
       const b=document.createElement("button");b.type="button";b.textContent="Count as log only";b.setAttribute("aria-label",g.dc+": count as log only (its manifest was sent)");
       b.onclick=()=>{cmpNoManKeep.add(g.dc);refreshCmp()};
       row.append(l,b);box.appendChild(row);
-      const ls=document.createElement("div");ls.className="note";ls.style.cssText="margin:0 0 8px;overflow-wrap:anywhere";
-      ls.textContent=res.filter(x=>kind(x)==="noman"&&x.nm===g.dc).map(x=>x.n).join(", ");box.appendChild(ls);
+      res.filter(x=>kind(x)==="noman"&&x.nm===g.dc).forEach(x=>box.appendChild(bkRow(x)));
     });
   }
   mk("⚠ On the log only","b",res.filter(x=>kind(x)==="book"),"cmpLogNums","In your log but not on the manifest: book these in. If one was mistyped, tap Fix.");
   const ok=res.filter(x=>kind(x)==="ok");
   const det=document.createElement("details");
   const sm=document.createElement("summary");sm.textContent="✓ Matched ("+ok.length+")";det.appendChild(sm);
-  const ml=document.createElement("div");ml.className="note";ml.style.cssText="margin:0;overflow-wrap:anywhere";ml.textContent=ok.map(x=>x.n+(x.found?" (found by hand)":"")).join(", ")||"None";det.appendChild(ml);
+  if(!ok.length){const ml=document.createElement("div");ml.className="note";ml.style.margin="0";ml.textContent="None";det.appendChild(ml)}
+  ok.forEach(x=>det.appendChild(bkRow(x,x.found?" (found by hand)":"")));
   box.appendChild(det);
 }
 function setLogFrom(list,rowsArr,d,recv,label,trailer){
@@ -760,11 +772,12 @@ $("cmpGo").onclick=async()=>{
     // indent, so nothing wraps out of sight (about 13.5 px a capital, 7 px a width unit).
     const stOf=x=>x.found?ST.found:ST[kind(x)];
     const resW=Math.max(19,...[...new Set(res.map(x=>stOf(x).t))].map(t=>Math.ceil((t.length*13.5+24)/7)));
-    ws.columns=[{width:7},{width:lpnW},{width:18},{width:12},{width:resW},{width:3},{width:25},{width:18}];
+    // A Booked in box on every LPN: ticked for those ticked in the app, blank for the rest (filled in by hand on paper).
+    ws.columns=[{width:7},{width:lpnW},{width:18},{width:12},{width:resW},{width:14},{width:3},{width:25},{width:18}];
     const bc={argb:"FF000000"},med={style:"medium",color:bc};
     const border={top:med,left:med,bottom:med,right:med};
     let off=0;
-    try{off=await xlLogo(wb,ws,Math.round((7+lpnW+18+12+resW)*7.1))}catch(e){off=0}
+    try{off=await xlLogo(wb,ws,Math.round((7+lpnW+18+12+resW+14)*7.1))}catch(e){off=0}
     const bd=cmpByDc(C);
     const side=[
       {v:["Summary","Count"],h:1},
@@ -786,12 +799,12 @@ $("cmpGo").onclick=async()=>{
     ];
     const HD="FFE6E9ED";
     const n=Math.max(res.length,side.length-1);
-    const H=xlTitle(ws,off,8,"Manifest check","Date: "+ukDate(d)+"     On manifest: "+man.length+"     Matched: "+cnt.ok+"     Missing: "+cnt.missing+"     Log only: "+cnt.book+(cnt.noman?"     No manifest: "+cnt.noman:"")+(cnt.noLpn?"     No LPN: "+cnt.noLpn:""));
+    const H=xlTitle(ws,off,9,"Manifest check","Date: "+ukDate(d)+"     On manifest: "+man.length+"     Matched: "+cnt.ok+"     Missing: "+cnt.missing+"     Log only: "+cnt.book+(cnt.noman?"     No manifest: "+cnt.noman:"")+(cnt.noLpn?"     No LPN: "+cnt.noLpn:""));
     const nl=(cnt.noLpn?1:0)+(cnt.noman?1:0)+(cnt.found?1:0),lastL=H+res.length,s1=H+4+nl,s2a=H+6+nl,s2b=H+7+nl+(C.nmDcs.length?1:0)+(C.dups.length?2:0)+(bd.length?1+bd.length:0)+(notes?2:0);
     for(let i=-1;i<n;i++){
       const r=ws.getRow(H+i+1);
       const head=i<0,x=head?null:res[i],k0=x?kind(x):null,st=x?stOf(x):null;
-      const left=head?["#","LPN","On manifest","On log","Result"]:x?[i+1,x.n,x.man?"Yes":"No",x.log?"Yes":x.found?"By hand":"No",st.t]:null;
+      const left=head?["#","LPN","On manifest","On log","Result","Booked in"]:x?[i+1,x.n,x.man?"Yes":"No",x.log?"Yes":x.found?"By hand":"No",st.t,x.booked?"✓":""]:null;
       const right=side[i+1]||null;
       const put=(col,val,o)=>{
         const c=r.getCell(col);c.value=val;
@@ -800,16 +813,16 @@ $("cmpGo").onclick=async()=>{
         c.alignment=o.center?{vertical:"middle",horizontal:"center",wrapText:true}:{vertical:"middle",horizontal:"left",indent:1,wrapText:true};
         if(o.fill)c.fill=xlFill(o.fill);
       };
-      if(left)left.forEach((v,k)=>put(k+1,v,{bold:head||k0!=="ok"||x.found,mono:!head&&k===1,fill:head?HD:(st.f||(i%2?XL_ZEBRA:null)),center:k!==1&&k!==4,box:xlBox(1,5,H,lastL,k+1,r.number)}));
+      if(left)left.forEach((v,k)=>put(k+1,v,{bold:head||k0!=="ok"||x.found,mono:!head&&k===1,fill:head?HD:(st.f||(i%2?XL_ZEBRA:null)),center:k!==1&&k!==4,box:xlBox(1,6,H,lastL,k+1,r.number)}));
       if(right){
-        const hd=!!right.h,inB1=i+1<=4+nl,bx=c=>inB1?xlBox(7,8,H,s1,c,r.number):xlBox(7,8,s2a,s2b,c,r.number);
-        put(7,right.v[0],{bold:hd||!!right.l,fill:(hd||right.l)?HD:null,box:bx(7)});
-        put(8,right.v[1],{bold:hd,fill:hd?HD:null,center:typeof right.v[1]==="number",box:bx(8)});
-        if(right.merge)ws.mergeCells(r.number,7,r.number,8);
+        const hd=!!right.h,inB1=i+1<=4+nl,bx=c=>inB1?xlBox(8,9,H,s1,c,r.number):xlBox(8,9,s2a,s2b,c,r.number);
+        put(8,right.v[0],{bold:hd||!!right.l,fill:(hd||right.l)?HD:null,box:bx(8)});
+        put(9,right.v[1],{bold:hd,fill:hd?HD:null,center:typeof right.v[1]==="number",box:bx(9)});
+        if(right.merge)ws.mergeCells(r.number,8,r.number,9);
       }
       r.height=(head||(right&&right.h))?32:Math.min(409,Math.max(24,x?xlLpnLines(x.n,lpnW)*18+6:0,right&&typeof right.v[0]==="string"?xlLines(right.v[0],right.note?43:25)*18+6:0,right&&!right.merge&&typeof right.v[1]==="string"&&right.v[1]?xlLines(right.v[1],18)*18+6:0));
     }
-    xlMadeWith(ws,H+n+2,8);
+    xlMadeWith(ws,H+n+2,9);
     xlPrint(ws,H);
     if(merge&&!logSrc){
       const sheets=logSheets&&logSheets.length?logSheets:[{name:"Log copy",grid:[["LPN"],...logList.map(n=>[n])]}];
