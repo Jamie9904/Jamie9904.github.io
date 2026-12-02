@@ -27,7 +27,7 @@ function onCode(raw){
   if(pendingAdd)return;
   lastCode=v;lastAt=now;
   const ok=tryAdd(v,true);
-  $("smsg").textContent=ok?"Added: "+v+" ("+$("type").value+")":"Check the warning above.";
+  $("smsg").textContent=ok==="ref"?"Confirmed: "+v+" refused (sent back)":ok?"Added: "+v+" ("+$("type").value+")":"Check the warning above.";
 }
 /* Share log: the codes another phone shows (panels.js, qrCodesFor). They can be read in any order; when every part
    of one set is in, its pallets are added to this log (mergePallets, core.js) and the camera stops. */

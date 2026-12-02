@@ -505,3 +505,7 @@ html.nf-liveScan.nf-scanByPhoto.nf-photoUpload.nf-noLpn #scanBtn,html.nf-liveSca
 html.cmponly #cmpBody{display:block!important}
 @media not (pointer:coarse){#cmpCamBtn{display:none!important}}
 html.cmponly:not(.nf-tallySheet) #cmpTally{display:inline-block!important}
+
+/* Quick notes under Delivery notes */
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.quick[hidden]{display:none}
+.quick button{min-height:40px;padding:6px 12px;border-radius:20px;font-weight:400;font-size:.92rem}

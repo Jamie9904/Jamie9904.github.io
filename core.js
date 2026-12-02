@@ -71,11 +71,11 @@ function shareDelOff(){const b=document.getElementById("delShareBar");if(b)b.hid
 function syncClear(){const b=$("delClear");if(b)b.disabled=!["trailer","sealIn","sealOut","notes"].some(k=>($(k).value||"").trim())}
 const $=id=>document.getElementById(id);
 function syncType(){const v=$("type").value;$("type").dataset.t=v;document.querySelectorAll("#tyb button").forEach(b=>{const on=b.dataset.t===v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
-let cfg={defType:"BB",check:true,sound:true,size:"1",keepType:true,vibrate:true,confirmScan:false,dateFmt:"uk",awake:true,keys:true,simple:false,site:""};
+let cfg={defType:"BB",check:true,sound:true,size:"1",keepType:true,vibrate:true,confirmScan:false,refScan:true,tone:"classic",dateFmt:"uk",awake:true,keys:true,simple:false,site:""};
 /* Saved data can come back from a backup file, so everything read from storage is checked and tidied before use.
    A damaged or crafted backup then can't stop the app starting or put anything odd into an export. */
 const isTxt=v=>typeof v==="string"||typeof v==="number";
-const CFG_OK={size:["1","1.12","1.25"],dateFmt:["uk","us","iso"],defType:TYPES};
+const CFG_OK={tone:["classic","soft","high","chirp"],size:["1","1.12","1.25"],dateFmt:["uk","us","iso"],defType:TYPES};
 function cleanCfg(c){const out={};if(c&&typeof c==="object"&&!Array.isArray(c))Object.keys(cfg).forEach(k=>{if(typeof c[k]===typeof cfg[k]&&(!CFG_OK[k]||CFG_OK[k].indexOf(c[k])>=0))out[k]=c[k]});if(typeof out.site==="string")out.site=out.site.replace(/\s+/g," ").trim().slice(0,40);return out}
 /* The site or store name from Settings, added to every export's title ("" when not set). */
 const siteName=()=>String(cfg.site||"").replace(/\s+/g," ").trim().slice(0,40);
@@ -97,14 +97,18 @@ const saveCfg=()=>{try{localStorage.setItem("lpncfg",JSON.stringify(cfg))}catch(
 const applyCfg=()=>{document.documentElement.style.setProperty("--ts",cfg.size||"1");const dc=document.getElementById("dockCnt");if(dc&&dc.dataset.opts)try{fitDock(dc,JSON.parse(dc.dataset.opts))}catch(e){}};
 applyCfg();
 let actx=null;
+// [pitch, start, length, loudness]
+const TONES={classic:[[880,0,.09]],soft:[[620,0,.13,.08]],high:[[1320,0,.07]],chirp:[[990,0,.05],[1480,.07,.06]]};
 function sfx(kind){
   if(cfg.vibrate){try{navigator.vibrate&&navigator.vibrate(kind==="warn"?[140,80,140]:[70])}catch(e){}}
   if(!cfg.sound)return;
   try{
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
     actx=actx||new AC();if(actx.state==="suspended")actx.resume();
-    const seq=kind==="warn"?[[300,0,.14],[300,.2,.14]]:[[880,0,.09]];
-    seq.forEach(a=>{const o=actx.createOscillator(),g=actx.createGain();o.type=kind==="warn"?"square":"sine";o.frequency.value=a[0];g.gain.value=.12;o.connect(g);g.connect(actx.destination);const t0=actx.currentTime+a[1];o.start(t0);o.stop(t0+a[2])});
+    // The "added" sound can be chosen in Settings (so phones side by side at the dock can be told apart); the warning
+    // stays the same low double buzz everywhere, so it's always recognised.
+    const seq=kind==="warn"?[[300,0,.14],[300,.2,.14]]:(TONES[cfg.tone]||TONES.classic);
+    seq.forEach(a=>{const o=actx.createOscillator(),g=actx.createGain();o.type=kind==="warn"?"square":"sine";o.frequency.value=a[0];g.gain.value=kind==="warn"?.12:(a[3]||.12);o.connect(g);g.connect(actx.destination);const t0=actx.currentTime+a[1];o.start(t0);o.stop(t0+a[2])});
   }catch(e){}
 }
 
@@ -170,7 +174,7 @@ function render(){
       // (with damage switched off in config.js, an empty row stands in, so the rest works the same)
       // (with damage switched off in config.js and no description to edit, an empty row stands in, so the rest works the same)
       const wantDesc=noL||!!r.desc||(r.type==="FPP"&&feat("fppDesc"))||feat("palletDesc"),useRow=feat("damage")||feat("refused")||wantDesc;
-      const dr=useRow?dmgRow(r,(g,key)=>{dmgPick=g;finish(true,key)},{damage:feat("damage"),desc:wantDesc,auto:fromAdd,save:key=>finish(true,key),refuse:feat("refused")?((v,key)=>{refPick=v;finish(true,key)}):null}):document.createElement("tr");if(useRow)tr.after(dr);
+      const dr=useRow?dmgRow(r,(g,key)=>{dmgPick=g;finish(true,key)},{damage:feat("damage"),desc:wantDesc,auto:fromAdd,save:key=>finish(true,key),refuse:feat("refused")?((v,key)=>{if(v&&cfg.refScan&&!isNoLpn(r.lpn)){finish(true,key);askRefScan(r);return}refPick=v;finish(true,key)}):null}):document.createElement("tr");if(useRow)tr.after(dr);
       if(focusDesc&&dr._desc){focusDesc=false;dr._desc.focus()}else{focusDesc=false;inp.focus();inp.select()}
       // Keep the choices clear of the entry bar on phones (the page keeps room for it when scrolling).
       try{dr.scrollIntoView({block:"nearest"})}catch(e){}
@@ -388,8 +392,21 @@ document.addEventListener("keydown",e=>{
 let onCheckDone=null;
 function hideCheck(){pendingAdd=null;$("chkBar").hidden=true;const f=onCheckDone;onCheckDone=null;if(f)setTimeout(f,0)}
 /* ask: a reason to always ask before adding (an LPN read from a label's printed text, which can be misread). */
+/* Refused pallets are confirmed by scanning (or typing) the same LPN again, so a stray tap can't mark one (Settings,
+   on by default). Anything else scanned next cancels it; it also lapses after 2 minutes. */
+let refWait=null;
+function askRefScan(r){refWait={r:r,k:String(r.lpn).toUpperCase().replace(/\s+/g,""),t:Date.now()};
+  $("msg").textContent="Scan or type "+r.lpn+" again to confirm it was refused (sent back). Scanning anything else cancels it.";
+  if($("smsg"))$("smsg").textContent="Scan "+r.lpn+" again to confirm it was refused."}
+function refCheck(v){
+  const w=refWait;if(!w)return false;refWait=null;
+  if(Date.now()-w.t>120000||rows.indexOf(w.r)<0||String(v).toUpperCase().replace(/\s+/g,"")!==w.k)return false;
+  w.r.ref=true;save();render();sfx("ok");
+  const m="Marked "+w.r.lpn+" as refused (sent back)";$("msg").textContent=m+".";showUndo(m,()=>{delete w.r.ref;save();render()});return true;
+}
 function tryAdd(v,scan,ask){
   if(pendingAdd)return false;
+  if(refCheck(v))return "ref";
   const issues=cfg.check?lpnIssues(v):[];
   if(!issues.length&&!(scan&&cfg.confirmScan)&&!ask){addValue(v);return true}
   pendingAdd={v:v,type:$("type").value,fsdu:$("fsdu").checked};
