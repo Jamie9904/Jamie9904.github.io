@@ -43,6 +43,9 @@ edit("index.html", /<meta http-equiv="Content-Security-Policy" content="[^"]*">/
 // android-head.js straight after boot.js in the head: the page stays hidden on its opening colour until the Android
 // layout is ready, so the website's layout (or navy on a light phone) doesn't show for a moment.
 edit("index.html", '<script src="boot.js"></script>', '<script src="boot.js"></script><script src="android-head.js"></script>');
+// Take manifest photo shows on every Android device (android.js shows it even with a mouse or keyboard attached); the
+// website's early rule hiding it without a touch screen is left out.
+edit("styles.css", "@media not (pointer:coarse){#cmpCamBtn{display:none!important}}", "");
 // android.js goes just before core.js, at the end of the page as before (config.js and boot.js now load in the head).
 edit("index.html", '<script src="core.js"></script>', '<script src="android.js"></script>\n<script src="core.js"></script>');
 // The redesigned screens (redesign.js): after the app's own scripts, so everything they change is already there.
