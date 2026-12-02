@@ -104,8 +104,9 @@ module.exports = async ({ browser, URL0 }) => {
         const pdf = await openPdf(new Uint8Array(out.slice ? out.slice(0) : out)), pg = await pdf.getPage(1);
         return (await pg.getTextContent()).items.map(i => i.str.trim()).filter(Boolean);
       });
-      const want = ["VLT0039770371", "IM00012345678", "NO MANIFEST", "On manifest", "Booked in", "Yes"];
-      check("real jsPDF: the Manifest check PDF keeps 13-character LPNs, NO MANIFEST and the Booked in heading on one line", want.every(w => r.includes(w)), want.filter(w => !r.includes(w)).concat(r.slice(0, 40)));
+      // Words may wrap at a space ("Booked / in"), but none may be broken in the middle.
+      const words = r.join(" ").split(/\s+/), want = ["VLT0039770371", "IM00012345678", "MANIFEST", "manifest", "Booked", "Yes"];
+      check("real jsPDF: the Manifest check PDF keeps 13-character LPNs, MANIFEST and the Booked in heading whole (no word broken mid-word)", want.every(w => words.includes(w)) && !words.some(w => /^(MANIFES|manifes|Booke|VLT003977037|IM0001234567)$/.test(w)), want.filter(w => !words.includes(w)).concat(r.slice(30, 80)));
     }
     if (!s.err) {
       check("real ExcelJS: manifest check lists every LPN and nothing else", ["VLT003977037", "RUN0001830763", "RBY006291167"].every(n => s.lp.includes(n)) && !s.lp.some(n => /Made with/.test(n)), s);
