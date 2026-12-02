@@ -658,8 +658,9 @@ function renderCmp(C){
   }
   // A Booked in tick box for each LPN, whatever its result: ticking it doesn't redraw the results (so the Matched list
   // stays open), it only updates the count.
-  const bkBox=x=>{const c=document.createElement("input");c.type="checkbox";c.className="bkchk";c.checked=!!x.booked;c.setAttribute("aria-label",x.n+": booked in");c.title="Booked in";
-    c.onchange=()=>{const k=norm(x.n);if(c.checked)cmpBooked.add(k);else cmpBooked.delete(k);x.booked=c.checked;saveBooked();const b=$("cmpBkN");if(b)b.textContent=String(res.filter(y=>cmpBooked.has(norm(y.n))).length)};return c};
+  // The tick box sits in a 44 px tap area (a label round it), so it's easy to hit with a thumb or a glove.
+  const bkBox=x=>{const w=document.createElement("label");w.className="bkhit";const c=document.createElement("input");w.appendChild(c);c.type="checkbox";c.className="bkchk";c.checked=!!x.booked;c.setAttribute("aria-label",x.n+": booked in");c.title="Booked in";
+    c.onchange=()=>{const k=norm(x.n);if(c.checked)cmpBooked.add(k);else cmpBooked.delete(k);x.booked=c.checked;saveBooked();const b=$("cmpBkN");if(b)b.textContent=String(res.filter(y=>cmpBooked.has(norm(y.n))).length)};return w};
   const bkRow=(x,extra)=>{const row=document.createElement("div");row.className="ri bkri";row.appendChild(bkBox(x));const l=document.createElement("span");l.className="l";l.textContent=x.n+(extra||"");row.appendChild(l);return row};
   {const bh=document.createElement("p");bh.className="note bknote";bh.textContent="Tick each pallet once it’s booked in. On the Excel and PDF, the Booked in box stays blank for any not ticked, to fill in by hand.";box.appendChild(bh)}
   const mk=(title,cls,items,src,hint,found)=>{
@@ -679,9 +680,10 @@ function renderCmp(C){
         inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();fin(true)}else if(e.key==="Escape")fin(false)};
       };
       del.onclick=()=>{replaceLine(src,x.n,"");refreshCmp()};
-      if(found){const fb=document.createElement("button");fb.type="button";fb.textContent="Found";fb.setAttribute("aria-label","Found "+x.n+" by hand");
-        fb.onclick=()=>{cmpFound.add(norm(x.n));refreshCmp()};row.append(bkBox(x),l,fb,fix,del)}
-      else row.append(bkBox(x),l,fix,del);
+      let fb=null;if(found){fb=document.createElement("button");fb.type="button";fb.textContent="Found";fb.setAttribute("aria-label","Found "+x.n+" by hand");
+        fb.onclick=()=>{cmpFound.add(norm(x.n));refreshCmp()}}
+      // The buttons stay together, so on a narrow phone they move under the LPN as one group.
+      const bs=document.createElement("span");bs.className="ribtns";if(found)bs.appendChild(fb);bs.append(fix,del);row.append(bkBox(x),l,bs);
       box.appendChild(row);
     });
   };
