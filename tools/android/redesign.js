@@ -162,6 +162,10 @@
     "html.rd #panelBody label.chk{display:flex;flex-direction:row-reverse;justify-content:space-between;gap:14px;min-height:56px;padding:8px 0;border-top:1px solid var(--rule,#223a63);margin:0}",
     "html.rd #panelBody .rdgrp>h3+label.chk,html.rd #panelBody .rdgrp>h3+p+label.chk{border-top:0}",
     "html.rd #panelBody label.chk>input[type=checkbox]{margin:0!important;width:52px;height:32px;border-radius:16px}",
+    "html.rd #panel>.row:first-child{flex-direction:row-reverse;justify-content:flex-end!important;gap:4px;margin-left:-8px}",
+    "html.rd #panelClose{width:48px;height:48px;min-height:48px;padding:0;border:0;background:transparent;border-radius:24px;display:flex;align-items:center;justify-content:center;color:var(--ink,#eaf0fa)}html.rd #panelClose svg{width:24px;height:24px}",
+    // Android settings: a short title with the detail as a smaller grey line under it
+    "html.rd #panelBody label.chk .apkt{display:block;font-weight:600;color:var(--ink,#eaf0fa)}html.rd #panelBody label.chk .apkd{display:block;margin-top:2px;font-size:.86rem;line-height:1.35;color:var(--mu,#9db0d0);font-weight:400}",
     "html.rd #panelBody label.chk>input[type=checkbox]::after{top:5px;left:5px;width:18px;height:18px}",
     "html.rd #panelBody label.chk>input[type=checkbox]:checked::after{transform:translateX(20px);background:var(--onac,#1b1b1b)}",
     // Share log: Send and Add theirs as tabs
@@ -682,6 +686,9 @@
   window.LPN_APK_CMPEXPORT = cmpExportSheet;
 
   function start() {
+    // Settings, Saved deliveries, About and Exported files open with the same ← back arrow as the other pages, at the
+    // top left, instead of the website's "✕ Close" (it does the same: closes the panel).
+    { const pc = $("panelClose"); if (pc) { pc.innerHTML = svg(IC.back, 24); pc.setAttribute("aria-label", "Back"); pc.title = "Back"; } }
     buildHome(); buildBar(); buildEntry(); buildCmp(); buildSrc(); syncBar(); updHome(); placeMore(); recentHead();
     new MutationObserver(placeMore).observe(H, { attributes: true, attributeFilter: ["class"] });
     // The footer's line ends in "·" before the Changelog link, which the Android app doesn't have: the last "·" goes

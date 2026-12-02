@@ -523,3 +523,9 @@ html.cmponly:not(.nf-tallySheet) #cmpTally{display:inline-block!important}
 #cmpRes .bkri .l{flex:1}
 #cmpRes details .bkri{margin:2px 0}
 #cmpRes .bknote{margin:0 0 8px}
+
+/* Only the Manifest check on the page (the pallet log switched off): a single column a comfortable width on a computer,
+   so each LPN stays close to its Booked in, Found and Fix buttons */
+@media (min-width:1100px){html.cmponly .top,html.cmponly main{max-width:760px}html.cmponly main{display:block}}
+/* Manifest check step buttons on a phone: two equal columns instead of ragged rows */
+@media (max-width:620px){#cmpBody .cmpsteps .row>button{flex:1 1 calc(50% - 10px);min-width:0}}

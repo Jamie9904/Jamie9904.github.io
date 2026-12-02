@@ -649,7 +649,7 @@ async function shareCmp(C){
 function renderCmp(C){
   const {res,cnt,man,kind}=C;
   // What to act on first: missing, log only, no manifest; then matched and the manifest total.
-  $("cmpSum").innerHTML="<span>✗ Missing (report): <b>"+cnt.missing+"</b></span><span>⚠ On log only (book in): <b>"+cnt.book+"</b></span>"+(cnt.noman?"<span>⊘ No manifest: <b>"+cnt.noman+"</b></span>":"")+"<span>✓ Matched: <b>"+cnt.ok+"</b>"+(cnt.found?" ("+cnt.found+" by hand)":"")+"</span><span>On manifest: <b>"+man.length+"</b></span><span>Booked in: <b id=\"cmpBkN\">"+cnt.booked+"</b> of "+res.length+"</span>"+(C.noLpn?"<span>No LPN (check by hand): <b>"+C.noLpn+"</b></span>":"");
+  $("cmpSum").innerHTML="<span>✗ Missing (report): <b>"+cnt.missing+"</b></span><span>⚠ On log only (book in): <b>"+cnt.book+"</b></span>"+(cnt.noman?"<span>⊘ No manifest: <b>"+cnt.noman+"</b></span>":"")+"<span>✓ Matched: <b>"+cnt.ok+"</b>"+(cnt.found?" ("+cnt.found+" by hand)":"")+"</span><span>On manifest: <b>"+man.length+"</b></span><span>Booked in: <b id=\"cmpBkN\">"+cnt.booked+"</b> of "+res.length+" LPNs</span>"+(C.noLpn?"<span>No LPN (check by hand): <b>"+C.noLpn+"</b></span>":"");
   const box=$("cmpRes");box.hidden=false;box.innerHTML="";
   if(feat("shareMissing")){
   const sh=document.createElement("div");sh.className="row";sh.style.margin="0 0 8px";
@@ -662,7 +662,7 @@ function renderCmp(C){
   const bkBox=x=>{const w=document.createElement("label");w.className="bkhit";const c=document.createElement("input");w.appendChild(c);const t=document.createElement("span");t.className="bktxt";t.textContent="Booked in";w.appendChild(t);c.type="checkbox";c.className="bkchk";c.checked=!!x.booked;c.setAttribute("aria-label",x.n+": booked in");c.title="Booked in";
     c.onchange=()=>{const k=norm(x.n);if(c.checked)cmpBooked.add(k);else cmpBooked.delete(k);x.booked=c.checked;saveBooked();const b=$("cmpBkN");if(b)b.textContent=String(res.filter(y=>cmpBooked.has(norm(y.n))).length)};return w};
   const bkRow=(x,extra)=>{const row=document.createElement("div");row.className="ri bkri";const l=document.createElement("span");l.className="l";l.textContent=x.n+(extra||"");row.append(l,bkBox(x));return row};
-  {const bh=document.createElement("p");bh.className="note bknote";bh.textContent="Tick Booked in by each pallet once it’s booked in. On the Excel and PDF, the Booked in box stays blank for any not ticked, to fill in by hand.";box.appendChild(bh)}
+  {const bh=document.createElement("p");bh.className="note bknote";bh.textContent="Tick Booked in as each pallet is booked in. Any not ticked are left blank on the Excel and PDF, to fill in by hand.";box.appendChild(bh)}
   const mk=(title,cls,items,src,hint,found)=>{
     const h=document.createElement("h3");h.className=cls;h.textContent=title+" ("+items.length+")";box.appendChild(h);
     const note=document.createElement("div");note.className="note";note.style.margin="0 0 4px";note.textContent=items.length?hint:"None";box.appendChild(note);
@@ -688,11 +688,11 @@ function renderCmp(C){
       box.appendChild(row);
     });
   };
-  mk("✗ Missing from the log","m",res.filter(x=>kind(x)==="missing"),"cmpNums","On the manifest but not in your log: report these. If one was misread, tap Fix. If it turned up (for example at the back of the trailer), tap Found.",true);
+  mk("✗ Missing from the log","m",res.filter(x=>kind(x)==="missing"),"cmpNums","Not in your log: report these. Tap Fix for a misread number, or Found if it turned up.",true);
   const fd=res.filter(x=>x.found);
   if(fd.length){
     const h=document.createElement("h3");h.className="fd";h.textContent="✓ Found by hand ("+fd.length+")";box.appendChild(h);
-    const note=document.createElement("div");note.className="note";note.style.margin="0 0 4px";note.textContent="Counted as matched. They aren’t in your log, so add them there too if they’re being booked in.";box.appendChild(note);
+    const note=document.createElement("div");note.className="note";note.style.margin="0 0 4px";note.textContent="Counted as matched. Add them to your log too if they’re being booked in.";box.appendChild(note);
     fd.forEach(x=>{const row=document.createElement("div");row.className="ri";
       const l=document.createElement("span");l.className="l";l.textContent=x.n;
       const b=document.createElement("button");b.type="button";b.textContent="Not found";b.setAttribute("aria-label",x.n+": not found after all");
@@ -706,7 +706,7 @@ function renderCmp(C){
   if(C.nmDcs.length){
     const h=document.createElement("h3");h.className="nm";h.textContent="⊘ No manifest received ("+cnt.noman+")";box.appendChild(h);
     const note=document.createElement("div");note.className="note";note.style.margin="0 0 4px";
-    note.textContent="These DCs have pallets on your log but none on the manifest, so their manifest probably wasn’t sent. If it was, tap Count as log only.";box.appendChild(note);
+    note.textContent="None of these DCs’ pallets are on the manifest, so it probably wasn’t sent. If it was, tap Count as log only.";box.appendChild(note);
     C.nmDcs.forEach(g=>{
       const row=document.createElement("div");row.className="ri nmri";
       const l=document.createElement("span");l.className="l";l.textContent=g.dc+": "+g.n+(g.n===1?" pallet":" pallets")+" on the log";
@@ -716,7 +716,7 @@ function renderCmp(C){
       res.filter(x=>kind(x)==="noman"&&x.nm===g.dc).forEach(x=>box.appendChild(bkRow(x)));
     });
   }
-  mk("⚠ On the log only","b",res.filter(x=>kind(x)==="book"),"cmpLogNums","In your log but not on the manifest: book these in. If one was mistyped, tap Fix.");
+  mk("⚠ On the log only","b",res.filter(x=>kind(x)==="book"),"cmpLogNums","Not on the manifest: book these in. Tap Fix for a mistyped number.");
   const ok=res.filter(x=>kind(x)==="ok");
   const det=document.createElement("details");
   const sm=document.createElement("summary");sm.textContent="✓ Matched ("+ok.length+")";det.appendChild(sm);
