@@ -23,11 +23,11 @@ function onCode(raw){
   if(!v)return;
   if(/^LPNM\d+ /.test(v)){qrPart(v);return} // a code from another phone's Share log screen, never a pallet
   const now=Date.now();
-  if(v===lastCode&&now-lastAt<2500){lastAt=now;return}
+  if(v===lastCode&&now-lastAt<2500&&!(refWait&&v.toUpperCase().replace(/\s+/g,"")===refWait.k)){lastAt=now;return}
   if(pendingAdd)return;
   lastCode=v;lastAt=now;
   const ok=tryAdd(v,true);
-  $("smsg").textContent=ok?"Added: "+v+" ("+$("type").value+")":"Check the warning above.";
+  $("smsg").textContent=ok==="ref"?"Confirmed: "+v+" refused (sent back)":ok?"Added: "+v+" ("+$("type").value+")":"Check the warning above.";
 }
 /* Share log: the codes another phone shows (panels.js, qrCodesFor). They can be read in any order; when every part
    of one set is in, its pallets are added to this log (mergePallets, core.js) and the camera stops. */

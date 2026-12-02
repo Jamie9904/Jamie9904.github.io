@@ -124,6 +124,8 @@
     ".rdsheet{padding:12px 16px calc(22px + env(safe-area-inset-bottom,0px))!important;max-height:calc(100dvh - 24px);overflow-y:auto}",
     ".rdsheet .rdgrab{display:block;width:40px;height:4px;border-radius:2px;background:var(--line,#35507f);margin:0 auto 14px}",
     ".rdsheet h2{margin:0;font-size:1.35rem}.rdsheet .rdsub{margin:4px 0 16px;color:var(--mu,#9db0d0);font-size:.95rem}",
+    ".rdshort{border:1px solid var(--wn,#ffcf8a);background:var(--wns,#3a3020);border-radius:14px;padding:12px 14px;margin:0 0 12px}.rdshort p{margin:0 0 8px}.rdshort .rddcs{color:var(--mu,#9db0d0);font-size:.95rem}",
+    ".rdshortb{display:flex;gap:8px;flex-wrap:wrap}.rdshortb button{flex:1;min-height:48px}.rdtiles[hidden]{display:none}",
     ".rdtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}",
     ".rdtiles button{min-height:96px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 6px;font-size:.95rem;text-align:center;line-height:1.2}",
     ".rdrow{display:flex!important;align-items:center;gap:14px;width:100%;min-height:64px;border:0!important;border-radius:16px!important;background:transparent!important;padding:6px 8px!important;text-align:left;font-weight:400!important;color:var(--ink,#eaf0fa)}",
@@ -333,6 +335,21 @@
       const tile = (ic, label, id, p) => { if (!real(id)) return; const b = document.createElement("button"); b.type = "button"; if (p) b.className = "p"; b.innerHTML = svg(ic, 26) + "<span></span>"; b.querySelector("span").textContent = label; b.onclick = () => { close(); $(id).click(); }; t.appendChild(b); };
       tile(IC.sheet, "Excel", "dl", true); tile(IC.file, "Email PDF", "dlMail"); tile(IC.print, "Print", "prn");
       if (!t.children.length) t.remove();
+      // Fewer pallets than expected: say so first, with Export anyway and Go back, so a forgotten pallet is caught before
+      // the file goes out. Nothing is blocked. Per DC too, when numbers per DC were set (android.js LPN_APK_SHORT).
+      const ex = parseInt(($("expect") || {}).value, 10), dcs = typeof window.LPN_APK_SHORT === "function" ? window.LPN_APK_SHORT() : [];
+      if (t.parentNode && ((ex > 0 && n < ex) || dcs.length)) {
+        const w = document.createElement("div"); w.className = "rdshort"; w.setAttribute("role", "alert");
+        w.innerHTML = '<p><b></b></p><p class="rddcs"></p><div class="rdshortb"><button type="button" class="p">Export anyway</button><button type="button">Go back</button></div>';
+        w.querySelector("b").textContent = ex > 0 && n < ex ? n + " of " + ex + " expected pallets logged. Export anyway?" : "Some DCs are short of their expected pallets. Export anyway?";
+        w.querySelector(".rddcs").textContent = dcs.join(" · "); if (!dcs.length) w.querySelector(".rddcs").remove();
+        t.hidden = true; t.before(w);
+        const [go, back] = w.querySelectorAll("button");
+        // Export anyway answers the export's own expected-count question too (export.js expectCheck), so it isn't asked twice.
+        go.onclick = () => { if (ex > 0 && n < ex) try { expAck = ex + ":" + n; } catch (e) {} w.remove(); t.hidden = false; const f = t.querySelector("button"); if (f) f.focus(); };
+        back.onclick = () => close();
+        setTimeout(() => go.focus(), 0);
+      }
       if (has("tallySheet") && $("tallyBtn") && !$("tallyBtn").hidden) { s.insertAdjacentHTML("beforeend", '<div class="rdline"></div>'); s.appendChild(rowBtn(IC.tally, "Blank tally sheet", "A paper sheet to fill in by hand", () => { close(); $("tallyBtn").click(); }));
         if (typeof testNote === "function") testNote("tallySheet", s, "beforeend"); }
     });
@@ -567,7 +584,7 @@
     // ↓ Latest in the middle, clear of each row's remove button on the right
     "html.rd .tolatest{right:auto!important;left:50%!important;transform:translateX(-50%)}",
     // Short screens: the count card on one line (number, then the type totals), so more of the log shows
-    "@media (max-height:760px){html.rd.apkm-log #logCard #sum{grid-template-columns:auto repeat(3,minmax(0,1fr));column-gap:8px;padding:10px 12px}html.rd.apkm-log #sum>span:first-child{grid-row:1/span 2}html.rd.apkm-log #sum>span:first-child b{font-size:2rem}html.rd.apkm-log #sum .sumbtn{min-height:32px;padding:2px 6px;font-size:.9rem}}"
+    "@media (max-height:760px){html.rd.apkm-log #logCard #sum{grid-template-columns:auto repeat(3,minmax(0,1fr));column-gap:8px;padding:10px 12px}html.rd.apkm-log #sum>span:first-child{grid-row:1/span 2}html.rd.apkm-log #sum>span:first-child b{font-size:2rem}html.rd.apkm-log #sum .sumbtn{min-height:32px;padding:2px 3px;gap:4px;font-size:.86rem;min-width:0}html.rd.apkm-log #sum>:nth-child(n+2)::before{width:10px;height:10px;margin-right:0}}"
   ].join("");
   document.head.appendChild(css4);
 
@@ -684,5 +701,9 @@
     const nb = $("rdNav"), mn = document.querySelector("main");
     if (nb && mn) new MutationObserver(() => { if (!mn.dataset.rdInert) nb.inert = mn.inert; }).observe(mn, { attributes: true, attributeFilter: ["inert"] });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  // Show the page (android-head.js kept it hidden) once the Android layout is in place: after start() and anything
+  // else waiting for the page to load (android.js's opening page and Follow phone), on the next frame.
+  const show = () => requestAnimationFrame(() => { if (window.LPN_APK_SHOW) window.LPN_APK_SHOW(); });
+  const startShow = () => { try { start(); } finally { show(); } };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startShow); else startShow();
 })();

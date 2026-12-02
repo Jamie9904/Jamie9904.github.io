@@ -21,10 +21,11 @@ if (!fs.existsSync(path.join(LIB, "tess.json"))) fail("run fetch-libs.js first")
 
 fs.rmSync(WWW, { recursive: true, force: true });
 fs.mkdirSync(WWW, { recursive: true });
-const FILES = ["index.html", "config.js", "core.js", "qr.js", "scan.js", "export.js", "compare.js", "panels.js", "styles.css", "manifest.webmanifest", "presets.json", "sw.js", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const FILES = ["index.html", "config.js", "boot.js", "core.js", "qr.js", "scan.js", "export.js", "compare.js", "panels.js", "styles.css", "manifest.webmanifest", "presets.json", "sw.js", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 for (const f of FILES) fs.copyFileSync(path.join(ROOT, f), path.join(WWW, f));
-for (const d of ["fonts", "media"]) fs.cpSync(path.join(ROOT, d), path.join(WWW, d), { recursive: true });
-fs.rmSync(path.join(WWW, "media", "share-qr.svg"), { force: true }); // the QR code to the website (Share this app is off)
+fs.cpSync(path.join(ROOT, "fonts"), path.join(WWW, "fonts"), { recursive: true });
+// No media/ folder: it holds only the Guide's and Changelog's videos and posters (about 4.7 MB; the Android app has no
+// Guide or Changelog) and the QR code to the website (Share this app is off).
 // No logo.png: the Android app has no default logo. People add their own in Settings (Add logo), as on the website.
 fs.cpSync(LIB, path.join(WWW, "lib"), { recursive: true, filter: s => !s.endsWith("tess.json") });
 
@@ -39,7 +40,14 @@ const edit = (f, from, to, n = 1) => {
 // Only the app's own files: no CDNs, no report server.
 edit("index.html", /<meta http-equiv="Content-Security-Policy" content="[^"]*">/,
   `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; child-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-src blob:; object-src blob:; base-uri 'none'; form-action 'none'">`);
-edit("index.html", '<script src="config.js"></script>', '<script src="android.js"></script>\n<script src="config.js"></script>');
+// android-head.js straight after boot.js in the head: the page stays hidden on its opening colour until the Android
+// layout is ready, so the website's layout (or navy on a light phone) doesn't show for a moment.
+edit("index.html", '<script src="boot.js"></script>', '<script src="boot.js"></script><script src="android-head.js"></script>');
+// Take manifest photo shows on every Android device (android.js shows it even with a mouse or keyboard attached); the
+// website's early rule hiding it without a touch screen is left out.
+edit("styles.css", "@media not (pointer:coarse){#cmpCamBtn{display:none!important}}", "");
+// android.js goes just before core.js, at the end of the page as before (config.js and boot.js now load in the head).
+edit("index.html", '<script src="core.js"></script>', '<script src="android.js"></script>\n<script src="core.js"></script>');
 // The redesigned screens (redesign.js): after the app's own scripts, so everything they change is already there.
 edit("index.html", "</body>", '<script src="redesign.js"></script>\n</body>');
 // Library addresses -> the copies inside the app.
@@ -85,7 +93,7 @@ edit("scan.js", '"Camera access was blocked. Allow camera permission for this si
 // No service worker.
 edit("panels.js", 'if("serviceWorker" in navigator){', 'if(false&&"serviceWorker" in navigator){');
 // The photo reader's worker, engine and language data come from lib/.
-edit("compare.js", 'Tesseract.createWorker("eng")', '((window.LPN_OCR&&window.LPN_OCR())||Tesseract.createWorker("eng",1,window.LPN_TESS))'); // the phone's own text reader when it's on (android.js)
+edit("compare.js", 'Tesseract.createWorker("eng")', 'Tesseract.createWorker("eng",1,window.LPN_TESS)');
 // The page's own way of printing (a hidden frame) doesn't work inside the app: skip it, so a failed print saves and shares.
 edit("compare.js", "fr.onload=()=>{try{fr.contentWindow.focus();", "fr.onload=()=>{try{if(window.LPN_APK)throw 0;fr.contentWindow.focus();");
 // Print opens Android's own print screen first (android.js); if that can't, the PDF is saved and shared as above.
@@ -106,6 +114,7 @@ if (!tessJs || !fs.existsSync(path.join(WWW, tessJs))) fail("couldn't find the p
 fs.writeFileSync(path.join(WWW, "android.js"), fs.readFileSync(path.join(__dirname, "android-shim.js"), "utf8").replace("/*TESS*/null", JSON.stringify(tess)).replace('/*TESSJS*/""', JSON.stringify(tessJs)).replace("/*NOTES*/[]", JSON.stringify(notes.items)));
 
 fs.copyFileSync(path.join(__dirname, "redesign.js"), path.join(WWW, "redesign.js"));
+fs.copyFileSync(path.join(__dirname, "android-head.js"), path.join(WWW, "android-head.js"));
 
 // Nothing may still point at the internet (the website's own address in text is fine).
 const left = [];

@@ -276,23 +276,25 @@ async function tallyPdf(want1,want2){
   pdfFooter(doc,0,true,true);
   return {ok:true,buf:doc.output("arraybuffer"),pages:doc.getNumberOfPages(),rows1:n1,rows2:n2};
 }
-async function buildCmpPdf(res,cnt,manCount,d,logCopy,notes,nmDcs,byDc){
+async function buildCmpPdf(res,cnt,manCount,d,logCopy,notes,nmDcs,byDc,dups){
   await loadJsPdf();await appVersion();
   const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
-  const L=10,LW=112,RX=L+LW+6,RW=190-LW-6;
+  // The results table is 119 mm wide with 1.5 mm side padding, so a 13-character LPN, "MANIFEST", 3-digit row numbers
+  // and the "On manifest" and "Booked in" headings each fit without breaking a word (measured in Helvetica and Courier bold).
+  const L=10,LW=119,RX=L+LW+6,RW=190-LW-6;
   const yb=await pdfBanner(doc,L,LW);
   const y0=pdfTitle(doc,L,yb-6<12?12:yb-6,"Manifest check",ukDate(d))+2;
   const bold={fontStyle:"bold",fillColor:PDF_HEAD};
   doc.autoTable(Object.assign({},PDF_BASE,PDF_PLAIN,{
     startY:y0,margin:{left:RX,right:10,top:12,bottom:16},tableWidth:RW,
     head:[["Summary","Count"]],
-    body:[["On manifest",manCount],["Matched",cnt.ok],["Missing",cnt.missing],["Log only",cnt.book]].concat(cnt.noman?[["No manifest",cnt.noman]]:[]).concat(cnt.noLpn?[["No LPN pallets",cnt.noLpn]]:[]),
+    body:[["On manifest",manCount],["Matched",cnt.ok]].concat(cnt.found?[["of which found by hand",cnt.found]]:[]).concat([["Missing",cnt.missing],["Log only",cnt.book]]).concat(cnt.noman?[["No manifest",cnt.noman]]:[]).concat(cnt.noLpn?[["No LPN pallets",cnt.noLpn]]:[]),
     columnStyles:{1:{halign:"center",cellWidth:22}}
   }));
   doc.autoTable(Object.assign({},PDF_BASE,PDF_PLAIN,{
     startY:doc.lastAutoTable.finalY+8,margin:{left:RX,right:10,top:12,bottom:16},tableWidth:RW,
     head:[[{content:"Delivery Details",colSpan:2}]],
-    body:[[pdfCell("Date",bold),ukDate(d)]].concat(nmDcs&&nmDcs.length?[[pdfCell("No manifest from",bold),nmDcs.map(g=>g.dc).join(", ")]]:[]).concat(notes?[[pdfCell("Notes",bold),String(notes)]]:[]),
+    body:[[pdfCell("Date",bold),ukDate(d)]].concat(nmDcs&&nmDcs.length?[[pdfCell("No manifest from",bold),nmDcs.map(g=>g.dc).join(", ")]]:[]).concat(dups&&dups.length?[[pdfCell("On manifest more than once",bold),dups.map(x=>x.n+(x.times>2?" ("+x.times+" times)":"")).join(", ")]]:[]).concat(notes?[[pdfCell("Notes",bold),String(notes)]]:[]),
     columnStyles:{0:{cellWidth:26}}
   }));
   // Results per DC, when the pallets came from more than one DC (cmpByDc in compare.js).
@@ -303,13 +305,15 @@ async function buildCmpPdf(res,cnt,manCount,d,logCopy,notes,nmDcs,byDc){
     columnStyles:{0:{cellWidth:26}}
   }));
   doc.setPage(1);
-  const ST={ok:{t:"Matched",s:{}},missing:{t:"MISSING",s:{fontStyle:"bold",fillColor:[166,166,166]}},book:{t:"LOG ONLY",s:{fontStyle:"bold",fillColor:[208,208,208]}},noman:{t:"NO MANIFEST",s:{fontStyle:"bold",fillColor:[228,228,228]}}};
-  const kd=x=>x.man&&x.log?"ok":x.man?"missing":x.nm?"noman":"book";
+  const ST={ok:{t:"Matched",s:{}},found:{t:"Found by hand",s:{fontStyle:"bold"}},missing:{t:"MISSING",s:{fontStyle:"bold",fillColor:[166,166,166]}},book:{t:"LOG ONLY",s:{fontStyle:"bold",fillColor:[208,208,208]}},noman:{t:"NO MANIFEST",s:{fontStyle:"bold",fillColor:[228,228,228]}}};
+  const kd=x=>x.found?"found":x.man&&x.log?"ok":x.man?"missing":x.nm?"noman":"book";
   doc.autoTable(Object.assign({},PDF_BASE,{
+    styles:Object.assign({},PDF_BASE.styles,{cellPadding:{top:2.2,bottom:2.2,left:1.5,right:1.5}}),
     startY:y0,margin:{left:L,right:210-L-LW,top:12,bottom:16},tableWidth:LW,
-    head:[["#","LPN","On manifest","On log","Result"]],
-    body:res.map((x,i)=>{const st=ST[kd(x)];return [pdfCell(i+1,st.s),pdfCell(x.n,st.s),pdfCell(x.man?"Yes":"No",st.s),pdfCell(x.log?"Yes":"No",st.s),pdfCell(st.t,st.s)]}),
-    columnStyles:{0:{cellWidth:11,halign:"center"},1:{cellWidth:36,font:"courier"},2:{cellWidth:24,halign:"center"},3:{cellWidth:16,halign:"center"},4:{cellWidth:25}}
+    head:[["#","LPN","On manifest","On log","Result","Booked in"]],
+    // Booked in: "Yes" for pallets ticked in the app, blank for the rest (to fill in by hand on the printed copy).
+    body:res.map((x,i)=>{const st=ST[kd(x)];return [pdfCell(i+1,st.s),pdfCell(x.n,st.s),pdfCell(x.man?"Yes":"No",st.s),pdfCell(x.log?"Yes":x.found?"By hand":"No",st.s),pdfCell(st.t,st.s),pdfCell(x.booked?"Yes":"",st.s)]}),
+    columnStyles:{0:{cellWidth:10,halign:"center"},1:{cellWidth:34,font:"courier"},2:{cellWidth:20,halign:"center"},3:{cellWidth:14,halign:"center"},4:{cellWidth:23},5:{cellWidth:18,halign:"center"}}
   }));
   if(logCopy){
     if(logCopy.pdf){

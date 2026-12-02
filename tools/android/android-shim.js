@@ -437,13 +437,14 @@
         + '<h4 class="apksub">Scanning</h4>'
         + (has("liveScan") ? '<label class="chk"><input type="checkbox" id="apkVol"><span>Volume-down button starts and stops Live scan (volume-up still changes the volume)</span></label>'
           + '<label class="chk"><input type="checkbox" id="apkCam"><span>Live scan with the phone’s own camera scanner (faster, with tap-to-focus and automatic zoom). Untick to use the one inside the app.</span></label>' : "")
-        + (has("palletLog") ? '<label class="chk"><input type="checkbox" id="apkSpeak"><span>Say the count out loud after each pallet (and “already logged” or “check” for a warning)</span></label>' : "")
+        + (has("palletLog") ? '<label class="chk"><input type="checkbox" id="apkSpeak"><span>Say the count out loud after each pallet (and “already logged” or “check” for a warning), and the totals by type when you export</span></label>' : "")
         + (has("palletLog") ? '<label class="chk"><input type="checkbox" id="apkDcWarn"><span>Warn when a pallet’s LPN doesn’t start with a known DC prefix (Vault, Runcorn, Qube or Rugby), so a misread or wrong label is caught at the dock</span></label>' : "")
         + (has("palletLog") ? '<label class="chk"><input type="checkbox" id="apkFpp"><span>Set the pallet type to FPP for LPNs with an FPP prefix (V, R, Q and IM), whatever type is chosen</span></label>' : "")
         + (has("liveScan") && has("torch") ? '<label class="chk"><input type="checkbox" id="apkAutoTorch"><span>Torch on by itself in the camera scanner when it’s too dark to read a label</span></label>' : "")
+        + (has("palletLog") ? '<label class="chk"><input type="checkbox" id="apkTen"><span>A longer buzz on every tenth pallet, to keep count without looking</span></label>' : "")
+        + (has("liveScan") ? '<label class="chk"><input type="checkbox" id="apkNight"><span>Night mode in the camera scanner: darker around the aiming frame and a dimmer screen, so the glare doesn’t reflect off shrink-wrap in a dark trailer</span></label>' : "")
         + '<label class="chk"><input type="checkbox" id="apkQuiet"><span>No scan sounds or spoken count while the phone is on silent, vibrate or Do Not Disturb (it still buzzes)</span></label>'
         + '<label class="chk"><input type="checkbox" id="apkHand"><span>Warehouse handheld scanner (Zebra or Honeywell): scans come straight into the app, so they can’t land in the wrong box. Untick if your scanner should type like a keyboard.</span></label>'
-        + (has("manifestPhotos") ? '<h4 class="apksub">Photos</h4><label class="chk"><input type="checkbox" id="apkOcr"><span>Read manifest photos with the phone’s own text reader instead of the app’s own. It can be faster, but the app’s own reader is more accurate on the test photos, so check what it finds.</span></label>' : "")
         + '<h4 class="apksub">Display</h4>'
         + (has("palletLog") ? '<label class="chk"><input type="checkbox" id="apkBig"><span>Bigger buttons, for gloves (Add, Scan, the pallet types, Undo, and in the camera scanner)</span></label>' : "")
         + '<div class="row"><button type="button" id="apkColours" hidden>Use the phone’s colours</button></div>'
@@ -455,7 +456,7 @@
       $("apkFilesSet").onclick = () => showFiles();
       const sw = (id, key, def) => { const c = $(id); if (!c) return; c.checked = pref(key, def); c.onchange = () => { try { localStorage.setItem(key, c.checked ? "on" : "off"); } catch (e) {} }; };
       sw("apkQuiet", "lpnapkquiet", true); sw("apkDcWarn", "lpnapkdcwarn", true); sw("apkFpp", "lpnapkfpp", true); sw("apkAutoTorch", "lpnapkautotorch", true);
-      sw("apkCam", "lpnapkcamscan", true); sw("apkSpeak", "lpnapkspeak", false); sw("apkBig", "lpnapkbig", false); sw("apkHand", "lpnapkhand", true); sw("apkOcr", "lpnapkocr", OCR_DEFAULT);
+      sw("apkCam", "lpnapkcamscan", true); sw("apkSpeak", "lpnapkspeak", false); sw("apkBig", "lpnapkbig", false); sw("apkHand", "lpnapkhand", true); sw("apkTen", "lpnapkten", true); sw("apkNight", "lpnapknight", false);
       if ($("apkHand")) $("apkHand").addEventListener("change", syncHand);
       const dirShow = () => { const d = dirGet(), n = $("apkDirNote"); if (!n) return;
         n.textContent = "Exports are saved in Documents › LPN Pallet Log" + (d ? " and in " + d.name + "." : ". Choose a folder (for example a OneDrive or Google Drive folder on this phone) to put a copy of every export there too.");
@@ -687,7 +688,7 @@
   const FPP_PFX = ["V", "R", "Q", "IM"];
   let fppSet = "";
   window.LPN_APK_FPPAUTO = v => { try { return pref("lpnapkfpp", true) && typeof lpnPfx === "function" && FPP_PFX.indexOf(lpnPfx(v)) >= 0; } catch (e) { return false; } };
-  const scanState = () => ({ allIn: allIn(), type: ($("type") || {}).value || "BB", fsdu: !!($("fsdu") || {}).checked, canUndo: rows.length > 0, big: pref("lpnapkbig", false), colours: typeColours(), dcs: window.LPN_APK_DCS(rows, dcExp), autoTorch: has("torch") && pref("lpnapkautotorch", true),
+  const scanState = () => ({ allIn: allIn(), type: ($("type") || {}).value || "BB", fsdu: !!($("fsdu") || {}).checked, canUndo: rows.length > 0, big: pref("lpnapkbig", false), colours: typeColours(), dcs: window.LPN_APK_DCS(rows, dcExp), autoTorch: has("torch") && pref("lpnapkautotorch", true), night: pref("lpnapknight", false),
     recent: rows.slice(-3).reverse().map(r => r.lpn + " · " + r.type + (r.fsdu ? " + FSDU" : "")).join("\n") });
   function pushScan(text) { if (N()) N().scanStatus(text ? { text, state: scanState() } : { state: scanState() }).catch(() => {}); }
   window.LPN_APK_SCANSTATE = scanState;
@@ -803,38 +804,16 @@
   window.LPN_APK_SYNCHAND = syncHand;
   if (N()) { try { N().addListener("hwScan", e => handScan(e && e.code)); } catch (e) {} window.addEventListener("load", syncHand); }
 
-  /* Manifest photos read by the phone's own text reader (ML Kit, no internet) instead of the one inside the app: it
-     stands in for that reader's worker, so the app's photo reading (close-ups, tidy-up, prefix list) is the same. If it
-     fails, the app's own reader takes over. Settings › Android app can switch back to the app's own reader. */
-  // Off by default: on the user's manifest photos (GitHub's virtual phone, 22 Nov 2026) it got 53 of 54 LPNs (it missed
-  // V0013323651, which the app's own reader gets), so the app's own reader stays the default.
-  const OCR_DEFAULT = false;
-  const upper = t => String(t || "").toUpperCase().replace(/[^A-Z0-9:\s]/g, "");
-  window.LPN_OCR = () => {
-    if (!N() || typeof N().readText !== "function" || !pref("lpnapkocr", OCR_DEFAULT)) return null;
-    let tw = null, params = {};
-    const own = async () => { if (!tw) { tw = await Tesseract.createWorker("eng", 1, window.LPN_TESS); await tw.setParameters(params); } return tw; };
-    return Promise.resolve({
-      phone: true,
-      setParameters: async p => { params = Object.assign({}, params, p); if (tw) await tw.setParameters(p); },
-      terminate: async () => { if (tw) { const t = tw; tw = null; await t.terminate(); } },
-      recognize: async img => {
-        if (tw) return tw.recognize(img);
-        try {
-          const url = img.toDataURL("image/jpeg", 0.95), r = await N().readText({ data: url.split(",")[1] });
-          const words = (r.words || []).map(w => ({ text: upper(w.text).replace(/\s+/g, ""), bbox: { x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1 } })).filter(w => w.text);
-          return { data: { text: upper(r.text), words } };
-        } catch (e) { typeof diag === "function" && diag("ocr", "The phone's text reader failed (" + ((e && e.message) || e) + "), so the app's own reader was used."); return (await own()).recognize(img); }
-      }
-    });
-  };
+  /* (Until build 10 a setting could read manifest photos with the phone's own text reader, ML Kit, instead of the
+     app's own. It got 53 of 54 LPNs on the test photos against the app's 54, was off by default, and was removed on
+     2 Dec 2026. ML Kit's text reader stays in the app for Live read manifest.) */
   /* The photo check on GitHub's virtual phone (tools/android/shots.sh): reads the manifest photos put in a test copy
      of the app and writes what was right, missing and extra to Documents › LPN Pallet Log › ocrtest.txt (one line per
      photo, then a "done" line), for the workflow to read. */
   async function ocrTest() {
     const lines = [];
     const log = async o => { lines.push(JSON.stringify(o)); try { await P().Filesystem.writeFile({ path: "LPN Pallet Log/ocrtest.txt", data: lines.join("\n") + "\n", directory: "DOCUMENTS", encoding: "utf8", recursive: true }); } catch (e) {} };
-    const tot = { done: true, engine: window.LPN_OCR && window.LPN_OCR() ? "phone" : "app", right: 0, want: 0, missing: [], extra: [], ms: 0 };
+    const tot = { done: true, engine: "app", right: 0, want: 0, missing: [], extra: [], ms: 0 };
     // Can the photo reader's files be reached from a background worker (where the reader runs), as well as from the page?
     try {
       const t = window.LPN_TESS || {}, files = [t.workerPath, t.corePath, t.langPath && t.langPath.replace(/\/?$/, "/") + "eng.traineddata" + (t.gzip === false ? "" : ".gz")].filter(Boolean);
@@ -992,7 +971,6 @@
   async function warmOcr() {
     if (warming || !TESSJS || typeof ocrWorker !== "function" || typeof loadScript !== "function" || !has("manifestPhotos")) return;
     if (typeof ocrW !== "undefined" && ocrW) return; // already running (or reading a photo): leave it alone
-    if (window.LPN_OCR && window.LPN_OCR()) return; // the phone's own text reader is in use instead
     if (navigator.deviceMemory && navigator.deviceMemory < 2) return; // very little memory: start it only when needed
     warming = true;
     // It takes its turn with photo reads (ocrQ), so a photo started meanwhile simply waits for it, and once ready it
@@ -1008,16 +986,6 @@
   }
   window.LPN_APK_WARMOCR = warmOcr;
   document.addEventListener("pointerdown", e => { const b = e.target.closest && e.target.closest("#cmpCamBtn,#cmpPhotoBtn,#cmpLogPhotoBtn,#photo,#upload"); if (b) warmOcr(); }, true);
-  // Switched to the phone's own text reader in Settings while the app's reader was already running (started early, or
-  // still idle after a photo): the app's reader is closed, so the next photo uses the one now chosen.
-  document.addEventListener("DOMContentLoaded", () => {
-    if (typeof ocrWorker !== "function") return;
-    const real = ocrWorker;
-    ocrWorker = async function () {
-      if (typeof ocrW !== "undefined" && ocrW && window.LPN_OCR && window.LPN_OCR()) { try { const w = await ocrW; if (!w.phone) ocrDone(w, false); } catch (e) {} }
-      return real.apply(this, arguments);
-    };
-  });
   // (android.js loads before the app's own scripts, so this waits for them)
   document.addEventListener("DOMContentLoaded", () => {
     // Simple view switched on or off in Settings: the menu goes or comes back.
@@ -1334,10 +1302,28 @@
   window.LPN_APK_OPENCHECK = openCheck;
   if (N()) window.addEventListener("load", () => setTimeout(() => { try { openCheck(); } catch (e) {} }, 1200));
 
+  /* "26 pallets: 20 BB, 4 FMCG, 2 FPP. 1 damaged." (types with none are left out). */
+  function exportSummary() {
+    const n = rows.length, c = {}, names = { BB: "BB", FMCG: "FMCG", FPP: "FPP", MIXED: "mixed", Mixed: "mixed" };
+    rows.forEach(r => { c[r.type] = (c[r.type] || 0) + 1; });
+    const parts = Object.keys(c).map(k => c[k] + " " + (names[k] || k));
+    const dm = rows.filter(r => r.dmg).length, rf = rows.filter(r => r.ref).length;
+    return n + (n === 1 ? " pallet" : " pallets") + (parts.length > 1 ? ": " + parts.join(", ") : parts.length ? ", all " + parts[0].replace(/^\d+ /, "") : "") + "."
+      + (dm ? " " + dm + " damaged." : "") + (rf ? " " + rf + " refused." : "");
+  }
+  window.LPN_APK_EXPSUM = exportSummary;
   /* The count out loud after each pallet, and a word for a warning (Settings › Android app). */
   function sayIt(t) { if (N() && pref("lpnapkspeak", false) && !hushed()) N().speak({ text: t }).catch(() => {}); }
   if (N()) window.addEventListener("load", () => {
-    if (typeof window.addValue === "function") { const orig = window.addValue; window.addValue = function () { const r = orig.apply(this, arguments); const n = rows.length, ex = parseInt(($("expect") || {}).value, 10); sayIt(ex > 0 ? n + " of " + ex : String(n)); return r; }; }
+    if (typeof window.addValue === "function") { const orig = window.addValue; window.addValue = function () { const was = rows.length, r = orig.apply(this, arguments); const n = rows.length, ex = parseInt(($("expect") || {}).value, 10); sayIt(ex > 0 ? n + " of " + ex : String(n));
+      // A longer buzz on every tenth pallet (after the usual short one), to keep count without looking (Settings › Android app).
+      if (n > was && Math.floor(n / 10) > Math.floor(was / 10) && pref("lpnapkten", true) && typeof cfg !== "undefined" && cfg.vibrate) setTimeout(() => navigator.vibrate([0, 450]), 220);
+      return r; }; }
+    // On Export (Excel, Email PDF, Print), with the spoken count on: the totals out loud, to check with hands full.
+    // Only when the export goes ahead: not when export.js stops to ask about the expected count (expectCheck).
+    document.addEventListener("click", e => { if (!(e.target && e.target.closest && e.target.closest("#dl,#dlMail,#prn")) || !rows.length) return;
+      const ex = parseInt(($("expect") || {}).value, 10); let ack = ""; try { ack = expAck; } catch (x) {}
+      if (isNaN(ex) || ex === rows.length || ack === ex + ":" + rows.length) sayIt(exportSummary()); }, true);
     const bar = $("chkBar");
     if (bar) new MutationObserver(() => { if (!bar.hidden) { const t = ($("chkTxt") || {}).textContent || ""; sayIt(/already logged/.test(t) ? "Already logged" : /Check /.test(t) ? "Check" : "Add it?"); } }).observe(bar, { attributes: true, attributeFilter: ["hidden"] });
   });

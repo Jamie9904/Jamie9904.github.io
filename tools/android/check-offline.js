@@ -832,20 +832,30 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     const sk = document.getElementById("chkSkip"); if (sk && !document.getElementById("chkBar").hidden) sk.click(); rows = []; save(); render(); return seen.join(","); });
   check("a handheld scan flashes the screen's edge green, or orange when the same pallet is scanned again", s.glow === "ok,warn", s.glow);
   check("a handheld scan closes an open pallet edit and is logged, goes into a box being filled in, and on the Manifest check's page into the manifest numbers", s.fromEdit === "VLT004040703,VLT004040711" && s.search === "VLT004040703:2" && s.cmp === "QUB001899182:2", s);
-  // The phone's own text reader for manifest photos: its words go through the app's photo reading; if it fails, the
-  // app's own reader takes over.
-  s = await page.evaluate(async () => { const N = window.Capacitor.Plugins.LpnNative; N.calls = []; const def = LPN_OCR() === null; localStorage.setItem("lpnapkocr", "on");
-    window.__ocrStub = () => ({ text: "Manifest\nLPN: vlt004040265 x", words: [{ text: "LPN:", x0: 10, y0: 10, x1: 60, y1: 30 }, { text: "vlt004040265", x0: 70, y0: 10, x1: 250, y1: 30 }] });
-    const c = document.createElement("canvas"); c.width = 400; c.height = 120; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 400, 120); x.fillStyle = "#000"; x.font = "20px sans-serif"; x.fillText("LPN: VLT004040265", 10, 30);
-    const blob = await new Promise(r => c.toBlob(r, "image/png")), out = {};
-    try { out.found = [...await readPhoto(new File([blob], "m.png", { type: "image/png" }))]; } catch (e) { out.err = String(e.message || e); }
-    out.reads = N.calls.filter(k => k[0] === "readText").length;
-    window.__ocrStub = null; const w = await LPN_OCR(); await w.setParameters({ tessedit_pageseg_mode: "11" });
-    try { const r = await w.recognize(c); out.fallback = typeof (r && r.data && r.data.text) === "string"; } catch (e) { out.fallbackErr = String(e.message || e); } await w.terminate();
-    try { localStorage.setItem("lpnapkocr", "off"); out.off = LPN_OCR() === null; } finally { localStorage.removeItem("lpnapkocr"); }
-    out.def = def; return out; });
-  check("manifest photos are read by the phone's own text reader (the page and a close-up of each number), through the app's photo reading", JSON.stringify(s.found) === '["VLT004040265"]' && s.reads === 2, s);
-  check("if the phone's text reader fails the app's own reader takes over; it's off unless switched on in Settings (the app's own reader is more accurate)", s.fallback && s.off && s.def, s);
+  // Opening: the page was hidden (android-head.js) only until the Android layout was ready; no second photo reader
+  // (removed in build 10); no Guide or Changelog videos in the app.
+  s = await page.evaluate(async () => ({ head: !!document.querySelector('head script[src="android-head.js"]'), boot: document.documentElement.classList.contains("apkboot"),
+    vis: getComputedStyle(document.body).visibility, ocr: typeof window.LPN_OCR, media: await fetch("media/demo.mp4").then(r => r.ok, () => false) }));
+  check("the page opens hidden on its own colour and shows once the Android layout is ready", s.head && !s.boot && s.vis === "visible", s);
+  check("no phone text reader setting for photos, and no Guide or Changelog videos inside the app", s.ocr === "undefined" && !s.media, s);
+  // Fewer pallets than expected: the Export sheet asks first. The tenth pallet gets a longer buzz, Export says the totals
+  // out loud (with the spoken count on), and the scanner hears about Night mode.
+  s = await page.evaluate(async () => {
+    const N = window.Capacitor.Plugins.LpnNative, wait = ms => new Promise(r => setTimeout(r, ms)), out = {};
+    const keep = rows.slice(), ex0 = document.getElementById("expect").value;
+    rows = []; for (let i = 1; i <= 9; i++) rows.push({ lpn: "VLT00404090" + i, type: i < 7 ? "BB" : "FPP", fsdu: false }); rows[0].dmg = "Wrap torn"; save(); render();
+    document.getElementById("expect").value = "12";
+    window.LPN_APK_EXPORTSHEET(); await wait(100);
+    const sh = document.querySelector(".rdshort"); out.short = sh ? sh.querySelector("b").textContent : null; out.tilesHidden = !!document.querySelector(".rdtiles[hidden]");
+    if (sh) sh.querySelector("button.p").click(); await wait(50); out.after = !document.querySelector(".rdshort") && !document.querySelector(".rdtiles[hidden]") && expAck === "12:9";
+    document.querySelectorAll(".apkask").forEach(x => x.remove()); await wait(50);
+    out.sum = window.LPN_APK_EXPSUM();
+    N.calls = []; addValue("VLT004040910"); await wait(400); out.vib = N.calls.filter(c => c[0] === "vib").map(c => c[1]).join(" ");
+    localStorage.setItem("lpnapknight", "on"); out.night = window.LPN_APK_SCANSTATE().night; localStorage.removeItem("lpnapknight");
+    rows = keep; save(); render(); document.getElementById("expect").value = ex0; return out; });
+  check("with fewer pallets than expected, Export asks first (Export anyway shows the choices, and the export doesn't ask again)", s.short === "9 of 12 expected pallets logged. Export anyway?" && s.tilesHidden && s.after, s);
+  check("Export's spoken totals by type, damaged included", s.sum === "9 pallets: 6 BB, 3 FPP. 1 damaged.", s.sum);
+  check("the tenth pallet gets a longer buzz after the usual one, and Night mode reaches the camera scanner", /\b0,450\b/.test(s.vib) && s.night === true, s);
   // A folder chosen for exports gets a copy of every export.
   s = await page.evaluate(async () => { const N = window.Capacitor.Plugins.LpnNative, wait = ms => new Promise(r => setTimeout(r, ms)); N.calls = [];
     openHelp("settings", "Settings"); await wait(150); const before = document.getElementById("apkDirNote").textContent; document.getElementById("apkDirPick").click(); await wait(100);

@@ -30,7 +30,7 @@ module.exports = async ({ browser, URL0 }) => {
     s = await q.evaluate(() => {
       const rt = (a, b) => { const x = lumOf(a) + .05, y = lumOf(b) + .05; return Math.max(x, y) / Math.min(x, y); }, cs = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
       const out = [];
-      for (const [bg, ac] of [["#0c1830", "#ff8a2a"], ["#e3e8e4", "#2f6f68"], ["#1d1f23", "#f5b324"], ["#eef1f6", "#2563eb"], ["#ffffff", "#ff8a2a"], ["#0c1830", "#3f51b5"], ["#eef1f6", "#ffb74d"]]) {
+      for (const [bg, ac] of [["#0c1830", "#ff8a2a"], ["#e3e8e4", "#2f6f68"], ["#1d1f23", "#f5b324"], ["#eef1f6", "#2563eb"], ["#eef1f6", "#c2410c"], ["#ffffff", "#ff8a2a"], ["#0c1830", "#3f51b5"], ["#eef1f6", "#ffb74d"]]) {
         theme = { bg, ac }; applyTheme();
         out.push({ bg, ac, bd: +rt(cs("--bd"), cs("--paper")).toFixed(2), act: +Math.min(rt(cs("--act"), cs("--paper")), rt(cs("--act"), cs("--bg"))).toFixed(2) });
       }

@@ -12,6 +12,12 @@ module.exports = async ({ browser, URL0 }) => {
   s = await p.evaluate(() => { const b = document.querySelector(".dmgrow .refbtn"); return { text: b && b.textContent, on: b && b.classList.contains("on"), label: b && b.getAttribute("aria-label"), h: b && Math.round(b.getBoundingClientRect().height) }; });
   check("tapping a pallet offers Refused (sent back), big enough to tap", s.text === "Refused (sent back)" && !s.on && /Mark VLT004040273 as refused, sent back with the driver/.test(s.label) && s.h >= 44, s);
   await p.click(".dmgrow .refbtn"); await p.waitForTimeout(100);
+  // Confirmed by scanning (or typing) the same LPN again: a different one cancels it, and nothing is added twice.
+  s = await p.evaluate(() => ({ ref: !!rows[1].ref, msg: document.getElementById("msg").textContent }));
+  check("tapping Refused asks for the LPN to be scanned again, and marks nothing yet", !s.ref && s.msg === "Scan or type VLT004040273 again to confirm it was refused (sent back). Scanning anything else cancels it.", s);
+  s = await p.evaluate(() => { const n = rows.length; askRefScan(rows[1]); tryAdd("VLT004040999"); const out = { ref: !!rows[1].ref, added: rows.length === n + 1 }; rows.pop(); save(); render(); askRefScan(rows[1]); return out; });
+  check("scanning a different pallet cancels the refusal and adds that pallet as usual", !s.ref && s.added, s);
+  await p.fill("#lpn", "vlt 004040273"); await p.click("#add"); await p.waitForTimeout(100);
   s = await p.evaluate(() => { const tr = document.querySelectorAll("#body tr")[1], sum = document.getElementById("sum").textContent;
     return { ref: rows[1].ref, open: !!document.querySelector(".dmgrow"), tag: tr.querySelector(".reftag") && tr.querySelector(".reftag").textContent, cls: tr.classList.contains("refused"), sum, exp: document.getElementById("expInfo").textContent, undo: document.getElementById("undoTxt").textContent, saved: JSON.parse(localStorage.getItem("lpnlog")).rows[1].ref,
     label: tr.querySelector(".lpnedit").getAttribute("aria-label"), wrap: getComputedStyle(tr.querySelector(".reftag")).wordBreak, tagH: Math.round(tr.querySelector(".reftag").getBoundingClientRect().height) }; });
@@ -327,6 +333,20 @@ module.exports = async ({ browser, URL0 }) => {
   // With Reading photos switched off, a photo with no barcode isn't read for text.
   s = await p.evaluate(async () => { let called = 0; window.ocrLpns = async () => { called++; return []; }; SITE.on.manifestPhotos = false; await readLabelText(new File(["x"], "x.png")); SITE.on.manifestPhotos = true; return { called, msg: document.getElementById("smsg").textContent }; });
   check("with Reading photos switched off, a photo's text isn't read", s.called === 0 && /No barcode found/.test(s.msg), s);
+  // Sound for an added pallet (Settings), and Quick notes under Delivery notes.
+  s = await p.evaluate(async () => {
+    const out = {}, freqs = []; const AC = window.AudioContext; window.AudioContext = function () { const c = new AC(); const mk = c.createOscillator.bind(c);
+      c.createOscillator = () => { const o = mk(); const st = o.start.bind(o); o.start = t => { freqs.push(o.frequency.value); st(t); }; return o; }; return c; };
+    actx = null; cfg.sound = true; openHelp("settings", "Settings"); const t = document.getElementById("setTone"); t.value = "chirp"; t.dispatchEvent(new Event("change"));
+    out.saved = JSON.parse(localStorage.getItem("lpncfg")).tone; out.chirp = freqs.join(","); freqs.length = 0; sfx("warn"); out.warn = freqs.join(",");
+    const q = document.getElementById("setQuick"); out.def = q.value.split("\n")[0]; q.value = "Seal broken\n  Trailer   not swept \n\nNo manifest"; q.dispatchEvent(new Event("input")); closeHelp();
+    cfg.tone = "classic"; saveCfg(); window.AudioContext = AC; actx = null;
+    const n = document.getElementById("notes"); n.value = ""; const bs = [...document.querySelectorAll("#quickNotes button")]; out.chips = bs.map(b => b.textContent).join("|");
+    bs[1].click(); bs[0].click(); bs[0].click(); out.notes = n.value; out.msg = document.getElementById("msg").textContent; out.kept = JSON.parse(localStorage.getItem("lpnlog")).notes;
+    out.backup = checkBackup({ lpnquick: JSON.stringify(["  A ", 5, "B"]) }).data.lpnquick; n.value = ""; n.dispatchEvent(new Event("input", { bubbles: true })); return out; });
+  check("a chosen sound for an added pallet is kept and played; warnings always sound the same", s.saved === "chirp" && s.chirp === "990,1480" && s.warn === "300,300", s);
+  check("Quick notes: your own list (tidied) under Delivery notes, a tap adds one to the notes once, and it's kept", s.def === "Seal broken" && s.chips === "+ Seal broken|+ Trailer not swept|+ No manifest"
+    && s.notes === "Trailer not swept. Seal broken." && s.msg === "“Seal broken” is already in the notes." && s.kept === "Trailer not swept. Seal broken." && s.backup === '["A","B"]', s);
   check("no script errors", p.errors.length === 0, p.errors);
   await p.ctx.close();
 };

@@ -23,6 +23,19 @@ module.exports = async ({ browser, URL0 }) => {
     await q.fill("#histFind", ""); await q.waitForTimeout(100);
     s = await q.evaluate(() => [...document.querySelectorAll("#histRoot .hist")].filter(c => !c.hidden).length);
     check("clearing Find an LPN shows every saved delivery again", s === 2, s);
+    // Show: today, this week, last week or chosen dates (by delivery date; weeks Sunday to Saturday).
+    s = await q.evaluate(async () => {
+      const t = new Date(), lw = new Date(t); lw.setDate(t.getDate() - t.getDay() - 4); // Wednesday last week
+      hist.find(h => h.id === "a2").date = localDateStr(lw); saveHist(); initHistory();
+      const w = document.getElementById("histWhen"), shown = () => [...document.querySelectorAll("#histRoot .hist")].filter(c => !c.hidden).map(c => c._h.id).join(",");
+      const pick = v => { w.value = v; w.dispatchEvent(new Event("change")); return shown(); };
+      const out = { today: pick("today"), week: pick("week"), last: pick("last"), msg: document.getElementById("histWhenMsg").textContent };
+      pick("pick"); out.pickShown = !document.getElementById("histPick").hidden; document.getElementById("histFrom").value = localDateStr(lw); document.getElementById("histTo").value = localDateStr(lw);
+      document.getElementById("histTo").dispatchEvent(new Event("change")); out.chosen = shown();
+      document.getElementById("histFind").value = "4040265"; histFilter(); out.find = document.getElementById("histFindMsg").textContent;
+      document.getElementById("histFind").value = ""; out.all = pick(""); out.clear = document.getElementById("histWhenMsg").textContent; return out; });
+    check("Show narrows Saved deliveries to today, this week, last week or chosen dates, and Find an LPN looks only in those",
+      s.today === "a1" && s.week === "a1" && s.last === "a2" && s.msg === "Showing 1 of 2 saved deliveries." && s.pickShown && s.chosen === "a2" && /Not in any saved delivery in those dates/.test(s.find) && s.all === "a1,a2" && s.clear === "", s);
     s = await q.evaluate(() => { const r = document.getElementById("histFind").getBoundingClientRect(); return { right: r.right, w: innerWidth }; });
     check("the Find an LPN box fits a 375 px phone", s.right <= s.w, s);
     // Delete a delivery, then search: the deleted one isn't counted and nothing breaks.
@@ -103,8 +116,9 @@ module.exports = async ({ browser, URL0 }) => {
     const dark = await bg();
     await q.emulateMedia({ colorScheme: "light" }); await q.waitForTimeout(150);
     const light = await bg();
-    s = await q.evaluate(() => ({ saved: JSON.parse(localStorage.getItem("lpntheme")), hex: document.getElementById("setBgHex").value }));
+    s = await q.evaluate(() => ({ saved: JSON.parse(localStorage.getItem("lpntheme")), hex: document.getElementById("setBgHex").value, ac: getComputedStyle(document.documentElement).getPropertyValue("--ac").trim() }));
     check("Follow phone uses navy in dark mode and light in light mode, switching straight away", dark === "#0c1830" && light === "#eef1f6" && s.saved.follow === true && s.hex === "#eef1f6", { dark, light, s });
+    check("the light theme keeps the B&M orange (a darker shade that reads on light)", s.ac === "#c2410c", s);
     await q.fill("#setAcHex", "#aa3300"); await q.waitForTimeout(100);
     s = await q.evaluate(() => ({ follow: document.getElementById("setFollow").checked, saved: JSON.parse(localStorage.getItem("lpntheme")) }));
     check("choosing your own colour turns Follow phone off and keeps the colours shown", !s.follow && !s.saved.follow && s.saved.bg === "#eef1f6" && s.saved.ac === "#aa3300", s);

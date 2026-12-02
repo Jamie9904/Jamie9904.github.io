@@ -74,7 +74,7 @@ button.d:hover{background:color-mix(in srgb,var(--dg) 12%,var(--paper));border-c
 #sum b{order:2;font-size:1.15rem;color:var(--ink)}
 #sum span:first-child{flex-basis:100%;font-size:.9rem}
 #sum span:first-child b{font-size:1.6rem}
-#sum>:nth-child(n+2)::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--line);align-self:center;margin-right:2px}
+#sum>:nth-child(n+2)::before{content:"";flex:none;width:12px;height:12px;border-radius:3px;background:var(--line);align-self:center;margin-right:2px}
 #sum>:nth-child(2)::before{background:var(--bb)}
 #sum>:nth-child(3)::before{background:var(--fm)}
 #sum>:nth-child(4)::before{background:var(--fp)}
@@ -219,6 +219,7 @@ button.tgl[aria-expanded="true"] .chev{transform:rotate(180deg)}
 .hist .sb{color:var(--mu);font-size:.88rem}
 .hist .row{margin-top:8px}
 .histfind{display:flex;flex-direction:column;gap:4px;margin:10px 0 4px}
+.histwhen{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0 4px}.histwhen>label{font-weight:700}.histwhen select{flex:1;min-width:12em}#histPick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;width:100%}#histPick[hidden]{display:none}#histPick .hp{flex:1 1 12em;display:flex;align-items:center;gap:8px}#histPick input{flex:1;min-width:0}
 .histfind label{font-weight:700}
 .hist .hitl{color:var(--act,var(--ac));font-weight:700}
 #panel select{width:100%}
@@ -491,3 +492,34 @@ html.cmponly #cmpCard,html.cmponly main>#cmpCard{margin-top:0!important;padding-
 html.cmponly #cmpToggle{cursor:default}html.cmponly #cmpToggle .chev{display:none}
 /* The No manifest rows are words, not LPNs: the normal font. */
 .cmpres .nmri .l{font-family:inherit}
+
+/* Features switched off in config.js, hidden from the first frame (boot.js marks them on <html> before the page is drawn;
+   panels.js's applySite() then sets hidden on the same elements). Keep this list in step with applySite(). */
+html.nf-report #btnReport,
+html.nf-palletLog #delCard,html.nf-palletLog #entryCard,html.nf-palletLog #logCard,html.nf-palletLog #unexp,html.nf-palletLog #toLatest,
+html.nf-palletLog #cmpUseLog,html.nf-palletLog #cmpHist,html.nf-palletLog #cmpLiveNote,
+html.nf-manifestCheck #cmpCard,
+html.nf-manifestPhotos #cmpCamBtn,html.nf-manifestPhotos #cmpPhotoBtn,html.nf-manifestPhotos #cmpLogPhotoBtn,html.nf-manifestPhotos #pfxBox,
+html.nf-liveScan #scan,html.nf-scanByPhoto #photo,html.nf-photoUpload #upload,html.nf-twoPhones #phonesBtn,html.nf-tallySheet #tallyBtn,html.nf-noLpn #noLpn,
+html.nf-liveScan.nf-scanByPhoto.nf-photoUpload.nf-noLpn #scanBtn,html.nf-liveScan.nf-scanByPhoto.nf-photoUpload.nf-noLpn #btnrow{display:none!important}
+html.cmponly #cmpBody{display:block!important}
+@media not (pointer:coarse){#cmpCamBtn{display:none!important}}
+html.cmponly:not(.nf-tallySheet) #cmpTally{display:inline-block!important}
+
+/* Quick notes under Delivery notes */
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.quick[hidden]{display:none}
+.quick button{min-height:40px;padding:6px 12px;border-radius:20px;font-weight:400;font-size:.92rem}
+/* Manifest check results: a Booked in tick box at the start of every LPN */
+/* "☐ Booked in" after each LPN: a 44 px tall tap area with its words, highlighted once ticked */
+#cmpRes .bkhit{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 8px;border:1px solid var(--bd);border-radius:22px;cursor:pointer;font-weight:600;font-size:.95rem;color:var(--mu);white-space:nowrap}
+#cmpRes .bkhit:has(.bkchk:checked){border-color:var(--ac);background:var(--sel);color:var(--ink)}
+#cmpRes .bkhit:has(.bkchk:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+/* Drawn by hand (not the phone's own box), so the unticked box has a clear edge in dark mode too */
+#cmpRes .bkchk{appearance:none;-webkit-appearance:none;flex:none;display:grid;place-content:center;width:24px;height:24px;min-height:0;padding:0;margin:0;border:2px solid var(--bd);border-radius:6px;background:var(--paper);cursor:pointer}
+#cmpRes .bkchk:checked{background:var(--ac);border-color:var(--ac)}
+#cmpRes .bkchk:checked::after{content:"";width:6px;height:12px;border:solid var(--onac);border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+/* On a narrow phone the buttons (Found, Fix, ✕) drop under the LPN rather than squeezing it into two lines */
+#cmpRes .ri{flex-wrap:wrap}#cmpRes .ri>.l{min-width:9em}#cmpRes .ribtns{display:flex;gap:8px;margin-left:auto}
+#cmpRes .bkri .l{flex:1}
+#cmpRes details .bkri{margin:2px 0}
+#cmpRes .bknote{margin:0 0 8px}

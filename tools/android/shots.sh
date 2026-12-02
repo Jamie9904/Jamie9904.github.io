@@ -38,7 +38,7 @@ set_of() {
   back; act -a "$PKG.SHOW" --es what delivery; shot "$s-11-delivery" 2  # ⋮ This delivery
   back; back
 }
-# The app's photo reading (whichever reader the app would use; its own by default) on the user's manifest photos (only the test copy has them): what it got right, missing
+# The app's photo reading (its own reader; Live read manifest's rule with ML Kit after it) on the user's manifest photos (only the test copy has them): what it got right, missing
 # and extra, from the app's log lines. Run once, before the screenshots.
 ocr_test() {
   adb shell am force-stop "$PKG"; act; sleep 8
