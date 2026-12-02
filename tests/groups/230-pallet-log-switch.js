@@ -36,6 +36,10 @@ module.exports = async ({ browser, URL0 }) => {
     && /text size and date format, and Share this app\./.test(s.g) && /The \? by Manifest check opens/.test(s.g), s.heads);
   s = await p.evaluate(async () => { document.querySelector("#cmpCard .helpq").click(); await new Promise(r => setTimeout(r, 50)); const f = document.activeElement; const t = f && f.textContent; closeHelp(); return t; });
   check("the ? by Manifest check still opens its part of the Guide", s === "1. Check against the manifest", s);
+  // As the whole page it can't be folded away, and has no divider or gap above it.
+  s = await p.evaluate(async () => { const c = document.getElementById("cmpCard"), cs = getComputedStyle(c), out = { cls: document.documentElement.classList.contains("cmponly"), border: cs.borderTopWidth, mt: cs.marginTop, chev: getComputedStyle(document.querySelector("#cmpToggle .chev")).display };
+    document.getElementById("cmpToggle").click(); await new Promise(r => setTimeout(r, 50)); out.open = !document.getElementById("cmpBody").hidden; return out; });
+  check("with only the Manifest check on the page, it stays open (no fold arrow) with no divider or gap above it", s.cls && s.border === "0px" && s.mt === "0px" && s.chev === "none" && s.open, s);
   check("no script errors", p.errors.length === 0, p.errors);
   await p.ctx.close();
   // On (as now): the Guide's Settings line reads as before, with the log's settings.

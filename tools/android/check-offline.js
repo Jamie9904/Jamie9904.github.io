@@ -22,7 +22,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
   }).listen(0, "127.0.0.1");
   await new Promise(r => srv.on("listening", r));
   const { chromium } = require("playwright");
-  const b = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] }), ctx = await b.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
+  const b = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] }), ctx = await b.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, colorScheme: "dark" }); // a phone in dark mode (Follow phone is on by default)
   const outside = [];
   await ctx.route("**/*", r => { const u = new URL(r.request().url()); if (u.hostname === "127.0.0.1" || /^(data|blob):/.test(u.protocol)) return r.continue(); outside.push(u.href); return r.abort(); });
   const page = await ctx.newPage(), errors = [];
@@ -220,8 +220,8 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     out.nav = [...document.querySelectorAll("#rdNav button")].map(b => b.textContent).join(","); out.navOnMenu = vis(document.getElementById("rdNav"));
     document.querySelectorAll("#rdNav button")[1].click(); await wait(50); out.navLog = LPN_APK_MODE(); out.navOnLog = vis(document.getElementById("rdNav"));
     document.getElementById("expect").value = ""; save(); return out; });
-  check("Home shows the delivery in progress as a big count with the type split, and a bar at the bottom (only on Home) for Home, Log, Check and Saved",
-    s.num === "5" && s.numL === "pallets of 8 expected" && s.bar === 4 && /BB 2.*FMCG 1.*FPP 1.*Mixed 1/.test(s.leg) && s.date && s.nav === "Home,Log,Check,Saved" && s.navOnMenu && s.navLog === "log" && !s.navOnLog, s);
+  check("Home shows the delivery in progress as a big count with the type split, and a bar at the bottom for Home, Log, Check and Saved (also on Log and Check)",
+    s.num === "5" && s.numL === "pallets of 8 expected" && s.bar === 4 && /BB 2.*FMCG 1.*FPP 1.*Mixed 1/.test(s.leg) && s.date && s.nav === "Home,Log,Check,Saved" && s.navOnMenu && s.navLog === "log" && s.navOnLog, s);
   s = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), vis = e => !!e && e.getClientRects().length > 0, N = window.Capacitor.Plugins.LpnNative, out = {};
     LPN_APK_MODE("log"); await wait(30);
     out.bar = ["rdSearch", "rdExport", "rdMenuBtn"].map(i => vis(document.getElementById(i))); out.flt = vis(document.querySelector("#logCard .flt"));
@@ -649,6 +649,29 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     closeHelp(); const d = document.createElement("div"); d.textContent = "⚠ Not on the manifest"; document.body.appendChild(d); LPN_APK_GLYPHS(d); out.glyph = d.textContent + "|" + !!d.querySelector(".rdgi svg"); d.remove(); LPN_APK_MODE("menu"); return out; });
   check("only the main action is filled orange (Check results), not Export, Take photo or the log's download button; Settings labels aren't in capitals; status characters show as line icons",
     s.check && s.export && s.photo && s.dl && s.labels && s.glyph === "Not on the manifest|true", s);
+  // The bottom bar on Home, Log and Check (marking the page), with the entry bar and the action bar just above it;
+  // ↓ Latest in the middle; each row's remove button drawn as a line cross.
+  s = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), keep = rows.slice(), out = {}, nav = document.getElementById("rdNav");
+    const cur = () => [...nav.querySelectorAll("button[aria-current=page]")].map(b => b.textContent.trim()).join();
+    rows = Array.from({ length: 30 }, (x, i) => ({ lpn: "VLT00404" + (1300 + i), type: "BB", fsdu: false })); save(); render();
+    LPN_APK_MODE("log"); await wait(200); const nh = getComputedStyle(document.documentElement).getPropertyValue("--navh").trim();
+    out.log = getComputedStyle(nav).display + "|" + cur() + "|" + (nh === Math.round(nav.getBoundingClientRect().height) + "px" && getComputedStyle(document.querySelector(".card.entry")).bottom === nh);
+    LPN_APK_MODE("cmp"); await wait(80); const act = document.querySelector("#cmpBody>.act").getBoundingClientRect(); out.cmp = getComputedStyle(nav).display + "|" + cur() + "|" + (act.bottom <= nav.getBoundingClientRect().top + 2);
+    LPN_APK_MODE("menu"); await wait(50); out.menu = cur();
+    document.documentElement.classList.remove("apkm-menu"); document.documentElement.classList.add("apkm-cmp"); await wait(50); out.byClass = cur(); LPN_APK_MODE("menu"); await wait(50);
+    LPN_APK_MODE("log"); await wait(50); const tb = document.getElementById("toLatest"), wasH = tb.hidden; tb.hidden = false; const tl = getComputedStyle(tb); out.latest = Math.abs(parseFloat(tl.left) - innerWidth / 2) < 2; tb.hidden = wasH;
+    out.cross = !!document.querySelector("#body button.d svg") && document.querySelector("#body button.d").getAttribute("aria-label").startsWith("Delete ");
+    rows = keep; save(); render(); LPN_APK_MODE("menu"); return out; });
+  check("the bottom bar shows on Home, Log and Check, marking the page you're on, with the entry bar and Check's action bar just above it", s.log === "grid|Log|true" && /^grid\|Check\|true$/.test(s.cmp) && s.menu === "Home" && s.byClass === "Check", s);
+  check("↓ Latest sits in the middle (clear of the remove buttons), and each row's remove button is a line cross labelled Delete <LPN>", s.latest && s.cross, s);
+  // Follow phone on by default, once, only while the colours are the standard ones.
+  s = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), out = { on: !!theme.follow, flag: localStorage.getItem("lpnapkfollow1") };
+    const keepT = Object.assign({}, theme); theme = { bg: "#203040", ac: "#22aa88" }; localStorage.removeItem("lpnapkfollow1"); LPN_APK_FOLLOW1(); out.custom = !theme.follow && theme.bg === "#203040";
+    theme = { bg: THEME_DEFAULT.bg, ac: THEME_DEFAULT.ac }; localStorage.setItem("lpnapkfollow1", "1"); LPN_APK_FOLLOW1(); out.once = !theme.follow;
+    theme = keepT; saveTheme(); applyTheme(); return out; });
+  await page.emulateMedia({ colorScheme: "light" }); await page.waitForTimeout(200); const lightBg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
+  await page.emulateMedia({ colorScheme: "dark" }); await page.waitForTimeout(200); const darkBg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
+  check("Follow phone is on by default in the Android app (light when the phone is light, navy when dark), set once and only over the standard colours", s.on && s.flag === "1" && s.custom && s.once && /^#eef1f6$/i.test(lightBg) && /^#0c1830$/i.test(darkBg), { s, lightBg, darkBg });
   // Results per DC in Manifest check.
   s = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); LPN_APK_MODE("cmp"); await wait(50);
     document.getElementById("cmpLogNums").value = "VLT004040801\nVLT004040802\nRBY006292401\nRUN0001830801"; document.getElementById("cmpNums").value = "VLT004040801\nVLT004040899\nRUN0001830801";

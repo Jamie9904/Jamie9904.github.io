@@ -14,7 +14,7 @@ permissions:
 jobs:
   health:
     runs-on: ubuntu-24.04 # pinned to a known version; on 11 Nov 2026 the test machines briefly could not reach Ubuntu's package servers
-    timeout-minutes: 15
+    timeout-minutes: 25 # 15 was too short on 1 Dec 2026, when installing the video tools hung twice
     steps:
       - uses: actions/checkout@v5
         with:
@@ -40,7 +40,19 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      # The video tools (ffmpeg), installed once with retries and a time limit: on 1 Dec 2026 apt-get hung for 15 minutes
+      # inside the video step and the whole check was stopped. A failed install now fails here, quickly and by name.
+      - name: Video tools for the video checks
+        timeout-minutes: 8
+        run: |
+          command -v ffprobe >/dev/null && exit 0
+          for i in 1 2 3; do
+            timeout 180 sudo apt-get update -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=30 && timeout 180 sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null && break
+            echo "apt-get try $i didn't finish, trying again"; sleep 10
+          done
+          command -v ffprobe >/dev/null || { echo "::error title=Video tools::ffmpeg couldn't be installed (Ubuntu's package servers didn't answer)"; exit 1; }
       - name: Guide demo video is on the live site and plays
+        timeout-minutes: 5
         run: |
           curl -fsSL --retry 2 -o demo.mp4 https://jamie9904.github.io/media/demo.mp4 || { echo "::error title=Demo video missing::https://jamie9904.github.io/media/demo.mp4 didn't download"; exit 1; }
           curl -fsSL --retry 2 -o poster.jpg https://jamie9904.github.io/media/demo-poster.jpg || { echo "::error title=Demo poster missing::media/demo-poster.jpg didn't download"; exit 1; }
@@ -54,6 +66,7 @@ jobs:
           awk "BEGIN{exit !($d > 20)}" && [ "$v" = h264 ] && [ "$a" = aac ] || { echo "::error title=Demo video wrong::duration $d s, video $v, audio $a"; exit 1; }
           echo "::notice title=Demo video::plays: $d s, $v and $a"
       - name: Changelog build history video is on the live site and plays
+        timeout-minutes: 5
         run: |
           curl -fsSL --retry 2 -o history.mp4 https://jamie9904.github.io/media/history.mp4 || { echo "::error title=History video missing::https://jamie9904.github.io/media/history.mp4 didn't download"; exit 1; }
           curl -fsSL --retry 2 -o hposter.jpg https://jamie9904.github.io/media/history-poster.jpg || { echo "::error title=History poster missing::media/history-poster.jpg didn't download"; exit 1; }

@@ -848,7 +848,8 @@ function applySite(){
   if(!feat("palletLog")){
     // Only the Manifest check is left: no log to compare with here, so it starts open, with a file, photo or typed log.
     ["delCard","entryCard","logCard","unexp","toLatest","cmpUseLog","cmpHist","cmpLiveNote"].forEach(hide);
-    if(feat("manifestCheck")){$("cmpBody").hidden=false;$("cmpToggle").setAttribute("aria-expanded","true")}
+    // It's the whole page then: always open, with no fold arrow and no divider above it (cmponly).
+    if(feat("manifestCheck")){$("cmpBody").hidden=false;$("cmpToggle").setAttribute("aria-expanded","true");document.documentElement.classList.add("cmponly")}
     else{const p=document.createElement("p");p.className="card note";p.id="nothingOn";p.textContent="The pallet log and the Manifest check are both switched off in this copy of the app.";document.querySelector("main").prepend(p)}
   }
   if(!feat("manifestCheck"))hide("cmpCard");
