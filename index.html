@@ -18,6 +18,9 @@
 <meta name="apple-mobile-web-app-title" content="LPN Log">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="styles.css">
+<!-- The site settings, read before the page is drawn, so switched-off parts never flash up (boot.js). -->
+<script src="config.js"></script>
+<script src="boot.js"></script>
 </head>
 <body>
 <header class="top">
@@ -210,7 +213,6 @@
     <button class="p" id="instClose">Got it</button>
   </div>
 </section>
-<script src="config.js"></script>
 <script src="core.js"></script>
 <script src="qr.js"></script>
 <script src="scan.js"></script>

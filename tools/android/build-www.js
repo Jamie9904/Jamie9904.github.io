@@ -21,7 +21,7 @@ if (!fs.existsSync(path.join(LIB, "tess.json"))) fail("run fetch-libs.js first")
 
 fs.rmSync(WWW, { recursive: true, force: true });
 fs.mkdirSync(WWW, { recursive: true });
-const FILES = ["index.html", "config.js", "core.js", "qr.js", "scan.js", "export.js", "compare.js", "panels.js", "styles.css", "manifest.webmanifest", "presets.json", "sw.js", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const FILES = ["index.html", "config.js", "boot.js", "core.js", "qr.js", "scan.js", "export.js", "compare.js", "panels.js", "styles.css", "manifest.webmanifest", "presets.json", "sw.js", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 for (const f of FILES) fs.copyFileSync(path.join(ROOT, f), path.join(WWW, f));
 for (const d of ["fonts", "media"]) fs.cpSync(path.join(ROOT, d), path.join(WWW, d), { recursive: true });
 fs.rmSync(path.join(WWW, "media", "share-qr.svg"), { force: true }); // the QR code to the website (Share this app is off)
@@ -39,7 +39,8 @@ const edit = (f, from, to, n = 1) => {
 // Only the app's own files: no CDNs, no report server.
 edit("index.html", /<meta http-equiv="Content-Security-Policy" content="[^"]*">/,
   `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; child-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-src blob:; object-src blob:; base-uri 'none'; form-action 'none'">`);
-edit("index.html", '<script src="config.js"></script>', '<script src="android.js"></script>\n<script src="config.js"></script>');
+// android.js goes just before core.js, at the end of the page as before (config.js and boot.js now load in the head).
+edit("index.html", '<script src="core.js"></script>', '<script src="android.js"></script>\n<script src="core.js"></script>');
 // The redesigned screens (redesign.js): after the app's own scripts, so everything they change is already there.
 edit("index.html", "</body>", '<script src="redesign.js"></script>\n</body>');
 // Library addresses -> the copies inside the app.

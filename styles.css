@@ -491,3 +491,16 @@ html.cmponly #cmpCard,html.cmponly main>#cmpCard{margin-top:0!important;padding-
 html.cmponly #cmpToggle{cursor:default}html.cmponly #cmpToggle .chev{display:none}
 /* The No manifest rows are words, not LPNs: the normal font. */
 .cmpres .nmri .l{font-family:inherit}
+
+/* Features switched off in config.js, hidden from the first frame (boot.js marks them on <html> before the page is drawn;
+   panels.js's applySite() then sets hidden on the same elements). Keep this list in step with applySite(). */
+html.nf-report #btnReport,
+html.nf-palletLog #delCard,html.nf-palletLog #entryCard,html.nf-palletLog #logCard,html.nf-palletLog #unexp,html.nf-palletLog #toLatest,
+html.nf-palletLog #cmpUseLog,html.nf-palletLog #cmpHist,html.nf-palletLog #cmpLiveNote,
+html.nf-manifestCheck #cmpCard,
+html.nf-manifestPhotos #cmpCamBtn,html.nf-manifestPhotos #cmpPhotoBtn,html.nf-manifestPhotos #cmpLogPhotoBtn,html.nf-manifestPhotos #pfxBox,
+html.nf-liveScan #scan,html.nf-scanByPhoto #photo,html.nf-photoUpload #upload,html.nf-twoPhones #phonesBtn,html.nf-tallySheet #tallyBtn,html.nf-noLpn #noLpn,
+html.nf-liveScan.nf-scanByPhoto.nf-photoUpload.nf-noLpn #scanBtn,html.nf-liveScan.nf-scanByPhoto.nf-photoUpload.nf-noLpn #btnrow{display:none!important}
+html.cmponly #cmpBody{display:block!important}
+@media not (pointer:coarse){#cmpCamBtn{display:none!important}}
+html.cmponly:not(.nf-tallySheet) #cmpTally{display:inline-block!important}

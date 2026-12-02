@@ -29,6 +29,19 @@ module.exports = async ({ browser, URL0 }) => {
   };
   const all = v => Object.fromEntries(known.map(k => [k, v]));
 
+  // No flash of switched-off parts: config.js and boot.js run in the head, so styles.css hides them before the app's
+  // scripts run. Shown here by blocking the app's scripts entirely: what's switched off still never shows.
+  {
+    const q = await page(browser, 375);
+    await q.route("**/config.js", r => r.fulfill({ status: 200, contentType: "text/javascript", body: "window.LPN_CONFIG=" + JSON.stringify({ features: { palletLog: false, report: false, manifestCheck: true }, testing: {} }) + ";" }));
+    await q.route(/\/(core|qr|scan|export|compare|panels)\.js$/, r => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+    await q.goto(URL0); await q.waitForTimeout(200);
+    s = await q.evaluate(() => { const shown = id => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; };
+      return { cls: [...document.documentElement.classList].filter(c => /^nf-|^cmponly$/.test(c)).sort().join(), log: shown("logCard"), entry: shown("entryCard"), del: shown("delCard"), report: shown("btnReport"), cmpBody: shown("cmpBody") }; });
+    check("switched-off parts are hidden before the app's scripts run (no flash of the full page): boot.js marks them in the head", s.cls === "cmponly,nf-palletLog,nf-report" && !s.log && !s.entry && !s.del && !s.report && s.cmpBody, s);
+    await q.close();
+  }
+
   // Everything off.
   p = await withConfig(375, "window.LPN_CONFIG=" + JSON.stringify({ features: all(false), testing: {} }) + ";");
   s = await p.evaluate(async () => {
