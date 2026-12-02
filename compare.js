@@ -683,7 +683,8 @@ function renderCmp(C){
       let fb=null;if(found){fb=document.createElement("button");fb.type="button";fb.textContent="Found";fb.setAttribute("aria-label","Found "+x.n+" by hand");
         fb.onclick=()=>{cmpFound.add(norm(x.n));refreshCmp()}}
       // The buttons stay together, so on a narrow phone they move under the LPN as one group.
-      const bs=document.createElement("span");bs.className="ribtns";if(found)bs.appendChild(fb);bs.append(fix,del);row.append(l,bkBox(x),bs);
+      // Booked in leads the button group: on a narrow phone the LPN has its own line and Booked in, Found, Fix and ✕ go under it.
+      const bs=document.createElement("span");bs.className="ribtns";bs.appendChild(bkBox(x));if(found)bs.appendChild(fb);bs.append(fix,del);row.append(l,bs);
       box.appendChild(row);
     });
   };
@@ -695,7 +696,7 @@ function renderCmp(C){
     fd.forEach(x=>{const row=document.createElement("div");row.className="ri";
       const l=document.createElement("span");l.className="l";l.textContent=x.n;
       const b=document.createElement("button");b.type="button";b.textContent="Not found";b.setAttribute("aria-label",x.n+": not found after all");
-      b.onclick=()=>{cmpFound.delete(norm(x.n));refreshCmp()};const bs=document.createElement("span");bs.className="ribtns";bs.appendChild(b);row.append(l,bkBox(x),bs);box.appendChild(row)});
+      b.onclick=()=>{cmpFound.delete(norm(x.n));refreshCmp()};const bs=document.createElement("span");bs.className="ribtns";bs.append(bkBox(x),b);row.append(l,bs);box.appendChild(row)});
   }
   if(C.dups.length){
     const h=document.createElement("h3");h.className="dp";h.textContent="⚠ On the manifest more than once ("+C.dups.length+")";box.appendChild(h);

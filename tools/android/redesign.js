@@ -584,7 +584,7 @@
     // ↓ Latest in the middle, clear of each row's remove button on the right
     "html.rd .tolatest{right:auto!important;left:50%!important;transform:translateX(-50%)}",
     // Short screens: the count card on one line (number, then the type totals), so more of the log shows
-    "@media (max-height:760px){html.rd.apkm-log #logCard #sum{grid-template-columns:auto repeat(3,minmax(0,1fr));column-gap:8px;padding:10px 12px}html.rd.apkm-log #sum>span:first-child{grid-row:1/span 2}html.rd.apkm-log #sum>span:first-child b{font-size:2rem}html.rd.apkm-log #sum .sumbtn{min-height:32px;padding:2px 6px;font-size:.9rem}}"
+    "@media (max-height:760px){html.rd.apkm-log #logCard #sum{grid-template-columns:auto repeat(3,minmax(0,1fr));column-gap:8px;padding:10px 12px}html.rd.apkm-log #sum>span:first-child{grid-row:1/span 2}html.rd.apkm-log #sum>span:first-child b{font-size:2rem}html.rd.apkm-log #sum .sumbtn{min-height:32px;padding:2px 3px;gap:4px;font-size:.86rem;min-width:0}html.rd.apkm-log #sum>:nth-child(n+2)::before{width:10px;height:10px;margin-right:0}}"
   ].join("");
   document.head.appendChild(css4);
 

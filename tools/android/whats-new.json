@@ -1,11 +1,7 @@
 {
   "_about": "Shown once on each phone after it installs a new Android update (not on a first install). Replace the list with what this update changes, in plain words, each time an Android update is approved and built.",
   "items": [
-    "The app opens straight onto its own screens with no flash, and the start-up screen follows your phone’s light or dark mode. In light mode the app keeps the orange.",
-    "Manifest check: tick each pallet as Booked in. The Excel and PDF have a Booked in box on every LPN, left blank if not ticked, to fill in by hand.",
-    "Manifest check: tap Found on a missing pallet that turns up, and LPNs listed twice on the manifest are pointed out.",
-    "Refused pallets are confirmed by scanning the LPN again, so a stray tap can’t mark one.",
-    "Export warns when fewer pallets are logged than expected. The camera scanner has pinch to zoom and a Night mode (Settings).",
-    "Quick notes under Delivery notes, a choice of sound for an added pallet, a longer buzz every tenth pallet, and Show by date in Saved deliveries. The app is also smaller."
+    "Manifest check: each LPN has its own line, with Booked in, Found, Fix and ✕ together under it, and the Booked in box is easier to see in dark mode.",
+    "On shorter phones the pallet count card shows every type’s colour again."
   ]
 }

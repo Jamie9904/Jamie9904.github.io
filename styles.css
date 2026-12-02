@@ -74,7 +74,7 @@ button.d:hover{background:color-mix(in srgb,var(--dg) 12%,var(--paper));border-c
 #sum b{order:2;font-size:1.15rem;color:var(--ink)}
 #sum span:first-child{flex-basis:100%;font-size:.9rem}
 #sum span:first-child b{font-size:1.6rem}
-#sum>:nth-child(n+2)::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--line);align-self:center;margin-right:2px}
+#sum>:nth-child(n+2)::before{content:"";flex:none;width:12px;height:12px;border-radius:3px;background:var(--line);align-self:center;margin-right:2px}
 #sum>:nth-child(2)::before{background:var(--bb)}
 #sum>:nth-child(3)::before{background:var(--fm)}
 #sum>:nth-child(4)::before{background:var(--fp)}
@@ -514,7 +514,10 @@ html.cmponly:not(.nf-tallySheet) #cmpTally{display:inline-block!important}
 #cmpRes .bkhit{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 8px;border:1px solid var(--bd);border-radius:22px;cursor:pointer;font-weight:600;font-size:.95rem;color:var(--mu);white-space:nowrap}
 #cmpRes .bkhit:has(.bkchk:checked){border-color:var(--ac);background:var(--sel);color:var(--ink)}
 #cmpRes .bkhit:has(.bkchk:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
-#cmpRes .bkchk{flex:none;width:24px;height:24px;min-height:0;padding:0;margin:0;accent-color:var(--ac);cursor:pointer}
+/* Drawn by hand (not the phone's own box), so the unticked box has a clear edge in dark mode too */
+#cmpRes .bkchk{appearance:none;-webkit-appearance:none;flex:none;display:grid;place-content:center;width:24px;height:24px;min-height:0;padding:0;margin:0;border:2px solid var(--bd);border-radius:6px;background:var(--paper);cursor:pointer}
+#cmpRes .bkchk:checked{background:var(--ac);border-color:var(--ac)}
+#cmpRes .bkchk:checked::after{content:"";width:6px;height:12px;border:solid var(--onac);border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
 /* On a narrow phone the buttons (Found, Fix, ✕) drop under the LPN rather than squeezing it into two lines */
 #cmpRes .ri{flex-wrap:wrap}#cmpRes .ri>.l{min-width:9em}#cmpRes .ribtns{display:flex;gap:8px;margin-left:auto}
 #cmpRes .bkri .l{flex:1}
