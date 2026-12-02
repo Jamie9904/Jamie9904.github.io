@@ -279,7 +279,9 @@ async function tallyPdf(want1,want2){
 async function buildCmpPdf(res,cnt,manCount,d,logCopy,notes,nmDcs,byDc,dups){
   await loadJsPdf();await appVersion();
   const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
-  const L=10,LW=112,RX=L+LW+6,RW=190-LW-6;
+  // The results table is 119 mm wide with 1.5 mm side padding, so a 13-character LPN, "MANIFEST", 3-digit row numbers
+  // and the "On manifest" and "Booked in" headings each fit without breaking a word (measured in Helvetica and Courier bold).
+  const L=10,LW=119,RX=L+LW+6,RW=190-LW-6;
   const yb=await pdfBanner(doc,L,LW);
   const y0=pdfTitle(doc,L,yb-6<12?12:yb-6,"Manifest check",ukDate(d))+2;
   const bold={fontStyle:"bold",fillColor:PDF_HEAD};
@@ -306,11 +308,12 @@ async function buildCmpPdf(res,cnt,manCount,d,logCopy,notes,nmDcs,byDc,dups){
   const ST={ok:{t:"Matched",s:{}},found:{t:"Found by hand",s:{fontStyle:"bold"}},missing:{t:"MISSING",s:{fontStyle:"bold",fillColor:[166,166,166]}},book:{t:"LOG ONLY",s:{fontStyle:"bold",fillColor:[208,208,208]}},noman:{t:"NO MANIFEST",s:{fontStyle:"bold",fillColor:[228,228,228]}}};
   const kd=x=>x.found?"found":x.man&&x.log?"ok":x.man?"missing":x.nm?"noman":"book";
   doc.autoTable(Object.assign({},PDF_BASE,{
+    styles:Object.assign({},PDF_BASE.styles,{cellPadding:{top:2.2,bottom:2.2,left:1.5,right:1.5}}),
     startY:y0,margin:{left:L,right:210-L-LW,top:12,bottom:16},tableWidth:LW,
     head:[["#","LPN","On manifest","On log","Result","Booked in"]],
     // Booked in: "Yes" for pallets ticked in the app, blank for the rest (to fill in by hand on the printed copy).
     body:res.map((x,i)=>{const st=ST[kd(x)];return [pdfCell(i+1,st.s),pdfCell(x.n,st.s),pdfCell(x.man?"Yes":"No",st.s),pdfCell(x.log?"Yes":x.found?"By hand":"No",st.s),pdfCell(st.t,st.s),pdfCell(x.booked?"Yes":"",st.s)]}),
-    columnStyles:{0:{cellWidth:9,halign:"center"},1:{cellWidth:33,font:"courier"},2:{cellWidth:18,halign:"center"},3:{cellWidth:14,halign:"center"},4:{cellWidth:23},5:{cellWidth:15,halign:"center"}}
+    columnStyles:{0:{cellWidth:10,halign:"center"},1:{cellWidth:34,font:"courier"},2:{cellWidth:20,halign:"center"},3:{cellWidth:14,halign:"center"},4:{cellWidth:23},5:{cellWidth:18,halign:"center"}}
   }));
   if(logCopy){
     if(logCopy.pdf){

@@ -93,6 +93,20 @@ module.exports = async ({ browser, URL0 }) => {
       });
       check("real pdf-lib: a merged log PDF keeps its pages but loses links and page-open scripts", r.pages >= 2 && r.withActions === 0, r);
     }
+    {
+      // The Manifest check PDF's results table (with Booked in): a 13-character LPN, NO MANIFEST and the headings each
+      // stay whole on one line, and a ticked pallet says Yes.
+      const r = await p.evaluate(async () => {
+        document.getElementById("cmpLogNums").value = "VLT0039770371\nRBY006291167\nIM00012345678"; document.getElementById("cmpNums").value = "VLT0039770371\nV0013323651";
+        cmpBooked.clear(); cmpBooked.add("VLT0039770371");
+        const C = cmpData(), out = await buildCmpPdf(C.res, C.cnt, C.man.length, "2026-10-26", null, "", C.nmDcs, cmpByDc(C), C.dups);
+        cmpBooked.clear(); saveBooked();
+        const pdf = await openPdf(new Uint8Array(out.slice ? out.slice(0) : out)), pg = await pdf.getPage(1);
+        return (await pg.getTextContent()).items.map(i => i.str.trim()).filter(Boolean);
+      });
+      const want = ["VLT0039770371", "IM00012345678", "NO MANIFEST", "On manifest", "Booked in", "Yes"];
+      check("real jsPDF: the Manifest check PDF keeps 13-character LPNs, NO MANIFEST and the Booked in heading on one line", want.every(w => r.includes(w)), want.filter(w => !r.includes(w)).concat(r.slice(0, 40)));
+    }
     if (!s.err) {
       check("real ExcelJS: manifest check lists every LPN and nothing else", ["VLT003977037", "RUN0001830763", "RBY006291167"].every(n => s.lp.includes(n)) && !s.lp.some(n => /Made with/.test(n)), s);
       check("real ExcelJS: manifest check LPN column fits a 13-character LPN", s.lpnW >= 27, s.lpnW);

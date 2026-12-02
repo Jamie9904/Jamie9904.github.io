@@ -773,7 +773,7 @@ $("cmpGo").onclick=async()=>{
     const stOf=x=>x.found?ST.found:ST[kind(x)];
     const resW=Math.max(19,...[...new Set(res.map(x=>stOf(x).t))].map(t=>Math.ceil((t.length*13.5+24)/7)));
     // A Booked in box on every LPN: ticked for those ticked in the app, blank for the rest (filled in by hand on paper).
-    ws.columns=[{width:7},{width:lpnW},{width:18},{width:12},{width:resW},{width:14},{width:3},{width:25},{width:18}];
+    ws.columns=[{width:7},{width:lpnW},{width:18},{width:12},{width:resW},{width:14},{width:2},{width:21},{width:18}];
     const bc={argb:"FF000000"},med={style:"medium",color:bc};
     const border={top:med,left:med,bottom:med,right:med};
     let off=0;
@@ -820,7 +820,7 @@ $("cmpGo").onclick=async()=>{
         put(9,right.v[1],{bold:hd,fill:hd?HD:null,center:typeof right.v[1]==="number",box:bx(9)});
         if(right.merge)ws.mergeCells(r.number,8,r.number,9);
       }
-      r.height=(head||(right&&right.h))?32:Math.min(409,Math.max(24,x?xlLpnLines(x.n,lpnW)*18+6:0,right&&typeof right.v[0]==="string"?xlLines(right.v[0],right.note?43:25)*18+6:0,right&&!right.merge&&typeof right.v[1]==="string"&&right.v[1]?xlLines(right.v[1],18)*18+6:0));
+      r.height=(head||(right&&right.h))?32:Math.min(409,Math.max(24,x?xlLpnLines(x.n,lpnW)*18+6:0,right&&typeof right.v[0]==="string"?xlLines(right.v[0],right.note?39:21)*18+6:0,right&&!right.merge&&typeof right.v[1]==="string"&&right.v[1]?xlLines(right.v[1],18)*18+6:0));
     }
     xlMadeWith(ws,H+n+2,9);
     xlPrint(ws,H);
