@@ -1,7 +1,8 @@
 {
   "_about": "Shown once on each phone after it installs a new Android update (not on a first install). Replace the list with what this update changes, in plain words, each time an Android update is approved and built.",
   "items": [
-    "Manifest check: each LPN has its own line, with Booked in, Found, Fix and ✕ together under it, and the Booked in box is easier to see in dark mode.",
-    "On shorter phones the pallet count card shows every type’s colour again."
+    "Settings is easier to scan: each switch has a short title with the detail underneath.",
+    "Settings, Saved deliveries and About open with the back arrow at the top left, like the other pages.",
+    "Manifest check: shorter explanations in the results, so there’s more room for the pallets."
   ]
 }
