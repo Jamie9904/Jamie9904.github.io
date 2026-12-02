@@ -345,7 +345,8 @@
         w.querySelector(".rddcs").textContent = dcs.join(" · "); if (!dcs.length) w.querySelector(".rddcs").remove();
         t.hidden = true; t.before(w);
         const [go, back] = w.querySelectorAll("button");
-        go.onclick = () => { w.remove(); t.hidden = false; const f = t.querySelector("button"); if (f) f.focus(); };
+        // Export anyway answers the export's own expected-count question too (export.js expectCheck), so it isn't asked twice.
+        go.onclick = () => { if (ex > 0 && n < ex) try { expAck = ex + ":" + n; } catch (e) {} w.remove(); t.hidden = false; const f = t.querySelector("button"); if (f) f.focus(); };
         back.onclick = () => close();
         setTimeout(() => go.focus(), 0);
       }

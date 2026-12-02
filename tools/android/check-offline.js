@@ -847,13 +847,13 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     document.getElementById("expect").value = "12";
     window.LPN_APK_EXPORTSHEET(); await wait(100);
     const sh = document.querySelector(".rdshort"); out.short = sh ? sh.querySelector("b").textContent : null; out.tilesHidden = !!document.querySelector(".rdtiles[hidden]");
-    if (sh) sh.querySelector("button.p").click(); await wait(50); out.after = !document.querySelector(".rdshort") && !document.querySelector(".rdtiles[hidden]");
+    if (sh) sh.querySelector("button.p").click(); await wait(50); out.after = !document.querySelector(".rdshort") && !document.querySelector(".rdtiles[hidden]") && expAck === "12:9";
     document.querySelectorAll(".apkask").forEach(x => x.remove()); await wait(50);
     out.sum = window.LPN_APK_EXPSUM();
     N.calls = []; addValue("VLT004040910"); await wait(400); out.vib = N.calls.filter(c => c[0] === "vib").map(c => c[1]).join(" ");
     localStorage.setItem("lpnapknight", "on"); out.night = window.LPN_APK_SCANSTATE().night; localStorage.removeItem("lpnapknight");
     rows = keep; save(); render(); document.getElementById("expect").value = ex0; return out; });
-  check("with fewer pallets than expected, Export asks first (Export anyway shows the choices)", s.short === "9 of 12 expected pallets logged. Export anyway?" && s.tilesHidden && s.after, s);
+  check("with fewer pallets than expected, Export asks first (Export anyway shows the choices, and the export doesn't ask again)", s.short === "9 of 12 expected pallets logged. Export anyway?" && s.tilesHidden && s.after, s);
   check("Export's spoken totals by type, damaged included", s.sum === "9 pallets: 6 BB, 3 FPP. 1 damaged.", s.sum);
   check("the tenth pallet gets a longer buzz after the usual one, and Night mode reaches the camera scanner", /\b0,450\b/.test(s.vib) && s.night === true, s);
   // A folder chosen for exports gets a copy of every export.

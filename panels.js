@@ -347,7 +347,7 @@ function newDelivery(){
   if(typeof stopPhotos==="function")stopPhotos("log");
   const prev=Object.assign({rows:rows.slice(),man:$("cmpNums").value},getDel());
   const id=pushHist(Object.assign({saved:new Date().toISOString()},getDel(),{rows:prev.rows}));
-  rows=[];setDel({recv:prev.recv,date:todayStr()});exported=null;$("cmpNums").value="";$("type").value=cfg.defType;$("type").dataset.t=cfg.defType;
+  rows=[];setDel({recv:prev.recv,date:todayStr()});exported=null;$("cmpNums").value="";if(typeof cmpFound!=="undefined")cmpFound.clear();$("type").value=cfg.defType;$("type").dataset.t=cfg.defType;
   save();render();
   $("dlmsg").textContent="Saved to history and started a new delivery.";unexpCheck();
   showUndo("Saved to history. Started a new delivery.",()=>{hist=hist.filter(h=>h.id!==id);saveHist();rows=prev.rows;setDel(prev);$("cmpNums").value=prev.man||"";save();render();$("dlmsg").textContent=""},true);

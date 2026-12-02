@@ -1317,10 +1317,13 @@
   if (N()) window.addEventListener("load", () => {
     if (typeof window.addValue === "function") { const orig = window.addValue; window.addValue = function () { const was = rows.length, r = orig.apply(this, arguments); const n = rows.length, ex = parseInt(($("expect") || {}).value, 10); sayIt(ex > 0 ? n + " of " + ex : String(n));
       // A longer buzz on every tenth pallet (after the usual short one), to keep count without looking (Settings › Android app).
-      if (n > was && Math.floor(n / 10) > Math.floor(was / 10) && pref("lpnapkten", true)) setTimeout(() => navigator.vibrate([0, 450]), 220);
+      if (n > was && Math.floor(n / 10) > Math.floor(was / 10) && pref("lpnapkten", true) && typeof cfg !== "undefined" && cfg.vibrate) setTimeout(() => navigator.vibrate([0, 450]), 220);
       return r; }; }
     // On Export (Excel, Email PDF, Print), with the spoken count on: the totals out loud, to check with hands full.
-    document.addEventListener("click", e => { if (e.target && e.target.closest && e.target.closest("#dl,#dlMail,#prn") && rows.length) sayIt(exportSummary()); }, true);
+    // Only when the export goes ahead: not when export.js stops to ask about the expected count (expectCheck).
+    document.addEventListener("click", e => { if (!(e.target && e.target.closest && e.target.closest("#dl,#dlMail,#prn")) || !rows.length) return;
+      const ex = parseInt(($("expect") || {}).value, 10); let ack = ""; try { ack = expAck; } catch (x) {}
+      if (isNaN(ex) || ex === rows.length || ack === ex + ":" + rows.length) sayIt(exportSummary()); }, true);
     const bar = $("chkBar");
     if (bar) new MutationObserver(() => { if (!bar.hidden) { const t = ($("chkTxt") || {}).textContent || ""; sayIt(/already logged/.test(t) ? "Already logged" : /Check /.test(t) ? "Check" : "Add it?"); } }).observe(bar, { attributes: true, attributeFilter: ["hidden"] });
   });
