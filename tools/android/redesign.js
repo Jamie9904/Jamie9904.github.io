@@ -518,7 +518,7 @@
     "html.rd.apkm-log #logCard .wrap{overflow:visible;border:0;background:transparent}",
     "html.rd.apkm-log #body>tr:not(.dmgrow){display:flex;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid var(--rule,#223a63);background:transparent!important;box-shadow:none!important}",
     "html.rd.apkm-log #body>tr>td{display:block;border:0!important;padding:0!important;background:transparent!important}",
-    "html.rd.apkm-log #body>tr>td:first-child{width:28px;flex:none;text-align:right;color:var(--mu,#9db0d0);font-size:.85rem;font-family:'IBM Plex Mono',ui-monospace,monospace}",
+    "html.rd.apkm-log #body>tr:not(.dmgrow)>td:first-child{width:28px;flex:none;text-align:right;color:var(--mu,#9db0d0);font-size:.85rem;font-family:'IBM Plex Mono',ui-monospace,monospace}",
     "html.rd.apkm-log #body>tr>td.l{flex:1;min-width:0}",
     "html.rd.apkm-log #body .lpnedit{font-size:1.05rem;background:transparent;border:0;padding:4px 0;min-height:40px;text-align:left}",
     "html.rd.apkm-log #body select{appearance:none;-webkit-appearance:none;border:0;border-radius:12px;min-height:36px;padding:4px 12px;font-weight:700;font-size:.9rem;width:auto;background-image:none}",
@@ -527,8 +527,10 @@
     "html.rd.apkm-log #body tr[data-t=FPP] select{background:color-mix(in srgb,var(--fp) 20%,transparent);color:var(--fp)}",
     "html.rd.apkm-log #body tr[data-t=Mixed] select{background:color-mix(in srgb,var(--mx) 20%,transparent);color:var(--mx)}",
     "html.rd.apkm-log #body input[type=checkbox]{width:26px;height:26px;margin:0 4px}",
-    "html.rd.apkm-log #body>tr>td:last-child button{background:transparent;border:0;color:var(--mu,#9db0d0);min-width:44px;min-height:44px;padding:0}",
-    "html.rd.apkm-log #body>tr.dmgrow{display:block}html.rd.apkm-log #body>tr.dmgrow>td{display:block}",
+    "html.rd.apkm-log #body>tr:not(.dmgrow)>td:last-child button{background:transparent;border:0;color:var(--mu,#9db0d0);min-width:44px;min-height:44px;padding:0}",
+    // The pallet's edit row (Description, damage, Refused) has one cell across the row: the number and ✕ column styles
+    // above are kept off it, so its boxes and buttons have their full width and look (the website's first-cell width of 1% squeezed it to a few pixels in build 12).
+    "html.rd.apkm-log #body>tr.dmgrow{display:block;border-bottom:1px solid var(--rule,#223a63)}html.rd.apkm-log #body>tr.dmgrow>td{display:block;width:auto;padding:2px 2px 12px!important}",
     "html.rd.apkm-log #body>tr>td.empty{display:block;flex:1;width:auto;padding:18px 16px!important;text-align:left;font-family:inherit;font-size:1rem;line-height:1.5;color:var(--ink,#eaf0fa)}",
     // The entry panel: Add is the quieter button (Live scan is the main one)
     "html.rd .card.entry #add{background:var(--sel,#1a3562);color:var(--ink,#eaf0fa);border:0}",
@@ -583,7 +585,9 @@
     "html.rd.apkm-log{scroll-padding-bottom:calc(var(--dockh,220px) + var(--navh,0px) + 12px)}html.rd.apkm-log.haslatest{scroll-padding-bottom:calc(var(--dockh,220px) + var(--navh,0px) + 72px)}",
     "html.rd.apkm-log .tolatest{bottom:calc(var(--dockh,220px) + var(--navh,0px) + 14px)!important}",
     "html.rd.apkm-log #undoBar{bottom:calc(var(--dockh,220px) + var(--navh,0px) + 10px)!important}",
-    "html.rd.apkm-log main{padding-bottom:calc(var(--navh,0px) + 16px)}",
+    // Room under the log for the docked entry panel as well as the bottom bar, so the last pallets (and an open edit row)
+    // can be scrolled up clear of it.
+    "html.rd.apkm-log main{padding-bottom:calc(var(--dockh,220px) + var(--navh,0px) + 16px)}",
     "html.rd.apkm-cmp #cmpBody>.act{bottom:var(--navh,0px)!important;padding-bottom:12px!important}html.rd.apkm-cmp main{padding-bottom:calc(var(--navh,0px) + 16px)}",
     // ↓ Latest in the middle, clear of each row's remove button on the right
     "html.rd .tolatest{right:auto!important;left:50%!important;transform:translateX(-50%)}",

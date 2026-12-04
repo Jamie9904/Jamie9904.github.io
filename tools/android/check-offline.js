@@ -838,6 +838,20 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     vis: getComputedStyle(document.body).visibility, ocr: typeof window.LPN_OCR, media: await fetch("media/demo.mp4").then(r => r.ok, () => false) }));
   check("the page opens hidden on its own colour and shows once the Android layout is ready", s.head && !s.boot && s.vis === "visible", s);
   check("no phone text reader setting for photos, and no Guide or Changelog videos inside the app", s.ocr === "undefined" && !s.media, s);
+  // An FPP pallet's edit row (Description, damage, Refused): full width, and the last pallets scroll clear of the docked
+  // entry panel (build 12 squeezed Description to a few pixels and left the last rows under the panel).
+  s = await page.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)), keep = rows.slice();
+    rows = []; for (let i = 1; i <= 5; i++) rows.push({ lpn: "QUB00196750" + i, type: "BB", fsdu: false }); rows.push({ lpn: "Q0003500295", type: "FPP", fsdu: false });
+    save(); render(); LPN_APK_MODE("log"); await wait(300);
+    const e = [...document.querySelectorAll("#body .lpnedit")].find(i => (i.value || i.textContent).trim() === "Q0003500295"); e.focus(); e.click(); await wait(400);
+    window.scrollTo(0, document.documentElement.scrollHeight); await wait(300);
+    const d = document.querySelector("#body tr.dmgrow"), di = d && d.querySelector(".descline input"), en = document.querySelector(".card.entry");
+    const b = d && [...d.querySelectorAll("button")].find(x => x.textContent.trim() === "Crushed");
+    const out = { desc: di ? Math.round(di.getBoundingClientRect().width) : 0, row: d ? Math.round(d.getBoundingClientRect().width) : 0, gap: d ? Math.round(en.getBoundingClientRect().top - d.getBoundingClientRect().bottom) : null,
+      btn: b ? getComputedStyle(b).borderTopWidth : null };
+    if (document.activeElement) document.activeElement.blur(); await wait(200); rows = keep; save(); render(); return out; });
+  check("an FPP pallet's Description box and damage buttons use the row's full width, and the last pallet's edit row scrolls clear of the entry panel", s.desc > s.row * 0.6 && s.gap >= 0 && s.btn !== "0px", s);
   // Fewer pallets than expected: the Export sheet asks first. The tenth pallet gets a longer buzz, Export says the totals
   // out loud (with the spoken count on), and the scanner hears about Night mode.
   s = await page.evaluate(async () => {
