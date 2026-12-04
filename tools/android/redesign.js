@@ -531,7 +531,7 @@
     // The pallet's edit row (Description, damage, Refused) has one cell across the row: the number and ✕ column styles
     // above are kept off it, so its boxes and buttons have their full width and look (the website's first-cell width of 1% squeezed it to a few pixels in build 12).
     "html.rd.apkm-log #body>tr.dmgrow{display:block;border-bottom:1px solid var(--rule,#223a63)}html.rd.apkm-log #body>tr.dmgrow>td{display:block;width:auto;padding:2px 2px 12px!important}",
-    "html.rd.apkm-log #body>tr>td.empty{display:block;flex:1;width:auto;padding:18px 16px!important;text-align:left;font-family:inherit;font-size:1rem;line-height:1.5;color:var(--ink,#eaf0fa)}",
+    "html.rd.apkm-log #body>tr:not(.dmgrow)>td.empty{display:block;flex:1;width:auto;padding:18px 16px!important;text-align:left;font-family:inherit;font-size:1rem;line-height:1.5;color:var(--ink,#eaf0fa)}",
     // The entry panel: Add is the quieter button (Live scan is the main one)
     "html.rd .card.entry #add{background:var(--sel,#1a3562);color:var(--ink,#eaf0fa);border:0}",
     // Manifest check: which log, as four choices; the bottom buttons stay in reach
