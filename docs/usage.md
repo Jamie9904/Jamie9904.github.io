@@ -876,6 +876,13 @@ What's new after installing Android APK build 11 has two lines: "Manifest check:
 
 What's new after installing Android APK build 12 has three lines: "Settings is easier to scan: each switch has a short title with the detail underneath.", "Settings, Saved deliveries and About open with the back arrow at the top left, like the other pages." and "Manifest check: shorter explanations in the results, so there’s more room for the pallets."
 
+**Android APK build 13 (commits `3ec6207`, `023a8ff` and `4b0e2c8`, 4 Dec 2026, on `updates`, not on `main`; the website is unchanged, still build 66; `4b0e2c8` raised `tools/android/build.json` to 13 and replaced `whats-new.json`).** Built and signed by GitHub run 47344999744: 27 MB, signing certificate SHA-256 `b028a58a…1a36` (the same as earlier builds), photo reading 54 of 54 on the virtual phone, the Live read rule 52 of 54, 143 offline checks with 0 failures, and Settings showing build 13 in the screenshots, as reported by the session that built it. It fixes two things the owner reported with a screenshot from build 12, both on Log pallets in the redesigned layout:
+
+- **Editing a pallet uses the full width again.** Tapping an LPN opens its edit row under it. In build 12 the row's single cell was squeezed to a few pixels, so an FPP pallet's **Description** box was almost invisible and the damage choices, **Refused** and **Copy LPN** lost their button look. They now take the whole width of the list and look like buttons again.
+- **The last pallets scroll clear of the entry panel.** The space under the log now allows for the docked entry panel (LPN box, Live scan, Add) as well as the bottom bar, so the last pallets, and an open edit row, can be scrolled up above the panel instead of staying under it.
+
+What's new after installing Android APK build 13 has two lines: "Editing an FPP pallet: the Description box uses the full width again, and the damage choices are proper buttons." and "The last pallets in the log (and an open pallet edit) can be scrolled up clear of the entry panel."
+
 **Opening and sharing files into the app.** The app is offered when you open or share a PDF, an Excel file (`.xlsx` or `.xls`), a CSV, a backup (`.json`) or a photo from another app (Files, Gmail, WhatsApp and so on). Files over 40 MB are refused with "The file is too large to open (over 40 MB)."
 
 | File | What happens |
