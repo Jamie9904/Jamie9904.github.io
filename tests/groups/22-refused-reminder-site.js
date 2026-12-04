@@ -344,6 +344,17 @@ module.exports = async ({ browser, URL0 }) => {
     const n = document.getElementById("notes"); n.value = ""; const bs = [...document.querySelectorAll("#quickNotes button")]; out.chips = bs.map(b => b.textContent).join("|");
     bs[1].click(); bs[0].click(); bs[0].click(); out.notes = n.value; out.msg = document.getElementById("msg").textContent; out.kept = JSON.parse(localStorage.getItem("lpnlog")).notes;
     out.backup = checkBackup({ lpnquick: JSON.stringify(["  A ", 5, "B"]) }).data.lpnquick; n.value = ""; n.dispatchEvent(new Event("input", { bubbles: true })); return out; });
+  // "Is this logged?": scans only say whether a pallet is in the log; nothing is added; it ends when scanning stops.
+  {
+    const c = await p.evaluate(() => {
+      const keep = rows.slice(), out = {}; rows = [{ lpn: "VLT004040273", type: "FPP", fsdu: true }, { lpn: "QUB001899182", type: "BB", fsdu: false }]; save(); render();
+      const box = document.getElementById("checkOnly"); box.checked = true; box.dispatchEvent(new Event("change"));
+      lastCode = ""; onCode("qub 001899182"); out.hit = document.getElementById("smsg").textContent;
+      lastCode = ""; onCode("RBY006291167"); out.miss = document.getElementById("smsg").textContent; out.n = rows.length;
+      stopScan(); out.off = checkScan + "|" + box.checked; rows = keep; save(); render(); return out; });
+    check("Only check pallets: a scan says whether the pallet is in the log (number and type) and adds nothing; stopping the scan ends it",
+      c.hit === "Logged as #2 · BB: QUB001899182" && c.miss === "Not in this log: RBY006291167" && c.n === 2 && c.off === "false|false", c);
+  }
   check("a chosen sound for an added pallet is kept and played; warnings always sound the same", s.saved === "chirp" && s.chirp === "990,1480" && s.warn === "300,300", s);
   check("Quick notes: your own list (tidied) under Delivery notes, a tap adds one to the notes once, and it's kept", s.def === "Seal broken" && s.chips === "+ Seal broken|+ Trailer not swept|+ No manifest"
     && s.notes === "Trailer not swept. Seal broken." && s.msg === "“Seal broken” is already in the notes." && s.kept === "Trailer not swept. Seal broken." && s.backup === '["A","B"]', s);
