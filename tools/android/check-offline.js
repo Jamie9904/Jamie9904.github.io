@@ -239,7 +239,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     LPN_APK_MODE("cmp"); out.cmpBar = ["rdSearch", "rdExport", "rdMenuBtn"].some(i => vis(document.getElementById(i))); LPN_APK_MODE("log");
     return out; });
   check("Log pallets has Search, Export and ⋮ in its bar (not on the Manifest check); Search shows the search box", s.bar.every(Boolean) && !s.flt && s.fltOn && !s.oldRows && !s.cmpBar, s);
-  check("⋮ opens This delivery: details, Share log, new delivery, saved deliveries, clear; Delivery details fills the screen and Back closes it", s.rows.replace("Undo,", "") === "Delivery details,Share log,Start new delivery,Saved deliveries,Clear all" && s.det && s.detBack && s.share === "phonesBtn,", s);
+  check("⋮ opens This delivery: details, Share log, Is this logged?, new delivery, saved deliveries, clear; Delivery details fills the screen and Back closes it", s.rows.replace("Undo,", "") === "Delivery details,Share log,Is this logged?,Start new delivery,Saved deliveries,Clear all" && s.det && s.detBack && s.share === "phonesBtn,", s);
   s = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), out = {}; let fired = "";
     const spies = {}, spy = id => { spies[id] = e => { fired += id + ","; e.stopImmediatePropagation(); }; document.getElementById(id).addEventListener("click", spies[id], true); };
     ["dl", "dlMail", "prn", "tallyBtn", "noLpn"].forEach(spy);
