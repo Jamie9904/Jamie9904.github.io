@@ -1,8 +1,6 @@
 {
   "_about": "Shown once on each phone after it installs a new Android update (not on a first install). Replace the list with what this update changes, in plain words, each time an Android update is approved and built.",
   "items": [
-    "Is this logged? (in This delivery, ⋮) scans pallets to check them against this log without adding them: green if it’s logged, orange if not.",
-    "Swipe a pallet left to remove it. The row turns red, and Undo brings it back.",
-    "A saved delivery keeps its Manifest check, and opening it from Saved deliveries brings the check back."
+    "Delivery progress notification (Settings › Android app › Notifications): keeps a silent notification with the pallet count, the types and the last LPN up to date while you scan. Off unless you turn it on."
   ]
 }
