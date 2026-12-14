@@ -457,7 +457,7 @@ public class LpnNativePlugin extends Plugin {
             if (android.os.Build.VERSION.SDK_INT >= 26) {
                 android.app.NotificationManager nm = ctx.getSystemService(android.app.NotificationManager.class);
                 if (nm.getNotificationChannel(GLASSES) == null) {
-                    android.app.NotificationChannel ch = new android.app.NotificationChannel(GLASSES, "Delivery progress (smart glasses)", android.app.NotificationManager.IMPORTANCE_DEFAULT);
+                    android.app.NotificationChannel ch = new android.app.NotificationChannel(GLASSES, "Delivery progress", android.app.NotificationManager.IMPORTANCE_DEFAULT);
                     ch.setSound(null, null); ch.enableVibration(false); ch.setShowBadge(false);
                     nm.createNotificationChannel(ch);
                 }

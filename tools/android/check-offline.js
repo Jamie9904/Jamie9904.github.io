@@ -899,7 +899,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     try { localStorage.removeItem("lpnapkglasses"); } catch (e) {} document.getElementById("expect").value = "";
     return { offFirst, shown, def, after: after && after.slice(1).join("|"), cleared: cleared && cleared.join("|") };
   });
-  check("Settings › Smart glasses: off by default; switched on, a notification follows the pallet count; an empty log removes it",
+  check("Settings › Delivery progress notification: off by default; switched on, a notification follows the pallet count; an empty log removes it",
     s.offFirst === 0 && s.shown && s.def === false && s.after === "2 of 5 pallets · 3 to go|BB 1 · FMCG 1 · FSDU 1 · Last QUB001899182|5|2" && s.cleared === "glasses|off", JSON.stringify(s));
 
   // Fewer pallets than expected: the Export sheet asks first. The tenth pallet gets a longer buzz, Export says the totals

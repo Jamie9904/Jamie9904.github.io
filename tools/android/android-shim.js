@@ -448,7 +448,7 @@
         + '<h4 class="apksub">Display</h4>'
         + (has("palletLog") ? '<label class="chk"><input type="checkbox" id="apkBig"><span><b class="apkt">Bigger buttons, for gloves</b><small class="apkd">Add, Scan, the pallet types, Undo, and the camera scanner’s buttons.</small></span></label>' : "")
         + '<div class="row"><button type="button" id="apkColours" hidden>Use the phone’s colours</button></div>'
-        + (has("palletLog") ? '<h4 class="apksub">Smart glasses</h4><label class="chk"><input type="checkbox" id="apkGlasses"><span><b class="apkt">Delivery progress on smart glasses</b><small class="apkd">Keeps a notification with the pallet count, the types and the last LPN up to date, for glasses that show your phone’s notifications (like RayNeo iO). It shows on the phone too, without a sound.</small></span></label>' : "")
+        + (has("palletLog") ? '<h4 class="apksub">Notifications</h4><label class="chk"><input type="checkbox" id="apkGlasses"><span><b class="apkt">Delivery progress notification</b><small class="apkd">Keeps a notification with the pallet count, the types and the last LPN up to date while you scan. It makes no sound.</small></span></label>' : "")
         + '<h4 class="apksub">Exports</h4><p class="note" id="apkDirNote"></p><div class="row"><button type="button" id="apkDirPick">Choose a folder for exports</button><button type="button" id="apkDirOff" hidden>Stop saving there</button></div>'
         + '<div class="row"><button type="button" id="apkFilesSet">Exported files</button></div>';
       $("panelBody").prepend(box);
