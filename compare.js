@@ -613,6 +613,18 @@ function replaceLine(id,old,nv){
   const out=[];$(id).value.split(/\r?\n/).forEach(l=>{const t=l.trim();if(!t)return;if(norm(t)===k){if(nv)out.push(nv)}else out.push(t)});
   $(id).value=out.join("\n");
 }
+/* The Manifest check as it stands, to keep with a saved delivery (null when there is nothing to keep). */
+function cmpSnapshot(){return cleanCmpSave({man:$("cmpNums").value,notes:$("cmpNotes").value,date:$("cmpDate").value,found:[...cmpFound],booked:[...cmpBooked],noman:[...cmpNoManKeep]})}
+/* Put a saved Manifest check back, with the delivery's own pallets as its log, and show the results. */
+function cmpRestore(c,h){
+  c=cleanCmpSave(c);if(!c)return false;
+  cmpForgetPhotos();cmpFound.clear();cmpBooked.clear();cmpNoManKeep.clear();
+  c.found.forEach(k=>cmpFound.add(k));c.booked.forEach(k=>cmpBooked.add(k));c.noman.forEach(k=>cmpNoManKeep.add(k));saveBooked();
+  $("cmpNums").value=c.man;$("cmpNotes").value=c.notes;saveCmpNotes();if(c.date)$("cmpDate").value=c.date;
+  if(h&&h.rows&&h.rows.length)setLogFrom(h.rows.map(r=>r.lpn),h.rows,h.date,h.recv,"Saved delivery: "+(ukDate(h.date)||"No date")+", "+h.rows.length+(h.rows.length===1?" pallet":" pallets"),h.trailer);
+  if(c.man.trim())refreshCmp();else{$("cmpRes").hidden=true;$("cmpSum").innerHTML=""}
+  return true;
+}
 function refreshCmp(){const C=cmpData();if(C)renderCmp(C);else $("cmpRes").hidden=true}
 /* The result as plain text, to send by WhatsApp, Teams, email or text from the phone's share menu. */
 /* Notes for the check (for example "one DC didn't send a manifest"): kept on this phone until Clear, and put on the
@@ -744,6 +756,8 @@ $("cmpHist").addEventListener("pointerdown",fillCmpHist);$("cmpHist").addEventLi
 $("cmpHist").onchange=()=>{
   const h=hist.find(x=>x.id===$("cmpHist").value);if(!h)return;
   setLogFrom(h.rows.map(r=>r.lpn),h.rows,h.date,h.recv,"Saved delivery: "+(ukDate(h.date)||"No date")+", "+h.rows.length+(h.rows.length===1?" pallet":" pallets"),h.trailer);
+  // Its own saved check comes back too, unless there are manifest numbers here already (they're never overwritten).
+  if(h.cmp&&!$("cmpNums").value.trim()&&cmpRestore(h.cmp,h))cmpMsg("Brought back this delivery’s saved Manifest check, with its Found marks and Booked in ticks.");
   $("cmpHist").value="";
 };
 $("cmpCheck").onclick=()=>{

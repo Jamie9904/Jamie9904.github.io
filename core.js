@@ -88,7 +88,16 @@ function cleanDel(o){
   const e=o.exp;out.exp=e&&typeof e==="object"&&isoTime(e.at)&&typeof e.sig==="string"?{at:e.at,sig:e.sig}:null;
   return out;
 }
-function cleanHist(a){return (Array.isArray(a)?a:[]).filter(h=>h&&typeof h==="object"&&!Array.isArray(h)).map((h,i)=>Object.assign(cleanDel(h),{id:isTxt(h.id)?String(h.id):"r"+Date.now()+i,saved:isoTime(h.saved)?h.saved:"",rows:cleanRows(h.rows)}))}
+function cleanHist(a){return (Array.isArray(a)?a:[]).filter(h=>h&&typeof h==="object"&&!Array.isArray(h)).map((h,i)=>{const o=Object.assign(cleanDel(h),{id:isTxt(h.id)?String(h.id):"r"+Date.now()+i,saved:isoTime(h.saved)?h.saved:"",rows:cleanRows(h.rows)});const c=cleanCmpSave(h.cmp);if(c)o.cmp=c;return o})}
+/* A saved delivery's Manifest check (manifest numbers, notes, date, Found marks, Booked in ticks, DCs counted as log only):
+   kept with the delivery so opening it brings the check back. Builds before this one leave it out, which is fine. */
+function cleanCmpSave(c){
+  if(!c||typeof c!=="object"||Array.isArray(c))return null;
+  const keys=a=>(Array.isArray(a)?a:[]).filter(x=>typeof x==="string"&&x&&x.length<=40).slice(0,5000);
+  const o={man:typeof c.man==="string"?c.man.slice(0,100000):"",notes:typeof c.notes==="string"?c.notes.slice(0,500):"",date:/^\d{4}-\d{2}-\d{2}$/.test(c.date||"")?c.date:"",
+    found:keys(c.found),booked:keys(c.booked),noman:keys(c.noman)};
+  return o.man.trim()||o.notes.trim()||o.found.length||o.booked.length?o:null;
+}
 function cleanNames(a){return (Array.isArray(a)?a:[]).filter(v=>typeof v==="string"&&v.trim()).map(v=>v.trim().slice(0,60)).slice(0,6)}
 const okLogo=v=>typeof v==="string"&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(v);
 try{const c=JSON.parse(localStorage.getItem("lpncfg")||"null");cfg=Object.assign(cfg,cleanCfg(c))}catch(e){}

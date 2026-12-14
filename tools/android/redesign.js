@@ -164,6 +164,7 @@
     "html.rd #panelBody label.chk>input[type=checkbox]{margin:0!important;width:52px;height:32px;border-radius:16px}",
     "html.rd #panel>.row:first-child{flex-direction:row-reverse;justify-content:flex-end!important;gap:4px;margin-left:-8px}",
     "html.rd #panelClose{width:48px;height:48px;min-height:48px;padding:0;border:0;background:transparent;border-radius:24px;display:flex;align-items:center;justify-content:center;color:var(--ink,#eaf0fa)}html.rd #panelClose svg{width:24px;height:24px}",
+    "html.rd.apkm-log #body>tr:not(.dmgrow){touch-action:pan-y;transition:transform .18s ease-out}html.rd.apkm-log #body>tr.rdswipe:not(.dmgrow){transition:none;background:color-mix(in srgb,var(--dg,#ff7b6e) 25%,var(--bg,#0c1830))!important}html.rd.apkm-log #body>tr.rdswipego:not(.dmgrow){background:color-mix(in srgb,var(--dg,#ff7b6e) 60%,var(--bg,#0c1830))!important}@media (prefers-reduced-motion:reduce){html.rd.apkm-log #body>tr:not(.dmgrow){transition:none}}",
     // Android settings: a short title with the detail as a smaller grey line under it
     "html.rd #panelBody label.chk .apkt{display:block;font-weight:600;color:var(--ink,#eaf0fa)}html.rd #panelBody label.chk .apkd{display:block;margin-top:2px;font-size:.86rem;line-height:1.35;color:var(--mu,#9db0d0);font-weight:400}",
     "html.rd #panelBody label.chk>input[type=checkbox]::after{top:5px;left:5px;width:18px;height:18px}",
@@ -300,6 +301,8 @@
       s.appendChild(rowBtn(IC.truck, "Delivery details", "Date, received by, trailer, seals, expected pallets, notes", go(openDel)));
       if (real("phonesBtn") && has("twoPhones")) s.appendChild(rowBtn(IC.qr, "Share log", "Two people on one trailer? Put all the pallets on one phone", go(() => $("phonesBtn").click()), "hi"));
       if (real("undoMore")) s.appendChild(rowBtn(IC.undo, "Undo", "Goes back through the last 10 changes", go(() => $("undoMore").click())));
+      // Scan pallets to see whether they're in this log, without adding them (scan.js checkScan; it ends when the scanner closes).
+      if (n && $("scan") && has("liveScan") && typeof setCheckScan === "function") s.appendChild(rowBtn(IC.search, "Is this logged?", "Scan pallets to check them against this log, without adding them", go(() => { setCheckScan(true); $("scan").click(); })));
       s.appendChild(rowBtn(IC.plus, "Start new delivery", "Keeps this one in Saved deliveries", go(() => $("newDel").click())));
       s.appendChild(rowBtn(IC.folder, "Saved deliveries", has("findLpn") ? "Earlier deliveries and Find an LPN" : "Earlier deliveries", go(() => $("histBtn").click())));
       if (n) { s.insertAdjacentHTML("beforeend", '<div class="rdline"></div>'); s.appendChild(rowBtn(IC.bin, "Clear all", "Empties this log (can be undone)", go(() => $("clear").click()), "d")); }
@@ -518,7 +521,7 @@
     "html.rd.apkm-log #logCard .wrap{overflow:visible;border:0;background:transparent}",
     "html.rd.apkm-log #body>tr:not(.dmgrow){display:flex;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid var(--rule,#223a63);background:transparent!important;box-shadow:none!important}",
     "html.rd.apkm-log #body>tr>td{display:block;border:0!important;padding:0!important;background:transparent!important}",
-    "html.rd.apkm-log #body>tr>td:first-child{width:28px;flex:none;text-align:right;color:var(--mu,#9db0d0);font-size:.85rem;font-family:'IBM Plex Mono',ui-monospace,monospace}",
+    "html.rd.apkm-log #body>tr:not(.dmgrow)>td:first-child{width:28px;flex:none;text-align:right;color:var(--mu,#9db0d0);font-size:.85rem;font-family:'IBM Plex Mono',ui-monospace,monospace}",
     "html.rd.apkm-log #body>tr>td.l{flex:1;min-width:0}",
     "html.rd.apkm-log #body .lpnedit{font-size:1.05rem;background:transparent;border:0;padding:4px 0;min-height:40px;text-align:left}",
     "html.rd.apkm-log #body select{appearance:none;-webkit-appearance:none;border:0;border-radius:12px;min-height:36px;padding:4px 12px;font-weight:700;font-size:.9rem;width:auto;background-image:none}",
@@ -527,9 +530,11 @@
     "html.rd.apkm-log #body tr[data-t=FPP] select{background:color-mix(in srgb,var(--fp) 20%,transparent);color:var(--fp)}",
     "html.rd.apkm-log #body tr[data-t=Mixed] select{background:color-mix(in srgb,var(--mx) 20%,transparent);color:var(--mx)}",
     "html.rd.apkm-log #body input[type=checkbox]{width:26px;height:26px;margin:0 4px}",
-    "html.rd.apkm-log #body>tr>td:last-child button{background:transparent;border:0;color:var(--mu,#9db0d0);min-width:44px;min-height:44px;padding:0}",
-    "html.rd.apkm-log #body>tr.dmgrow{display:block}html.rd.apkm-log #body>tr.dmgrow>td{display:block}",
-    "html.rd.apkm-log #body>tr>td.empty{display:block;flex:1;width:auto;padding:18px 16px!important;text-align:left;font-family:inherit;font-size:1rem;line-height:1.5;color:var(--ink,#eaf0fa)}",
+    "html.rd.apkm-log #body>tr:not(.dmgrow)>td:last-child button{background:transparent;border:0;color:var(--mu,#9db0d0);min-width:44px;min-height:44px;padding:0}",
+    // The pallet's edit row (Description, damage, Refused) has one cell across the row: the number and ✕ column styles
+    // above are kept off it, so its boxes and buttons have their full width and look (the website's first-cell width of 1% squeezed it to a few pixels in build 12).
+    "html.rd.apkm-log #body>tr.dmgrow{display:block;border-bottom:1px solid var(--rule,#223a63)}html.rd.apkm-log #body>tr.dmgrow>td{display:block;width:auto;padding:2px 2px 12px!important}",
+    "html.rd.apkm-log #body>tr:not(.dmgrow)>td.empty{display:block;flex:1;width:auto;padding:18px 16px!important;text-align:left;font-family:inherit;font-size:1rem;line-height:1.5;color:var(--ink,#eaf0fa)}",
     // The entry panel: Add is the quieter button (Live scan is the main one)
     "html.rd .card.entry #add{background:var(--sel,#1a3562);color:var(--ink,#eaf0fa);border:0}",
     // Manifest check: which log, as four choices; the bottom buttons stay in reach
@@ -583,7 +588,9 @@
     "html.rd.apkm-log{scroll-padding-bottom:calc(var(--dockh,220px) + var(--navh,0px) + 12px)}html.rd.apkm-log.haslatest{scroll-padding-bottom:calc(var(--dockh,220px) + var(--navh,0px) + 72px)}",
     "html.rd.apkm-log .tolatest{bottom:calc(var(--dockh,220px) + var(--navh,0px) + 14px)!important}",
     "html.rd.apkm-log #undoBar{bottom:calc(var(--dockh,220px) + var(--navh,0px) + 10px)!important}",
-    "html.rd.apkm-log main{padding-bottom:calc(var(--navh,0px) + 16px)}",
+    // Room under the log for the docked entry panel as well as the bottom bar, so the last pallets (and an open edit row)
+    // can be scrolled up clear of it.
+    "html.rd.apkm-log main{padding-bottom:calc(var(--dockh,220px) + var(--navh,0px) + 16px)}",
     "html.rd.apkm-cmp #cmpBody>.act{bottom:var(--navh,0px)!important;padding-bottom:12px!important}html.rd.apkm-cmp main{padding-bottom:calc(var(--navh,0px) + 16px)}",
     // ↓ Latest in the middle, clear of each row's remove button on the right
     "html.rd .tolatest{right:auto!important;left:50%!important;transform:translateX(-50%)}",
@@ -685,7 +692,42 @@
   document.head.appendChild(swCss);
   window.LPN_APK_CMPEXPORT = cmpExportSheet;
 
+  /* Swipe a pallet's row to the left to remove it, as in most Android lists. Past 40% of the row it turns red and lets
+     go to remove, through the row's own ✕, so Undo works as usual; less than that and it springs back. Up-and-down
+     movement is left to scrolling, and the tap that ends a swipe doesn't open the pallet. */
+  function swipeRows() {
+    const body = $("body"); if (!body || body.dataset.rdSwipe) return; body.dataset.rdSwipe = "1";
+    let st = null, stop = null;
+    const unstop = () => { if (stop) { document.removeEventListener("click", stop, true); stop = null; } };
+    body.addEventListener("pointerdown", e => {
+      st = null; if (e.pointerType === "mouse" || !H.classList.contains("apkm-log")) return;
+      const tr = e.target.closest && e.target.closest("tr");
+      if (!tr || tr.classList.contains("dmgrow") || !tr.querySelector("td:last-child button.d") || e.target.closest("input,select,textarea")) return;
+      st = { tr, x: e.clientX, y: e.clientY, id: e.pointerId, on: false, w: tr.getBoundingClientRect().width };
+    }, { passive: true });
+    body.addEventListener("pointermove", e => {
+      if (!st || e.pointerId !== st.id) return;
+      const dx = e.clientX - st.x, dy = e.clientY - st.y;
+      if (!st.on) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { st = null; return; }
+        if (dx < -14 && Math.abs(dx) > Math.abs(dy) * 1.5) { st.on = true; st.tr.classList.add("rdswipe"); try { st.tr.setPointerCapture(e.pointerId); } catch (x) {} } else return;
+      }
+      const m = Math.max(-st.w, Math.min(0, dx)); st.tr.style.transform = "translateX(" + m + "px)"; st.tr.classList.toggle("rdswipego", -m > st.w * 0.4);
+    }, { passive: true });
+    const end = e => {
+      if (!st || e.pointerId !== st.id) return; const s0 = st; st = null; if (!s0.on) return;
+      const go = e.type === "pointerup" && s0.tr.classList.contains("rdswipego");
+      s0.tr.classList.remove("rdswipe", "rdswipego"); s0.tr.style.transform = "";
+      unstop();
+      if (go) { const b = s0.tr.querySelector("td:last-child button.d"); if (b) { try { navigator.vibrate(20); } catch (x) {} b.click(); } }
+      // Then swallow the tap the phone sends at the end of the swipe, so it doesn't open a pallet.
+      const f = ev => { if (!(ev.target && ev.target.closest && ev.target.closest("#body"))) return; ev.stopPropagation(); ev.preventDefault(); unstop(); }; stop = f;
+      document.addEventListener("click", f, true); setTimeout(() => { if (stop === f) unstop(); }, 400);
+    };
+    body.addEventListener("pointerup", end); body.addEventListener("pointercancel", end);
+  }
   function start() {
+    swipeRows();
     // Settings, Saved deliveries, About and Exported files open with the same ← back arrow as the other pages, at the
     // top left, instead of the website's "✕ Close" (it does the same: closes the panel).
     { const pc = $("panelClose"); if (pc) { pc.innerHTML = svg(IC.back, 24); pc.setAttribute("aria-label", "Back"); pc.title = "Back"; } }

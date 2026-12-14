@@ -18,12 +18,23 @@ document.addEventListener("visibilitychange",syncAwake);
 document.addEventListener("pointerdown",()=>{if(!wake&&cfg.awake)syncAwake()},{passive:true});
 let stream=null,timer=null,zxReader=null,lastCode="",lastAt=0,scanning=false;
 syncAwake();
+/* "Is this logged?": while it's on, a scan only says whether that pallet is in this log, with its number and type, and
+   nothing is added (Live scan's "Only check pallets" box, or This delivery › Is this logged? in the Android app). It
+   ends when scanning stops. */
+let checkScan=false;
+function checkCode(v){
+  const t=tidyLpn(v),k=String(t).toUpperCase().replace(/\s+/g,""),i=rows.findIndex(r=>String(r.lpn).toUpperCase().replace(/\s+/g,"")===k);
+  if(i>=0){const r=rows[i];$("smsg").textContent="Logged as #"+(i+1)+" · "+r.type+(r.fsdu?" + FSDU":"")+(r.ref?" · refused":"")+": "+r.lpn;sfx("ok")}
+  else{$("smsg").textContent="Not in this log: "+t;sfx("warn")}
+}
+function setCheckScan(on){checkScan=!!on;const c=$("checkOnly");if(c)c.checked=checkScan;if($("smsg")&&scanning)$("smsg").textContent=checkScan?"Checking only: scan a pallet to see if it’s in this log. Nothing is added.":"Scanning adds pallets again."}
 function onCode(raw){
   const v=String(raw||"").trim();
   if(!v)return;
   if(/^LPNM\d+ /.test(v)){qrPart(v);return} // a code from another phone's Share log screen, never a pallet
   const now=Date.now();
   if(v===lastCode&&now-lastAt<2500&&!(refWait&&v.toUpperCase().replace(/\s+/g,"")===refWait.k)){lastAt=now;return}
+  if(checkScan){lastCode=v;lastAt=now;checkCode(v);return}
   if(pendingAdd)return;
   lastCode=v;lastAt=now;
   const ok=tryAdd(v,true);
@@ -191,7 +202,7 @@ async function setZoom(v){
 $("zoomIn").onclick=()=>{const n=ZOOM_STEPS.find(x=>x>zoomNow+0.01);setZoom(n===undefined?zoomMax:n)};
 $("zoomOut").onclick=()=>{const n=ZOOM_STEPS.slice().reverse().find(x=>x<zoomNow-0.01);setZoom(n===undefined?zoomMin:n)};
 function stopScan(keepMsg){
-  scanning=false;syncAwake();
+  scanning=false;syncAwake();if(checkScan)setCheckScan(false);
   torchSetup(null);zoomSetup(null);
   if(timer){clearInterval(timer);timer=null}
   if(zxReader){try{zxReader.reset()}catch(e){}zxReader=null}
@@ -325,6 +336,7 @@ async function readPhotos(fs){
 }
 
 $("stopscan").onclick=()=>{stopPhotos("stopped");stopScan()};
+if($("checkOnly"))$("checkOnly").onchange=()=>setCheckScan($("checkOnly").checked);
 syncType();
 $("type").addEventListener("change",syncType);
 document.querySelectorAll("#tyb button").forEach(b=>{b.onclick=e=>{$("type").value=b.dataset.t;syncType();if(e&&e.detail>0&&matchMedia("(pointer:coarse)").matches)$("lpn").focus({preventScroll:true})}});

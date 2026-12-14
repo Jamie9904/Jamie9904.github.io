@@ -239,7 +239,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     LPN_APK_MODE("cmp"); out.cmpBar = ["rdSearch", "rdExport", "rdMenuBtn"].some(i => vis(document.getElementById(i))); LPN_APK_MODE("log");
     return out; });
   check("Log pallets has Search, Export and ⋮ in its bar (not on the Manifest check); Search shows the search box", s.bar.every(Boolean) && !s.flt && s.fltOn && !s.oldRows && !s.cmpBar, s);
-  check("⋮ opens This delivery: details, Share log, new delivery, saved deliveries, clear; Delivery details fills the screen and Back closes it", s.rows.replace("Undo,", "") === "Delivery details,Share log,Start new delivery,Saved deliveries,Clear all" && s.det && s.detBack && s.share === "phonesBtn,", s);
+  check("⋮ opens This delivery: details, Share log, Is this logged?, new delivery, saved deliveries, clear; Delivery details fills the screen and Back closes it", s.rows.replace("Undo,", "") === "Delivery details,Share log,Is this logged?,Start new delivery,Saved deliveries,Clear all" && s.det && s.detBack && s.share === "phonesBtn,", s);
   s = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), out = {}; let fired = "";
     const spies = {}, spy = id => { spies[id] = e => { fired += id + ","; e.stopImmediatePropagation(); }; document.getElementById(id).addEventListener("click", spies[id], true); };
     ["dl", "dlMail", "prn", "tallyBtn", "noLpn"].forEach(spy);
@@ -838,6 +838,51 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     vis: getComputedStyle(document.body).visibility, ocr: typeof window.LPN_OCR, media: await fetch("media/demo.mp4").then(r => r.ok, () => false) }));
   check("the page opens hidden on its own colour and shows once the Android layout is ready", s.head && !s.boot && s.vis === "visible", s);
   check("no phone text reader setting for photos, and no Guide or Changelog videos inside the app", s.ocr === "undefined" && !s.media, s);
+  // An FPP pallet's edit row (Description, damage, Refused): full width, and the last pallets scroll clear of the docked
+  // entry panel (build 12 squeezed Description to a few pixels and left the last rows under the panel).
+  s = await page.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)), keep = rows.slice();
+    rows = []; for (let i = 1; i <= 5; i++) rows.push({ lpn: "QUB00196750" + i, type: "BB", fsdu: false }); rows.push({ lpn: "Q0003500295", type: "FPP", fsdu: false });
+    save(); render(); LPN_APK_MODE("log"); await wait(300);
+    const e = [...document.querySelectorAll("#body .lpnedit")].find(i => (i.value || i.textContent).trim() === "Q0003500295"); e.focus(); e.click(); await wait(400);
+    window.scrollTo(0, document.documentElement.scrollHeight); await wait(300);
+    const d = document.querySelector("#body tr.dmgrow"), di = d && d.querySelector(".descline input"), en = document.querySelector(".card.entry");
+    const b = d && [...d.querySelectorAll("button")].find(x => x.textContent.trim() === "Crushed");
+    const out = { desc: di ? Math.round(di.getBoundingClientRect().width) : 0, row: d ? Math.round(d.getBoundingClientRect().width) : 0, gap: d ? Math.round(en.getBoundingClientRect().top - d.getBoundingClientRect().bottom) : null,
+      btn: b ? getComputedStyle(b).borderTopWidth : null };
+    if (document.activeElement) document.activeElement.blur(); await wait(200); rows = keep; save(); render(); return out; });
+  check("an FPP pallet's Description box and damage buttons use the row's full width, and the last pallet's edit row scrolls clear of the entry panel", s.desc > s.row * 0.6 && s.gap >= 0 && s.btn !== "0px", s);
+  // "Is this logged?" from This delivery: the phone's scanner only checks (green in the log, orange not), adds nothing,
+  // offers no Remove last, and ends when it closes.
+  s = await page.evaluate(async () => {
+    const N = window.Capacitor.Plugins.LpnNative, wait = ms => new Promise(r => setTimeout(r, ms)), keep = rows.slice(), out = {};
+    if (scanning) stopScan(); rows = [{ lpn: "VLT004040273", type: "FPP", fsdu: false }, { lpn: "QUB001899182", type: "BB", fsdu: true }]; save(); render(); LPN_APK_MODE("log"); await wait(200);
+    document.getElementById("rdMenuBtn").click(); await wait(200);
+    const item = [...document.querySelectorAll(".apkask button")].find(b => /Is this logged\?/.test(b.textContent)); out.item = !!item; N.calls = [];
+    if (item) item.click(); await wait(300);
+    const st = N.calls.filter(c => c[0] === "status"); out.started = N.calls.some(c => c[0] === "scanner") && checkScan === true;
+    out.intro = st.length ? /Checking only/.test(st[0][1] || "") : false; out.undo = window.LPN_APK_SCANSTATE().canUndo;
+    lastAt = 0; N.calls = []; N.listeners.nativeScan({ values: ["QUB001899182"] }); await wait(80); const a = N.calls.filter(c => c[0] === "status").pop();
+    lastAt = 0; lastCode = ""; N.calls = []; N.listeners.nativeScan({ values: ["RBY006291167"] }); await wait(80); const b = N.calls.filter(c => c[0] === "status").pop();
+    out.hit = a && a[1] + "|" + a[3]; out.miss = b && b[1] + "|" + b[3]; out.n = rows.length;
+    N.listeners.nativeScanClosed({ reason: "done" }); await wait(50); out.off = checkScan === false;
+    rows = keep; save(); render(); return out; });
+  check("This delivery › Is this logged? opens the phone's scanner in check-only mode (green if logged, orange if not, nothing added, no Remove last) and ends when it closes",
+    s.item && s.started && s.intro && s.undo === false && s.hit === "Logged as #2 · BB + FSDU: QUB001899182|ok" && s.miss === "Not in this log: RBY006291167|warn" && s.n === 2 && s.off, s);
+  // Swipe a row left past 40% to remove it (with Undo); a short swipe springs back; up-and-down is left to scrolling.
+  s = await page.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)), keep = rows.slice(), out = {};
+    rows = ["VLT004040281", "VLT004040282", "VLT004040283"].map(l => ({ lpn: l, type: "BB", fsdu: false })); save(); render(); LPN_APK_MODE("log"); await wait(200);
+    const tr = () => [...document.querySelectorAll("#body>tr")].find(t => t.textContent.includes("VLT004040282"));
+    const swipe = async (t, dx) => { const r = t.getBoundingClientRect(), x = r.left + r.width * 0.6, y = r.top + r.height / 2, o = { pointerId: 7, pointerType: "touch", bubbles: true, clientY: y };
+      const td = t.querySelector("td:nth-child(2)") || t; td.dispatchEvent(new PointerEvent("pointerdown", Object.assign({ clientX: x }, o)));
+      for (let i = 1; i <= 6; i++) { td.dispatchEvent(new PointerEvent("pointermove", Object.assign({ clientX: x + dx * i / 6 }, o))); await wait(10); }
+      td.dispatchEvent(new PointerEvent("pointerup", Object.assign({ clientX: x + dx }, o))); await wait(150); };
+    await swipe(tr(), -60); out.short = rows.length + "|" + (tr() ? tr().style.transform : "gone");
+    await swipe(tr(), -(tr().getBoundingClientRect().width * 0.6)); out.long = rows.map(r => r.lpn).join();
+    const u = [...document.querySelectorAll("#undoBar button, .undo button")].find(b => /Undo/.test(b.textContent)); out.undo = !!u; if (u) u.click(); await wait(100); out.back = rows.length;
+    rows = keep; save(); render(); return out; });
+  check("swiping a row left past 40% removes it with Undo; a short swipe springs back", s.short === "3|" && s.long === "VLT004040281,VLT004040283" && s.undo && s.back === 3, s);
   // Fewer pallets than expected: the Export sheet asks first. The tenth pallet gets a longer buzz, Export says the totals
   // out loud (with the spoken count on), and the scanner hears about Night mode.
   s = await page.evaluate(async () => {

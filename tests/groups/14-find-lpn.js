@@ -122,6 +122,35 @@ module.exports = async ({ browser, URL0 }) => {
     await q.fill("#setAcHex", "#aa3300"); await q.waitForTimeout(100);
     s = await q.evaluate(() => ({ follow: document.getElementById("setFollow").checked, saved: JSON.parse(localStorage.getItem("lpntheme")) }));
     check("choosing your own colour turns Follow phone off and keeps the colours shown", !s.follow && !s.saved.follow && s.saved.bg === "#eef1f6" && s.saved.ac === "#aa3300", s);
+    // A delivery's Manifest check is saved with it (Start new delivery) and comes back when it is opened from Saved deliveries.
+    s = await q.evaluate(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id), out = {};
+      hist = []; saveHist(); rows = ["VLT004041101", "QUB001967200", "RBY006291167"].map(l => ({ lpn: l, type: "BB", fsdu: false })); save(); render();
+      $("cmpUseLog").click(); $("cmpNums").value = "VLT004041101\nQUB001967200\nV0013323651"; $("cmpNotes").value = "Second trailer due"; saveCmpNotes();
+      $("cmpCheck").click(); await wait(100); cmpFound.add("V0013323651"); cmpBooked.add("VLT004041101"); saveBooked(); refreshCmp();
+      newDelivery(); newDelivery(); await wait(50);
+      out.saved = hist[0] && hist[0].cmp ? [hist[0].cmp.man.split("\n").length, hist[0].cmp.notes, hist[0].cmp.found.join(), hist[0].cmp.booked.join()].join("|") : null;
+      out.cleared = [$("cmpNums").value, $("cmpNotes").value, cmpFound.size, cmpBooked.size, $("cmpRes").hidden].join("|");
+      openHelp("history", "Saved deliveries"); await wait(50); out.card = [...document.querySelectorAll("#histRoot .hist .sb")].map(e => e.hidden ? "" : e.textContent).find(t => /Manifest check saved/.test(t)) || "";
+      // Backups keep it; nonsense is dropped
+      const b = cleanHist(JSON.parse(JSON.stringify(hist)).concat([{ id: "x", rows: hist[0].rows, cmp: { man: 5, found: [1, {}] } }]));
+      out.backup = !!b[0].cmp && b[0].cmp.booked[0] === "VLT004041101" && !("cmp" in b[1]);
+      openHist(hist[0].id); await wait(100);
+      out.back = [rows.length, $("cmpNums").value.split("\n").length, $("cmpNotes").value, cmpFound.has("V0013323651"), cmpBooked.has("VLT004041101"), !$("cmpRes").hidden,
+        [...$("cmpRes").querySelectorAll("input.bkchk")].filter(c => c.checked).map(c => c.getAttribute("aria-label")).join()].join("|");
+      out.msg = $("dlmsg").textContent;
+      newDelivery(); newDelivery(); await wait(30); document.querySelector("#undoBar button") && [...document.querySelectorAll("#undoBar button")].find(b => /Undo/.test(b.textContent)).click(); await wait(30);
+      out.undo = [$("cmpNotes").value, cmpBooked.size, hist.length].join("|");
+      // An empty log with a check already started: opening a saved delivery keeps that check (it isn't saved anywhere)
+      const sid = hist.length ? null : pushHist({ saved: new Date().toISOString(), date: "2026-12-01", rows: [{ lpn: "VLT004041101", type: "BB", fsdu: false }], cmp: { man: "VLT004041101", notes: "", date: "", found: [], booked: [], noman: [] } });
+      rows = []; save(); render(); $("cmpNums").value = "QUB001899182"; openHist(hist[0].id); await wait(50);
+      out.kept = [$("cmpNums").value, /was kept/.test($("dlmsg").textContent)].join("|");
+      $("cmpClear").click(); rows = []; save(); render(); hist = []; saveHist(); closeHelp(); return out; });
+    check("Start new delivery saves the Manifest check with the delivery (numbers, notes, Found, Booked in) and clears it for the next one", s.saved === "3|Second trailer due|V0013323651|VLT004041101" && s.cleared === "||0|0|true", s);
+    check("Saved deliveries says a check is saved, backups keep it (and drop nonsense)", s.card === "Manifest check saved: 3 on the manifest, 1 booked in. Open brings it back." && s.backup, s);
+    check("opening the delivery brings its Manifest check back with the results, Found marks and Booked in ticks; Undo of the next Start new delivery keeps the notes",
+      s.back === "3|3|Second trailer due|true|true|true|VLT004041101: booked in" && /with its Manifest check/.test(s.msg) && s.undo === "Second trailer due|1|0", s);
+    check("with an empty log, a Manifest check already started is kept when a saved delivery is opened, and the message says so", s.kept === "QUB001899182|true", s);
     check("no script errors", q.errors.length === 0, q.errors);
     await q.ctx.close();
   }

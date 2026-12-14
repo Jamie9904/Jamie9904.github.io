@@ -688,7 +688,7 @@
   const FPP_PFX = ["V", "R", "Q", "IM"];
   let fppSet = "";
   window.LPN_APK_FPPAUTO = v => { try { return pref("lpnapkfpp", true) && typeof lpnPfx === "function" && FPP_PFX.indexOf(lpnPfx(v)) >= 0; } catch (e) { return false; } };
-  const scanState = () => ({ allIn: allIn(), type: ($("type") || {}).value || "BB", fsdu: !!($("fsdu") || {}).checked, canUndo: rows.length > 0, big: pref("lpnapkbig", false), colours: typeColours(), dcs: window.LPN_APK_DCS(rows, dcExp), autoTorch: has("torch") && pref("lpnapkautotorch", true), night: pref("lpnapknight", false),
+  const scanState = () => ({ allIn: allIn(), type: ($("type") || {}).value || "BB", fsdu: !!($("fsdu") || {}).checked, canUndo: rows.length > 0 && !(typeof checkScan !== "undefined" && checkScan), big: pref("lpnapkbig", false), colours: typeColours(), dcs: window.LPN_APK_DCS(rows, dcExp), autoTorch: has("torch") && pref("lpnapkautotorch", true), night: pref("lpnapknight", false),
     recent: rows.slice(-3).reverse().map(r => r.lpn + " · " + r.type + (r.fsdu ? " + FSDU" : "")).join("\n") });
   function pushScan(text) { if (N()) N().scanStatus(text ? { text, state: scanState() } : { state: scanState() }).catch(() => {}); }
   window.LPN_APK_SCANSTATE = scanState;
@@ -698,7 +698,7 @@
       const b = e.target && e.target.closest && e.target.closest("#scan");
       if (!b || !pref("lpnapkcamscan", true)) return;
       e.preventDefault(); e.stopImmediatePropagation();
-      cameraOk().then(() => { pushScan(); return N().startScanner(); }).then(() => { window.LPN_APK_NATIVESCAN = true; }).catch(() => { if (typeof startScan === "function") { $("video").hidden = false; startScan(); } });
+      cameraOk().then(() => { pushScan(typeof checkScan !== "undefined" && checkScan ? "Checking only: scan a pallet to see if it’s in this log. Nothing is added." : undefined); return N().startScanner(); }).then(() => { window.LPN_APK_NATIVESCAN = true; }).catch(() => { if (typeof startScan === "function") { $("video").hidden = false; startScan(); } });
     }, true);
     try {
       N().addListener("nativeScan", e => {
@@ -712,6 +712,8 @@
           const tail = done ? (n === ex ? countText() + ", all in" : countText() + ", more than expected") : countText();
           const odd = /^Added/.test(said) && rows.length && window.LPN_APK_DCWARN(rows[rows.length - 1].lpn);
           const added = /^Added/.test(said) && rows.length ? rows[rows.length - 1].lpn : "";
+          // "Is this logged?": green for a pallet in the log, orange for one that isn't (nothing was added).
+          if (/^(Logged as|Not in this log)/.test(said)) { N().scanStatus({ text: said, state: scanState(), flash: /^Logged/.test(said) ? "ok" : "warn" }); return; }
           N().scanStatus({ text: /^LPNM/.test(v) ? said : said + " · " + tail + (odd ? " · ⚠ Not a known DC: check the label" : ""), state: scanState(), flash: odd ? "warn" : /^Added/.test(said) ? "ok" : undefined, dc: added ? dcBig(added) : undefined });
         }
       });
@@ -724,6 +726,7 @@
       });
       N().addListener("nativeScanClosed", e => {
         window.LPN_APK_NATIVESCAN = false;
+        if (typeof checkScan !== "undefined" && checkScan) { setCheckScan(false); $("msg").textContent = "Finished checking. Scanning adds pallets again."; }
         if (e && e.reason === "denied") { $("scanbox").hidden = false; $("smsg").textContent = "Camera access was blocked. Allow the camera for LPN Pallet Log in your phone’s Settings › Apps."; }
         else if (e && e.reason === "check") { const c = $("chkBar"); if (c) c.scrollIntoView({ block: "center" }); }
         else if (e && e.reason === "done") shortAsk("scan");
