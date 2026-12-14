@@ -443,6 +443,44 @@ public class LpnNativePlugin extends Plugin {
         catch (Exception e) { call.reject(e.getMessage() == null ? "notification failed" : e.getMessage()); }
     }
 
+    /* ---- Smart glasses (Settings switch, off by default): one notification kept up to date with the delivery's count,
+       for glasses that show the phone's notifications (RayNeo iO). Silent and only alerts once, so the phone doesn't
+       buzz on every pallet; not "ongoing", because notification forwarders often skip those. {off:true} removes it. */
+    private static final String GLASSES = "glasses";
+
+    @PluginMethod
+    public void glasses(PluginCall call) {
+        Context ctx = getContext();
+        try {
+            androidx.core.app.NotificationManagerCompat nmc = androidx.core.app.NotificationManagerCompat.from(ctx);
+            if (Boolean.TRUE.equals(call.getBoolean("off", false))) { nmc.cancel(2); call.resolve(new JSObject().put("shown", false)); return; }
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                android.app.NotificationManager nm = ctx.getSystemService(android.app.NotificationManager.class);
+                if (nm.getNotificationChannel(GLASSES) == null) {
+                    android.app.NotificationChannel ch = new android.app.NotificationChannel(GLASSES, "Delivery progress (smart glasses)", android.app.NotificationManager.IMPORTANCE_DEFAULT);
+                    ch.setSound(null, null); ch.enableVibration(false); ch.setShowBadge(false);
+                    nm.createNotificationChannel(ch);
+                }
+            }
+            if (android.os.Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                call.resolve(new JSObject().put("shown", false).put("allowed", false)); return;
+            }
+            Intent open = new Intent(Intent.ACTION_MAIN).setClassName(ctx, MainActivity.class.getName()).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            android.app.PendingIntent pi = android.app.PendingIntent.getActivity(ctx, 2, open, android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
+            String text = call.getString("text", "");
+            androidx.core.app.NotificationCompat.Builder b = new androidx.core.app.NotificationCompat.Builder(ctx, GLASSES)
+                .setSmallIcon(ctx.getApplicationInfo().icon).setContentTitle(call.getString("title", "LPN Pallet Log"))
+                .setContentText(text).setStyle(new androidx.core.app.NotificationCompat.BigTextStyle().bigText(text))
+                .setContentIntent(pi).setOnlyAlertOnce(true).setShowWhen(false).setSilent(true)
+                .setCategory(androidx.core.app.NotificationCompat.CATEGORY_STATUS);
+            int max = call.getInt("max", 0), now = call.getInt("now", 0);
+            if (max > 0) b.setProgress(max, Math.min(now, max), false);
+            nmc.notify(2, b.build());
+            call.resolve(new JSObject().put("shown", true).put("allowed", true));
+        } catch (SecurityException e) { call.resolve(new JSObject().put("shown", false).put("allowed", false)); }
+        catch (Exception e) { call.reject(e.getMessage() == null ? "notification failed" : e.getMessage()); }
+    }
+
     /* Asks for permission to show notifications (Android 13+), once, when it's first useful. */
     @PluginMethod
     public void askNotify(PluginCall call) {

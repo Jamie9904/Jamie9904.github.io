@@ -59,6 +59,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
         phoneColours: async () => ({ available: true, bg: "#1a1c1e", ac: "#9ecaff" }),
         scanners: async () => ({ names: [] }),
         notify: async o => { window.Capacitor.Plugins.LpnNative.calls.push(["notify", o.title, o.text]); return { shown: true }; },
+        glasses: async o => { window.Capacitor.Plugins.LpnNative.calls.push(o.off ? ["glasses", "off"] : ["glasses", o.title, o.text, o.max, o.now]); return { shown: !o.off }; },
         askNotify: async () => { window.Capacitor.Plugins.LpnNative.calls.push(["askNotify"]); return { asked: true }; },
         startTextScan: async o => { window.Capacitor.Plugins.LpnNative.calls.push(["textScan", (o || {}).target]); },
         textScanStatus: async o => { window.Capacitor.Plugins.LpnNative.calls.push(["textStatus", o.text, o.flash, o.recent, o.canUndo, o.forget]); },
@@ -883,6 +884,24 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     const u = [...document.querySelectorAll("#undoBar button, .undo button")].find(b => /Undo/.test(b.textContent)); out.undo = !!u; if (u) u.click(); await wait(100); out.back = rows.length;
     rows = keep; save(); render(); return out; });
   check("swiping a row left past 40% removes it with Undo; a short swipe springs back", s.short === "3|" && s.long === "VLT004040281,VLT004040283" && s.undo && s.back === 3, s);
+  // Smart glasses: off by default; switched on, a notification follows the count; empty log or off removes it.
+  s = await page.evaluate(async () => {
+    const N = window.Capacitor.Plugins.LpnNative, wait = ms => new Promise(r => setTimeout(r, ms)), g = () => N.calls.filter(c => c[0] === "glasses");
+    try { localStorage.removeItem("lpnapkglasses"); } catch (e) {}
+    N.calls.length = 0; rows = [{ lpn: "VLT004040281", type: "BB", fsdu: false }]; save(); render(); await wait(500);
+    const offFirst = g().length;
+    openHelp("settings", "Settings"); await wait(200); const box = document.getElementById("apkGlasses"), shown = !!box, def = box && box.checked;
+    box.checked = true; box.dispatchEvent(new Event("change")); await wait(100); closeHelp();
+    document.getElementById("expect").value = "5"; document.getElementById("expect").dispatchEvent(new Event("input"));
+    rows.push({ lpn: "QUB001899182", type: "FMCG", fsdu: true }); save(); render(); await wait(500);
+    const after = g()[g().length - 1];
+    rows = []; save(); render(); await wait(500); const cleared = g()[g().length - 1];
+    try { localStorage.removeItem("lpnapkglasses"); } catch (e) {} document.getElementById("expect").value = "";
+    return { offFirst, shown, def, after: after && after.slice(1).join("|"), cleared: cleared && cleared.join("|") };
+  });
+  check("Settings › Smart glasses: off by default; switched on, a notification follows the pallet count; an empty log removes it",
+    s.offFirst === 0 && s.shown && s.def === false && s.after === "2 of 5 pallets · 3 to go|BB 1 · FMCG 1 · FSDU 1 · Last QUB001899182|5|2" && s.cleared === "glasses|off", JSON.stringify(s));
+
   // Fewer pallets than expected: the Export sheet asks first. The tenth pallet gets a longer buzz, Export says the totals
   // out loud (with the spoken count on), and the scanner hears about Night mode.
   s = await page.evaluate(async () => {
