@@ -889,7 +889,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     const N = window.Capacitor.Plugins.LpnNative, wait = ms => new Promise(r => setTimeout(r, ms)), g = () => N.calls.filter(c => c[0] === "glasses");
     try { localStorage.removeItem("lpnapkglasses"); } catch (e) {}
     N.calls.length = 0; rows = [{ lpn: "VLT004040281", type: "BB", fsdu: false }]; save(); render(); await wait(500);
-    const offFirst = g().length;
+    const offFirst = g().filter(c => c[1] !== "off").length;
     openHelp("settings", "Settings"); await wait(200); const box = document.getElementById("apkGlasses"), shown = !!box, def = box && box.checked;
     box.checked = true; box.dispatchEvent(new Event("change")); await wait(100); closeHelp();
     document.getElementById("expect").value = "5"; document.getElementById("expect").dispatchEvent(new Event("input"));

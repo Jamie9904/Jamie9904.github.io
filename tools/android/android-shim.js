@@ -1371,10 +1371,10 @@
 
   /* Smart glasses: a notification kept up to date with the delivery's count, for glasses that show the phone's
      notifications (RayNeo iO). Off unless switched on in Settings › Android app. */
-  let glT = 0, glLast = "";
+  let glT = 0, glLast = "start"; // "start": the first sync clears a notification left from before the app was closed
   function glassesMsg() {
     const n = rows.length, t = typeCounts(), ex = parseInt(($("expect") || {}).value, 10);
-    const title = ex >= 0 ? n + " of " + ex + " pallets" + (n < ex ? " · " + (ex - n) + " to go" : n === ex ? " · all here" : " · " + (n - ex) + " over") : n + (n === 1 ? " pallet" : " pallets");
+    const title = ex > 0 ? n + " of " + ex + " pallets" + (n < ex ? " · " + (ex - n) + " to go" : n === ex ? " · all here" : " · " + (n - ex) + " over") : n + (n === 1 ? " pallet" : " pallets");
     const parts = TYPES.filter(k => t.c[k]).map(k => k + " " + t.c[k]);
     if (t.fsdu) parts.push("FSDU " + t.fsdu); if (t.refused) parts.push(t.refused + " refused");
     const last = rows[n - 1]; if (last) parts.push("Last " + last.lpn);
