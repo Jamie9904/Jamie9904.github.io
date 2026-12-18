@@ -303,7 +303,7 @@ The logo buttons moved from the Delivery card to Settings. The original `#logoBt
 
 ## Self-hosted fonts
 
-Atkinson Hyperlegible (chosen for legibility) and IBM Plex Mono (LPNs and numbers) are served from `fonts/`. Since commit `537996a` (on `updates`, not live) IBM Plex Sans is there too, for the new look (see [the new look](#redesign-stage-1-the-new-look-switch-graphite-and-paper-and-ibm-plex-sans-commits-537996a-and-96c9a58-18-dec-2026-on-updates-not-on-main)).
+Atkinson Hyperlegible (chosen for legibility) and IBM Plex Mono (LPNs and numbers) are served from `fonts/`. Since commit `537996a` (live since `main` `ae749e4`) IBM Plex Sans is there too, for the new look (see [the new look](#redesign-stage-1-the-new-look-switch-graphite-and-paper-and-ibm-plex-sans-commits-537996a-and-96c9a58-18-dec-2026-on-updates-not-on-main)).
 
 - **Why:** consistent look offline and no third-party requests.
 
@@ -396,7 +396,7 @@ Publishing is `sh tools/release/ship.sh`, not a list of git commands followed by
 
 ## Demo video recorder kept in the repository
 
-*Superseded in build 67 (commit `ac69429`, on `updates`): the videos, their tools and checks were removed; see "Build 67" at the end.*
+*Superseded in build 67 (commit `ac69429`, live since `main` `ae749e4`): the videos, their tools and checks were removed; see "Build 67" at the end.*
 
 The tool that makes `media/demo.mp4` lives in `tools/demo-video/` on `main`, and records the real app from the repository rather than a separate mock-up.
 
@@ -409,7 +409,7 @@ The tool that makes `media/demo.mp4` lives in `tools/demo-video/` on `main`, and
 
 ## Demo video staleness: screen fingerprint that warns, not fails
 
-*Superseded in build 67 (commit `ac69429`, on `updates`): the videos, their tools and checks were removed; see "Build 67" at the end.*
+*Superseded in build 67 (commit `ac69429`, live since `main` `ae749e4`): the videos, their tools and checks were removed; see "Build 67" at the end.*
 
 Whether the demo video is out of date is judged by comparing the app's key screens with `tools/demo-video/screens.json`, not by counting commits. The session-start line only counts commits to `index.html` and `styles.css`.
 
@@ -438,7 +438,7 @@ The weekly check of the live site, the CDN libraries and the tests is `.github/w
 
 ## Demo video in the Guide, loaded on demand and not cached
 
-*Superseded in build 67 (commit `ac69429`, on `updates`): the videos, their tools and checks were removed; see "Build 67" at the end.*
+*Superseded in build 67 (commit `ac69429`, live since `main` `ae749e4`): the videos, their tools and checks were removed; see "Build 67" at the end.*
 
 The Guide starts with a button that shows a narrated demo video of about 47 seconds (`media/demo.mp4`, about 1.8 MB, with subtitles; 39.7 seconds from build 39, when the button changed from 38 to 40 seconds, and 46.6 seconds since build 49, when it was re-recorded with the damage scene and the button says 47 seconds) instead of loading the player straight away. The service worker leaves `.mp4` and `.webm` requests to the browser.
 
@@ -987,7 +987,7 @@ With **Read the printed LPN** next to **Torch** and **Stop scanning**, the butto
 
 ## Build history video in the Changelog (build 65)
 
-*Superseded in build 67 (commit `ac69429`, on `updates`): the videos, their tools and checks were removed; see "Build 67" at the end.*
+*Superseded in build 67 (commit `ac69429`, live since `main` `ae749e4`): the videos, their tools and checks were removed; see "Build 67" at the end.*
 
 The Changelog starts with a one-minute narrated video of the app at ten builds, from 13 to 65.
 
@@ -1479,7 +1479,7 @@ Website changes on 2 Dec 2026 (`02dd130` and `5279f47` put `CACHE` back to `lpn-
 - **A choice of beep, not of warning.** The code comment: the added sound can be chosen "so phones side by side at the dock can be told apart"; the warning "stays the same low double buzz everywhere, so it's always recognised". The default is the old beep, so nothing changes for anyone who doesn't choose. Choosing one plays it, even with sounds muted, so it can be heard before it is kept.
 - **A confirmation is never a double scan** (commit `af37441`). Both double-scan guards (2 seconds in `add()`, 2.5 seconds for the same code in Live scan) would otherwise swallow the confirming scan when a pallet is added and refused straight away. The guards skip only for the LPN that is waiting to be confirmed, so an accidental second trigger press on any other pallet is still ignored.
 - **Quick notes respect the notes' limit** (commit `af37441`). `maxlength="2000"` on Delivery notes only limits typing, so a quick note could have pushed the notes past it. Rather than cut the note short, it isn't added and the message says why.
-- **One id per element, checked** (commits `86dee84` and `007d6ae`, on `updates`, not live). The Settings swatches and the Quick notes box both had the id `setQuick`, so `$("setQuick")` found the swatches (they come first) and the box was never filled or saved. The swatches were renamed (`setThemes`) rather than the box, so the box keeps the id the docs and checks use. The check now also requires the box to be the textarea and that no id appears twice with Settings open, so a clash anywhere on that page is caught. The textarea is wired only when it exists, as it is removed with the pallet log off.
+- **One id per element, checked** (commits `86dee84` and `007d6ae`, live since `main` `ae749e4`). The Settings swatches and the Quick notes box both had the id `setQuick`, so `$("setQuick")` found the swatches (they come first) and the box was never filled or saved. The swatches were renamed (`setThemes`) rather than the box, so the box keeps the id the docs and checks use. The check now also requires the box to be the textarea and that no id appears twice with Settings open, so a clash anywhere on that page is caught. The textarea is wired only when it exists, as it is removed with the pallet log off.
 
 ## Booked in on the Manifest check (commits `8567756` and `a33fa0e`, live since `main` `2cecc8e`, 2 Dec 2026, still build 66)
 
@@ -1559,9 +1559,9 @@ Website change still build 66 (`4bb0927` put `CACHE` back to `lpn-log-v66`), liv
 - **Swipe left goes through the ✕.** `redesign.js` clicks the row's own ✕ rather than removing the row itself, so the removal message, the Undo bar and the undo step are the website's (the code comment: "so Undo works as usual"). The 40% point, the red that grows stronger past it and the spring back on a short swipe keep a scroll or a brushed row from removing a pallet; a move that is mostly up or down is left to scrolling (`touch-action:pan-y`), and the tap the phone sends at the end of a swipe is swallowed so it doesn't open the pallet. Mouse pointers don't swipe, so the ✕ stays the way on a computer.
 - **Description unchanged.** No new description feature was needed: any pallet can already take one by tapping its LPN (`palletDesc`, live since `main` `38c031c`).
 
-## Smart glasses: delivery progress as a phone notification (commit `9b16305`, with `2f74848` and `75f1998`, 14 Dec 2026, on `updates`, not on `main`)
+## Smart glasses: delivery progress as a phone notification (commit `9b16305`, with `2f74848` and `75f1998`, 14 Dec 2026, on `main` since `ae749e4`)
 
-Android-only (`tools/android/android-shim.js`, `tools/android/native/LpnNativePlugin.java`, `tools/android/check-offline.js`); the website is unchanged. For Android APK build 15: commit `a89d8da` (14 Dec 2026, on `updates`) set `tools/android/build.json` to 15 and `whats-new.json` to this one line. A compile-only Android run on `9b16305` (GitHub run 49324263516, no APK) passed. The owner asked for it for his own use with RayNeo iO glasses, which show the phone's notifications.
+Android-only (`tools/android/android-shim.js`, `tools/android/native/LpnNativePlugin.java`, `tools/android/check-offline.js`); the website is unchanged. For Android APK build 15: commit `a89d8da` (14 Dec 2026, on `main` since `ae749e4`) set `tools/android/build.json` to 15 and `whats-new.json` to this one line. A compile-only Android run on `9b16305` (GitHub run 49324263516, no APK) passed. The owner asked for it for his own use with RayNeo iO glasses, which show the phone's notifications.
 
 - **A notification rather than a glasses app.** The app doesn't talk to the glasses at all: it keeps one notification up to date, and the glasses (or any app that forwards notifications) pick it up like any other. The code comment names RayNeo iO. RayNeo's official iO SDK (public from December 2026) could later allow a proper card on the glasses; the unofficial, reverse-engineered kits for these glasses only allow non-commercial use, so they aren't used.
 - **Off by default.** Most people using the app have no glasses, and a notification on every phone that changes with every pallet would be clutter. The switch is only shown with the pallet log on, as there is nothing to count without it.
@@ -1574,7 +1574,7 @@ Android-only (`tools/android/android-shim.js`, `tools/android/native/LpnNativePl
 - **Not called a smart glasses feature (commit `75f1998`).** The owner asked that nothing the user sees calls it that: the Settings heading is **Notifications**, the switch **Delivery progress notification** with a detail line that doesn't mention glasses, and Android's category **Delivery progress**. The notification is useful on the phone alone, and naming one make of glasses in Settings would confuse people without them. The internal names (`apkGlasses`, `lpnapkglasses`, `syncGlasses`, `glassesMsg`, the native `glasses()`, channel id `glasses`) were kept, so nothing stored changes and it still works with notification-mirroring glasses such as RayNeo iO.
 - **Its own channel and id.** Channel `glasses` ("Delivery progress"; "Delivery progress (smart glasses)" in `9b16305`) and notification id 2, separate from the "Finished in the background" notification (id 1), so either can be turned off in Android's settings without the other, and one never replaces the other.
 
-## Redesign stage 1: the new look switch, graphite and paper, and IBM Plex Sans (commits `537996a` and `96c9a58`, 18 Dec 2026, on `updates`, not on `main`)
+## Redesign stage 1: the new look switch, graphite and paper, and IBM Plex Sans (commits `537996a` and `96c9a58`, 18 Dec 2026, on `main` since `ae749e4`)
 
 The first stage of a redesign of the website and the Android app, from a mock-up (https://claude.ai/artifact/GZNG6T7BysXoxPB8TTF713), a write-up of how it would be done (https://claude.ai/artifact/44j6aWsYNxEkBw1h1rnrXW) and a design system (https://claude.ai/artifact/9bVm9hfnsCARwjXbHu65nW). This stage changes only the font and the colours; the layout and buttons are unchanged. The website stays build 66 (`96c9a58` put `CACHE` back to `lpn-log-v66`).
 
@@ -1587,7 +1587,7 @@ The first stage of a redesign of the website and the Android app, from a mock-up
 - **A wider font and small screens.** IBM Plex Sans is wider than Atkinson Hyperlegible, so the description box (`.descline input`) got `width: 0`: with Extra large text at 320px its default width widened the page. The entry-bar counter already picks the longest wording that fits; its check now accepts "1 of 3 logged" as well as "1/3 logged" and "1/3", as long as it fits.
 - **Next:** stage 2, the website's components and layout.
 
-## Redesign stages 2 and 3: cards, grouped LPNs, the type bar, the wide Manifest check, and the Android app (commits `d3ca87c` to `a44d3b8`, 18 Dec 2026, on `updates`, not on `main`)
+## Redesign stages 2 and 3: cards, grouped LPNs, the type bar, the wide Manifest check, and the Android app (commits `d3ca87c` to `a44d3b8`, 18 Dec 2026, on `main` since `ae749e4`)
 
 Stage 2 is the website's components (`d3ca87c`), stage 3 the Android app (`ed46cb3`), then two rounds of review fixes (`ea7668e`, `bf362bc`). Each "Keep build 66" commit put `CACHE` back to `lpn-log-v66`, so the website stays build 66; the Android app gets it with the next approved APK (build 16).
 
@@ -1599,14 +1599,15 @@ Stage 2 is the website's components (`d3ca87c`), stage 3 the Android app (`ed46c
 - **Android: graphite in the native parts whatever the switch says.** The start-up screen (`patch-android.js`) and the camera scanner (`ScanActivity.java`) have their colours written in at build time, so they follow the new look's graphite and orange and can't follow a later `newLook: false` in the app's settings file; only the pages (and `android-head.js`'s hidden start) do. `TextScanActivity.java` (Live read) wasn't changed and keeps its navy colours.
 - **Motion kept short and functional** (the bar growing, messages fading in) and switched off under reduced motion.
 - **The testing note says what to do.** The new look's note has its own wording, pointing at own colours or a Quick theme if anything is hard to read, instead of the general "may not always work yet".
+- **Known issue after release:** in the Android APK build 16 screenshots, on the small phone size the Manifest check's **Check results** button wraps onto two lines; left for a later fix.
 - **Left out, decided with the owner:** a redrawn pallet-label icon (it would replace the B&M logo), a separate tablet layout, and re-recording the Guide's demo video until the owner is happy with the look (so the demo video still shows the navy look). The IBM Plex Sans 700 weight isn't shipped; 600 is used for headings and buttons.
 
-## Build 67: the build number moves on, the videos go, the APK on a public release, and a joke with an end date (commits `7f2da56` and `ac69429`, 18 Dec 2026, on `updates`, not on `main`)
+## Build 67: the build number moves on, the videos go, the APK on a public release, and a joke with an end date (commits `7f2da56` and `ac69429`, 18 Dec 2026, on `main` since `ae749e4`)
 
-The redesign stages were kept at build 66 by "Keep build 66" commits. Build 67 (`ac69429`) lets `CACHE` in `sw.js` move on to `lpn-log-v67`, at the owner's request, so phones see an update and the what's-new card when it goes live.
+The redesign stages were kept at build 66 by "Keep build 66" commits. Build 67 (`ac69429`) lets `CACHE` in `sw.js` move on to `lpn-log-v67`, at the owner's request, so phones see an update and the what's-new card. It went live with `main` `ae749e4` on 18 Dec 2026.
 
 - **Videos removed rather than re-recorded.** The owner said the Guide's demo video and the Changelog's build history video weren't used. Both showed the navy look and older screens, and keeping them meant re-recording after every visible change, a screen-fingerprint warning in the checks, and `ffmpeg` installs in the weekly health check, which had hung and timed the check out (see "Review fixes after the 30 Nov design reviews" above). Build 67 deletes `media/demo.mp4`, `demo-poster.jpg`, `history.mp4`, `history-poster.jpg`, `tools/demo-video/`, `tools/history-video/`, `tests/groups/08-demo-video.js`, the health check's video steps (its limit drops to 20 minutes) and the `historyVideo` switch, and the welcome card now offers the Guide. **Kept as history:** older changelog lines that mention the demo video stay as they were; only the build 65 history video bullet, which belonged to the removed switch, was taken out. The `lpn-demo-video` skill no longer applies. **Trade-off:** new users get a text Guide only, with no walk-through video.
-- **The APK on a public release, linked from Settings.** Until now the APK only came as a run artifact, which needs a GitHub sign-in and expires after 90 days. A fixed public address (`releases/download/android-app/LPN-Pallet-Log.apk`) lets anyone on the website download the newest approved APK. The upload is a step in `android.yml` after signing, only on an approved hand-started build with `publish` ticked (default), so test builds can be kept off it with `publish=false`. The release is created with `--latest=false` so it never shows as the repository's latest release, and the file is replaced (`--clobber`) each time, so the link never changes. The signing key stays on its own draft release, which is never published. **Trade-off:** the link points at a file that doesn't exist until the first approved APK build after this change has run, so that build has to come before build 67 goes live. The section is off in the Android app's own settings file (`apkDownload: false`), as the app needn't offer to download itself. It says the app keeps its own log and points at Backup, because the website's and the app's data are separate.
+- **The APK on a public release, linked from Settings.** Until now the APK only came as a run artifact, which needs a GitHub sign-in and expires after 90 days. A fixed public address (`releases/download/android-app/LPN-Pallet-Log.apk`) lets anyone on the website download the newest approved APK. The upload is a step in `android.yml` after signing, only on an approved hand-started build with `publish` ticked (default), so test builds can be kept off it with `publish=false`. The release is created with `--latest=false` so it never shows as the repository's latest release, and the file is replaced (`--clobber`) each time, so the link never changes. The signing key stays on its own draft release, which is never published. **Trade-off:** the link points at a file that doesn't exist until the first approved APK build after this change has run, so that build has to come before build 67 goes live. It did: Android APK build 16 (GitHub run 50309393377) was published on the release "Android app (build 16)" before `ship.sh` put build 67 live. The section is off in the Android app's own settings file (`apkDownload: false`), as the app needn't offer to download itself. It says the app keeps its own log and points at Backup, because the website's and the app's data are separate.
 - **A joke that removes itself.** The owner asked for a "six seven" reference for build 67 that goes in build 68. Rather than a change to undo later, `sixSeven(b)` only returns text when the build read from `sw.js` is 67, so bumping `CACHE` to 68 removes it with no code change. It is on screen only (the footer and the update card); `appVersion()`, which exports, the problem report and reports use, doesn't call it, so no printed or saved record carries it. A check makes sure it is empty for 66 and 68. **Trade-off:** `sixSeven()` and its two call sites stay in the code after build 68 as dead code until someone removes them.
 - **The joke on the website only** (commit `5121aca`). The owner asked that the joke stay on the website. The Android app has its own build number (`tools/android/build.json`), separate from the website's. `sixSeven()` checks `window.Capacitor`, which only the Android app has, so no settings file is involved and the APK's footer and update card never show it. An offline check in `tools/android/check-offline.js` keeps it out of the app.
 - **A testing note for the APK download** (commit `d0e59fb`). `ac69429` gave `apkDownload` a wording in `testNote()` but never called it, so marking the download as in testing did nothing, as happened with `twoPhones` and `tallySheet` in build 66. The note now goes straight after the download button, where people tap.
