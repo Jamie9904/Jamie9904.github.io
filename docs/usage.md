@@ -917,7 +917,7 @@ What's new after installing Android APK build 13 has two lines: "Editing an FPP 
 
 What's new after installing Android APK build 14 has three lines: "Is this logged? (in This delivery, ⋮) scans pallets to check them against this log without adding them: green if it’s logged, orange if not.", "Swipe a pallet left to remove it. The row turns red, and Undo brings it back." and "A saved delivery keeps its Manifest check, and opening it from Saved deliveries brings the check back."
 
-**Android APK build 15 (commits `9b16305`, `2f74848` and `75f1998`, 14 Dec 2026, on `main` since `ae749e4`; `a89d8da` set `tools/android/build.json` to 15).** Android-only; the website is unchanged.
+**Android APK build 15 (commits `9b16305`, `2f74848` and `75f1998`, 14 Dec 2026, on `main` since `ae749e4`; `a89d8da` set `tools/android/build.json` to 15; built and signed on 14 Dec 2026 in GitHub run 49371284479 (from `a89d8da` on `updates`; the first attempt hit a Maven Central 429 error and was re-run) and given to the owner).** Android-only; the website is unchanged.
 
 - **Delivery progress notification.** **Settings › Android app** has a new heading **Notifications** (after **Display**, before **Exports**; only with the pallet log on) with one switch, **Delivery progress notification**: "Keeps a notification with the pallet count, the types and the last LPN up to date while you scan. It makes no sound." It is **off by default**.
   - Switching it on asks for permission to show notifications (Android 13 and newer, if not already allowed). If notifications aren't allowed, nothing is shown and the app says nothing about it.
