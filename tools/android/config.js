@@ -29,12 +29,13 @@ window.LPN_CONFIG = {
     shareMissing: true,    // Share missing list in the Manifest check results
     findLpn: true,         // Find an LPN in Saved deliveries
     shareApp: false,        // Share this app (QR code) in Settings
-    welcome: false,        // the welcome card (off in the Android app: its demo video shows the website's one-page layout) on someone's first visit
+    welcome: false,        // the welcome card offering the Guide (off in the Android app, which has its own introduction) on someone's first visit
     whatsNew: true,        // the card after an update saying what's new
     exportReminder: true,  // reminder when a delivery from an earlier day was never exported
-    historyVideo: true,    // the one-minute video at the top of the Changelog showing how the app has grown
     twoPhones: true,       // Share log: send this log's pallets to another person's phone with QR codes, e.g. when two people unload one trailer
-    tallySheet: true       // Blank tally sheet, a paper sheet to fill in by hand: in the Export menu (in the Manifest check's step 1 when palletLog is off)
+    tallySheet: true,      // Blank tally sheet, a paper sheet to fill in by hand: in the Export menu (in the Manifest check's step 1 when palletLog is off)
+    apkDownload: false,    // Download the Android app in Settings (off inside the app itself)
+    newLook: true          // the redesigned look: graphite and paper colours that follow the phone, and the IBM Plex Sans font. Off keeps the navy look on the pages (the camera scanner and the start-up screen stay graphite either way)
   },
   testing: {
     palletLog: false,
@@ -54,8 +55,9 @@ window.LPN_CONFIG = {
     findLpn: false,
     shareApp: false,
     exportReminder: false,
-    historyVideo: false,
     twoPhones: false,
-    tallySheet: false
+    tallySheet: false,
+    apkDownload: false,
+    newLook: true
   }
 };

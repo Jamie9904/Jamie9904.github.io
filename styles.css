@@ -1,25 +1,30 @@
 @font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/AtkinsonHyperlegible-Regular.woff2") format("woff2")}
 @font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/AtkinsonHyperlegible-Bold.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/IBMPlexSans-Regular.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/IBMPlexSans-Medium.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/IBMPlexSans-SemiBold.woff2") format("woff2")}
 @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/IBMPlexMono-Regular.woff2") format("woff2")}
 @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/IBMPlexMono-Medium.woff2") format("woff2")}
 @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/IBMPlexMono-SemiBold.woff2") format("woff2")}
-:root{color-scheme:dark;--bg:#0c1830;--paper:#13264a;--ink:#eaf0fa;--mu:#9db0d0;--rule:#223a63;--ac:#ff8a2a;--ac2:#ffa24f;--acs:#3a3550;--bb:#dba56c;--fm:#6fa8ff;--fp:#a9c95a;--mx:#c79bf0;--dg:#ff7b6e;--wn:#ffcf8a;--wns:#3a3020;--sel:#1a3562;--line:#35507f;--r:6px;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--ui:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark;--bg:#0c1830;--paper:#13264a;--ink:#eaf0fa;--mu:#9db0d0;--rule:#223a63;--ac:#ff8a2a;--ac2:#ffa24f;--acs:#3a3550;--bb:#dba56c;--fm:#6fa8ff;--fp:#a9c95a;--mx:#c79bf0;--dg:#ff7b6e;--wn:#ffcf8a;--wns:#3a3020;--sel:#1a3562;--line:#35507f;--r:6px;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+/* The new look (config.js newLook; boot.js adds class nl): IBM Plex Sans for the interface. Colours come from panels.js applyTheme(). */
+html.nl{--ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;font-size:calc(16px*var(--ts,1));overscroll-behavior-y:contain}
 /* Pulling down at the top of the page doesn't reload it (that stopped the camera mid-scan). */
 body{overscroll-behavior-y:contain}
-body{margin:0;background:var(--bg);color:var(--ink);font:1.03rem/1.55 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.03rem/1.55 var(--ui);-webkit-font-smoothing:antialiased}
 .top{display:flex;align-items:center;gap:14px;max-width:720px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 12px}
 .top .brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
 .top .mark{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r);background:var(--ac);color:var(--onac,#0c1830);flex:none}
 .top .mark svg{width:26px;height:26px}
 #logoImg:not([hidden])~.mark{display:none}
-.top h1{font:700 1.3rem/1.15 "Atkinson Hyperlegible",sans-serif;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1{font:700 1.3rem/1.15 var(--ui);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .sub{font-size:.82rem;color:var(--mu)}
 #logoImg{display:block;height:38px;max-width:110px;object-fit:contain;flex:none}
 #side{display:flex;gap:14px;flex:none}
 #side button{min-height:40px;padding:0;font-size:.95rem;font-weight:700;background:transparent;border:0;border-bottom:2px solid var(--line);border-radius:0;color:var(--ink)}
-#side button:hover{background:transparent;color:var(--ac);border-color:var(--ac)}
+#side button:hover{background:transparent;color:var(--ac);border-color:var(--acb,var(--ac))}
 #side .ic{color:var(--ac)}
 #side .lbl{display:inline}
 @media (max-width:620px){
@@ -31,14 +36,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:1.03rem/1.55 "Atkinson 
   #side button{flex:1;min-height:42px;padding:4px 6px;border:1px solid var(--line);border-radius:var(--r);background:var(--sel);font-size:.9rem;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
   #side .ic{width:18px;height:18px;flex:none}
   .top .sub{display:none}
-  #side button:hover{background:var(--acs);border-color:var(--ac)}
+  #side button:hover{background:var(--acs);border-color:var(--acb,var(--ac))}
 }
 main{max-width:720px;margin:0 auto;background:var(--paper);padding:6px 18px 280px;border:1px solid var(--rule);border-bottom:0;min-height:70vh}
 @media (min-width:760px){main{padding-bottom:60px;border-radius:var(--r) var(--r) 0 0}}
 .card{background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;min-width:0;max-width:100%}
 .card+.card{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
 .card:first-of-type{margin-top:0}
-.ct{font:700 1.25rem/1.2 "Atkinson Hyperlegible",sans-serif;margin:8px 0 14px;color:inherit}
+.ct{font:700 1.25rem/1.2 var(--ui);margin:8px 0 14px;color:inherit}
 .tglh{margin:0;font:inherit;display:flex;align-items:center}
 .tglh .tgl{flex:1;min-width:0}
 .ic{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:6px;flex:none}
@@ -49,8 +54,8 @@ input,select,button,textarea{font:inherit;color:var(--ink);background:var(--pape
 input:not([type=checkbox]),select{min-height:46px}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--act,var(--ac));outline-offset:1px;border-color:var(--act,var(--ac))}
 button.p:focus-visible,#torch.on:focus-visible{outline-color:var(--ink);outline-offset:2px}
-#lpn{font:600 1.2rem/1 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.03em;min-height:52px;border-width:2px;border-color:var(--ac)}
-#lpn::placeholder{font:400 .95rem "Atkinson Hyperlegible",system-ui,sans-serif;letter-spacing:0;color:var(--mu)}
+#lpn{font:600 1.2rem/1 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.03em;min-height:52px;border-width:2px;border-color:var(--acb,var(--ac))}
+#lpn::placeholder{font:400 .95rem var(--ui);letter-spacing:0;color:var(--mu)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .grow{flex:1;min-width:150px}
 .grow input,.grow select{width:100%}
@@ -91,7 +96,7 @@ button.d:hover{background:color-mix(in srgb,var(--dg) 12%,var(--paper));border-c
 .cmpres .ri input{flex:1;min-width:0;min-height:38px;font:600 .98rem "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;padding:4px 8px}
 .cmpres .ri button{min-height:38px;padding:4px 12px}
 .cmpres summary{cursor:pointer;font-weight:700;margin:14px 0 6px;min-height:44px;padding:10px 0;box-sizing:border-box}
-.wrap{overflow-x:auto;border-top:2px solid var(--ac);border-bottom:1px solid var(--line);max-height:60vh;overflow-y:auto;margin:0 -18px}
+.wrap{overflow-x:auto;border-top:2px solid var(--acb,var(--ac));border-bottom:1px solid var(--line);max-height:60vh;overflow-y:auto;margin:0 -18px}
 table{width:100%;border-collapse:separate;border-spacing:0}
 th,td{text-align:left;padding:9px 12px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);white-space:nowrap}
 th:first-child,td:first-child{padding-left:18px}
@@ -110,9 +115,9 @@ td.f{cursor:pointer}
 #type{font-weight:700}
 textarea{font:400 14px/1.5 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;display:block;width:100%;max-width:100%;min-width:0;resize:vertical}
 .chk{display:flex;align-items:flex-start;gap:10px;font-size:.95rem;font-weight:400;color:var(--ink);margin-top:14px}
-.chk input,#setMerge,#setCheck,#setSound,#setKeep,#setVib,#setConf{width:21px;height:21px;margin:1px 0 0;flex:none;accent-color:var(--ac)}
-#fsdu{display:block;width:30px;height:30px;margin:0;accent-color:var(--ac);padding:0}
-td input[type=checkbox]{width:26px;height:26px;accent-color:var(--ac)}
+.chk input,#setMerge,#setCheck,#setSound,#setKeep,#setVib,#setConf{width:21px;height:21px;margin:1px 0 0;flex:none;accent-color:var(--acb,var(--ac))}
+#fsdu{display:block;width:30px;height:30px;margin:0;accent-color:var(--acb,var(--ac));padding:0}
+td input[type=checkbox]{width:26px;height:26px;accent-color:var(--acb,var(--ac))}
 #scanbox{margin-top:10px}
 #scanbox .scanbtns{display:flex;gap:8px;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;max-width:100%;margin-left:auto}
 #smsg{min-width:200px}
@@ -148,19 +153,19 @@ td.l input{width:100%;min-width:9ch;min-height:44px;font:600 .98rem "IBM Plex Mo
 .addgrid>div:nth-child(2){display:flex;align-items:center;gap:8px}
 .addgrid>div:nth-child(2) label{margin:0;padding:10px 6px 10px 0;cursor:pointer}
 .addgrid>div:nth-child(2){min-height:44px}
-#fsdu{width:28px;height:28px;accent-color:var(--ac)}
+#fsdu{width:28px;height:28px;accent-color:var(--acb,var(--ac))}
 .addgrid #add{min-width:96px;min-height:52px}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .btnrow button{flex:1;min-width:130px}
-button.tgl{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;padding:0;min-height:40px;font:700 1.25rem/1.2 "Atkinson Hyperlegible",sans-serif;color:var(--ink)}
+button.tgl{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;padding:0;min-height:40px;font:700 1.25rem/1.2 var(--ui);color:var(--ink)}
 button.tgl:hover{background:transparent}
 button.tgl .tt{flex:1}
-button.tgl .chev{font:400 1rem sans-serif;color:var(--ac);width:28px;height:28px;display:grid;place-items:center;transition:transform .15s}
+button.tgl .chev{font:400 1rem sans-serif;color:var(--act,var(--ac));width:28px;height:28px;display:grid;place-items:center;transition:transform .15s}
 button.tgl[aria-expanded="true"] .chev{transform:rotate(180deg)}
-.entry{border:2px solid var(--ac);border-radius:var(--r);padding:14px;background:var(--paper)}
-.card+.card.entry{padding:14px;border:2px solid var(--ac);border-top:2px solid var(--ac)}
+.entry{border:2px solid var(--acb,var(--ac));border-radius:var(--r);padding:14px;background:var(--paper)}
+.card+.card.entry{padding:14px;border:2px solid var(--acb,var(--ac));border-top:2px solid var(--acb,var(--ac))}
 @media (max-width:759px){
-  .card.entry,.card+.card.entry{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;border:0;border-top:2px solid var(--ac);border-radius:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.35);max-height:80vh;overflow-y:auto}
+  .card.entry,.card+.card.entry{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;border:0;border-top:2px solid var(--acb,var(--ac));border-radius:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.35);max-height:80vh;overflow-y:auto}
   .entry .ct{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
   .entry .note{display:none}
   #scanBtn{display:block;grid-column:2;grid-row:2;min-height:44px;padding:6px 14px}
@@ -185,17 +190,17 @@ button.tgl[aria-expanded="true"] .chev{transform:rotate(180deg)}
 }
 #shade{position:fixed;inset:0;background:rgba(3,8,20,.6);z-index:30}
 #panel{position:fixed;top:0;right:0;bottom:0;width:min(470px,100%);background:var(--paper);color:var(--ink);border-left:1px solid var(--line);box-shadow:-8px 0 28px rgba(0,0,0,.4);z-index:40;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px))}
-#panel h2{font:700 1.3rem/1.2 "Atkinson Hyperlegible",sans-serif;margin:0}
-#panel h3{font:700 1.05rem/1.3 "Atkinson Hyperlegible",sans-serif;margin:20px 0 6px;color:var(--ink)}
+#panel h2{font:700 1.3rem/1.2 var(--ui);margin:0}
+#panel h3{font:700 1.05rem/1.3 var(--ui);margin:20px 0 6px;color:var(--ink)}
 #panel p,#panel li{font-size:.95rem;margin:5px 0}
 #panel ul,#panel ol{padding-left:20px;margin:6px 0}
-#panel .ver{font:700 .75rem "Atkinson Hyperlegible",sans-serif;background:var(--acs);color:var(--act,var(--ac));border-radius:var(--r);padding:2px 8px;margin-left:8px;vertical-align:middle}
+#panel .ver{font:700 .75rem var(--ui);background:var(--acs);color:var(--act,var(--ac));border-radius:var(--r);padding:2px 8px;margin-left:8px;vertical-align:middle}
 .upd{position:fixed;top:0;left:0;right:0;z-index:70;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--ac);color:var(--onac);font-weight:700}
 .upd button{min-height:38px;background:var(--onac);color:var(--ac);border-color:var(--onac)}
 #instShade{position:fixed;inset:0;background:rgba(3,8,20,.65);z-index:50}
-#instBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(450px,calc(100% - 32px));max-height:calc(100% - 32px);overflow-y:auto;background:var(--paper);color:var(--ink);border:2px solid var(--ac);border-radius:var(--r);padding:20px;z-index:60}
-#instBox h2{font:700 1.3rem/1.2 "Atkinson Hyperlegible",sans-serif;margin:0 0 6px}
-#instBox h3{font:700 1.05rem/1.3 "Atkinson Hyperlegible",sans-serif;margin:14px 0 4px;color:var(--ac)}
+#instBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(450px,calc(100% - 32px));max-height:calc(100% - 32px);overflow-y:auto;background:var(--paper);color:var(--ink);border:2px solid var(--acb,var(--ac));border-radius:var(--r);padding:20px;z-index:60}
+#instBox h2{font:700 1.3rem/1.2 var(--ui);margin:0 0 6px}
+#instBox h3{font:700 1.05rem/1.3 var(--ui);margin:14px 0 4px;color:var(--act,var(--ac))}
 #instBox ol{padding-left:20px;margin:4px 0}
 #instBox li,#instBox p{font-size:.95rem;margin:4px 0}
 .setrow{margin:12px 0}
@@ -247,7 +252,7 @@ button.tgl .chev .chv{margin:0;width:18px;height:18px}
 .linkbtn:hover{background:none;color:var(--ac2)}
 .guidetoc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 .guidetoc a{display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r);color:var(--ink);font-size:.85rem;font-weight:700;text-decoration:none;background:var(--sel)}
-.guidetoc a:hover{border-color:var(--ac);color:var(--ac)}
+.guidetoc a:hover{border-color:var(--acb,var(--ac));color:var(--ac)}
 @media (min-width:760px) and (max-width:1099px){
   #delCard{display:grid;grid-template-columns:172px minmax(0,1fr) 150px;gap:12px 10px;align-items:end}
   #delCard>.ct{grid-column:1/-1;grid-row:1;margin:8px 0 2px}
@@ -292,10 +297,10 @@ button.tgl .chev .chv{margin:0;width:18px;height:18px}
 .dwrap input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:1}
 .dshow{display:flex;align-items:center;min-height:50px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--ink);font-size:1.05rem}
 .dshow.ph{color:var(--mu)}
-.dwrap:focus-within .dshow{outline:2px solid var(--ac);outline-offset:1px}
+.dwrap:focus-within .dshow{outline:2px solid var(--act,var(--ac));outline-offset:1px}
 /* pallet counter on the entry bar and "added" confirmation */
 .dockcnt{margin-left:auto;font-weight:700;color:var(--ink);font-size:.95rem;white-space:nowrap}
-.flash{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:30;width:min(92vw,520px);padding:10px 14px;border:1px solid var(--line);border-left:6px solid var(--ac);border-radius:var(--r);background:var(--sel);font-weight:700;overflow-wrap:anywhere;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.flash{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:30;width:min(92vw,520px);padding:10px 14px;border:1px solid var(--line);border-left:6px solid var(--acb,var(--ac));border-radius:var(--r);background:var(--sel);font-weight:700;overflow-wrap:anywhere;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .flash .ftype{display:inline-block;padding:0 8px;border-radius:6px;color:#000;background:var(--ac)} /* black passes 4.5:1 on every type colour, light theme too */.flash[data-t=BB] .ftype{background:var(--bb)}.flash[data-t=FMCG] .ftype{background:var(--fm)}.flash[data-t=FPP] .ftype{background:var(--fp)}.flash[data-t=Mixed] .ftype{background:var(--mx)}
 .flash[data-t=BB]{border-left-color:var(--bb)}.flash[data-t=FMCG]{border-left-color:var(--fm)}.flash[data-t=FPP]{border-left-color:var(--fp)}.flash[data-t=Mixed]{border-left-color:var(--mx)}
 .delsum{display:none}
@@ -353,7 +358,7 @@ details.opts{margin:12px 0 4px;border:1px solid var(--line);border-radius:var(--
 details.opts>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px}
 details.opts>summary .note{margin:0;font-weight:400}
 details.opts[open]{padding-bottom:10px}
-#fsdu,td input[type=checkbox]{width:32px;height:32px;accent-color:var(--ac)}
+#fsdu,td input[type=checkbox]{width:32px;height:32px;accent-color:var(--acb,var(--ac))}
 @media (max-width:759px){
   .wrap{max-height:none;overflow:visible}
   #side button{min-height:44px}
@@ -362,7 +367,7 @@ details.opts[open]{padding-bottom:10px}
 }
 details.opts>summary{list-style:none}
 details.opts>summary::-webkit-details-marker{display:none}
-details.opts>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2.5px solid var(--ac);border-bottom:2.5px solid var(--ac);transform:rotate(45deg);transition:transform .15s;flex:none}
+details.opts>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2.5px solid var(--act,var(--ac));border-bottom:2.5px solid var(--act,var(--ac));transform:rotate(45deg);transition:transform .15s;flex:none}
 details.opts[open]>summary::after{transform:rotate(-135deg)}
 @media (max-width:759px){td.l{white-space:normal;overflow-wrap:anywhere;word-break:break-all}}
 .cmpsteps{align-items:flex-start}
@@ -370,12 +375,8 @@ details.opts>summary{white-space:nowrap;overflow:hidden}
 details.opts>summary .note{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cmpToggle,#manShow{min-height:44px}
 
-/* Demo video at the top of the Guide */
-.demo{margin:0 0 18px}
-.demobtn{width:100%;min-height:52px;font-weight:700}
-.demo video{display:block;width:100%;max-width:360px;margin:0 auto;border-radius:16px;background:#000;aspect-ratio:9/16}
 .stepper{display:flex;gap:6px;align-items:stretch}.stepper input{flex:1;min-width:0;text-align:center}.stepper .step{min-width:48px;min-height:44px;padding:0;font-size:1.3rem;font-weight:700}
-.helpq{display:inline-grid;place-items:center;width:28px;height:28px;min-height:0;padding:0;margin-left:8px;border-radius:50%;font:700 .95rem/1 "Atkinson Hyperlegible",sans-serif;vertical-align:middle;position:relative}
+.helpq{display:inline-grid;place-items:center;width:28px;height:28px;min-height:0;padding:0;margin-left:8px;border-radius:50%;font:700 .95rem/1 var(--ui);vertical-align:middle;position:relative}
 .helpq::after{content:"";position:absolute;inset:-9px} /* a 44 px tap area (26 px inside the border + 2 × 9) round the small circle */
 html.simple #cmpCard,html.simple #phonesBtn,html.simple #photo,html.simple #upload,html.simple .flt,html.simple #scanTip{display:none!important}
 .mutebtn{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0;background:transparent;border-color:transparent}
@@ -391,8 +392,6 @@ html.simple #cmpCard,html.simple #phonesBtn,html.simple #photo,html.simple #uplo
 .qrimg svg{display:block;width:100%;height:100%}
 .qrcount{text-align:center;font-weight:700;margin:4px 0 10px}
 #qrBox .row{justify-content:center}
-.demo.wide video{max-width:100%;aspect-ratio:16/9;border-radius:12px}
-.demonote{margin:10px 0 0;color:var(--dg)}
 
 /* Very narrow screens or extra large text: header buttons wrap rather than pushing the page sideways. */
 @media (max-width:620px){#side{flex-wrap:wrap}#side button{flex:1 1 auto}}
@@ -416,15 +415,15 @@ html.simple #cmpCard,html.simple #phonesBtn,html.simple #photo,html.simple #uplo
 /* Narrow phones: "Report a problem" on two lines, so the app name keeps its room. */
 @media (max-width:479px){.top .report .lbl{white-space:normal;max-width:5.6em;line-height:1.15;text-align:left}.top .report{padding:4px 10px}}
 @media (max-width:359px){.top .report .ic{display:none}.top .report{padding:4px 8px}}
-.top .report:hover{background:var(--acs);border-color:var(--ac)}
+.top .report:hover{background:var(--acs);border-color:var(--acb,var(--ac))}
 #fbShade{position:fixed;inset:0;background:rgba(3,8,20,.65);z-index:60}
-#fbBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:61;width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);overflow-y:auto;background:var(--paper);color:var(--ink);border:2px solid var(--ac);border-radius:var(--r);padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
-#fbBox h2{font:700 1.3rem/1.2 "Atkinson Hyperlegible",sans-serif;margin:0 0 6px}
+#fbBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:61;width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);overflow-y:auto;background:var(--paper);color:var(--ink);border:2px solid var(--acb,var(--ac));border-radius:var(--r);padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#fbBox h2{font:700 1.3rem/1.2 var(--ui);margin:0 0 6px}
 #fbBox p{font-size:.95rem;margin:6px 0}
 #fbBox textarea{min-height:110px}
 @media print{#fbShade,#fbBox,.top .report{display:none}}
 /* Damaged pallets: a note under the LPN, and the choices shown while a pallet is edited. */
-.dmgtag{display:block;color:var(--dg);font:700 .85rem/1.3 "Atkinson Hyperlegible",system-ui,sans-serif;margin-top:2px;word-break:normal;white-space:normal;overflow-wrap:anywhere}
+.dmgtag{display:block;color:var(--dg);font:700 .85rem/1.3 var(--ui);margin-top:2px;word-break:normal;white-space:normal;overflow-wrap:anywhere}
 tr.dmg td.l{box-shadow:inset 3px 0 0 var(--dg)}
 .dmgrow td{padding-top:0;white-space:normal}
 .dmgbox{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0}
@@ -444,14 +443,14 @@ tr.dmg td.l{box-shadow:inset 3px 0 0 var(--dg)}
 #fbBox .fbfoot{position:sticky;bottom:-20px;margin:10px -20px -20px;padding:10px 20px 20px;background:var(--paper);border-top:1px solid var(--line);z-index:1}
 @media (max-height:700px){#fbBox textarea{min-height:76px}}
 /* The welcome and what's-new card at the top of the page. */
-.reftag{display:block;color:var(--wn);font:700 .85rem/1.3 "Atkinson Hyperlegible",system-ui,sans-serif;margin-top:2px;white-space:normal;word-break:normal;overflow-wrap:anywhere}
+.reftag{display:block;color:var(--wn);font:700 .85rem/1.3 var(--ui);margin-top:2px;white-space:normal;word-break:normal;overflow-wrap:anywhere}
 tr.refused td.l{box-shadow:inset 3px 0 0 var(--wn)}
 .refline{padding:6px 0 0}
 .refbtn,.copybtn{min-height:44px}
 .refline{display:flex;flex-wrap:wrap;gap:8px}
 .refbtn.on{border-color:var(--wn)}
 .sum .refsum b{color:var(--wn)}
-.hello{max-width:720px;margin:10px auto;box-sizing:border-box;padding:12px 14px;border:2px solid var(--ac);border-radius:var(--r);background:var(--sel)}
+.hello{max-width:720px;margin:10px auto;box-sizing:border-box;padding:12px 14px;border:2px solid var(--acb,var(--ac));border-radius:var(--r);background:var(--sel)}
 .hello p{margin:0 0 8px;font-weight:700}
 .hello .row button{min-height:44px}
 @media (max-width:759px){.hello{margin:10px 12px}}
@@ -473,14 +472,14 @@ tr.refused td.l{box-shadow:inset 3px 0 0 var(--wn)}
 .zoomrow span{min-width:3.2ch;text-align:center}
 .vidwrap #video{display:block}
 /* Pallets with no LPN: shown in the body font, and a description line under the LPN. */
-.lpnedit.nolpn{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-style:italic}
-.desctag{display:block;color:var(--ink);font:600 .85rem/1.3 "Atkinson Hyperlegible",system-ui,sans-serif;margin-top:2px;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+.lpnedit.nolpn{font-family:var(--ui);font-style:italic}
+.desctag{display:block;color:var(--ink);font:600 .85rem/1.3 var(--ui);margin-top:2px;white-space:normal;overflow-wrap:anywhere;word-break:normal}
 /* Narrow phones: a long description shows two lines under the LPN (all of it when the LPN is tapped, and on the exports). */
 @media (max-width:359px){td.l .desctag{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}}
 .descline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 0 0}
 .descline label{margin:0;font-weight:700}
 .srhint{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.descline input{flex:1 1 200px;min-width:0}
+.descline input{flex:1 1 200px;min-width:0;width:0}
 /* Four scan buttons in one row: smaller side padding and text on narrow phones so labels stay on two lines. */
 @media (max-width:359px){.entry .btnrow{gap:6px}.entry .btnrow button{padding:4px 3px;font-size:.84rem}}
 @media (max-width:300px){.entry .btnrow{flex-wrap:wrap}.entry .btnrow button{min-width:6em}}
@@ -512,7 +511,7 @@ html.cmponly:not(.nf-tallySheet) #cmpTally{display:inline-block!important}
 /* Manifest check results: a Booked in tick box at the start of every LPN */
 /* "☐ Booked in" after each LPN: a 44 px tall tap area with its words, highlighted once ticked */
 #cmpRes .bkhit{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 8px;border:1px solid var(--bd);border-radius:22px;cursor:pointer;font-weight:600;font-size:.95rem;color:var(--mu);white-space:nowrap}
-#cmpRes .bkhit:has(.bkchk:checked){border-color:var(--ac);background:var(--sel);color:var(--ink)}
+#cmpRes .bkhit:has(.bkchk:checked){border-color:var(--acb,var(--ac));background:var(--sel);color:var(--ink)}
 #cmpRes .bkhit:has(.bkchk:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 /* Drawn by hand (not the phone's own box), so the unticked box has a clear edge in dark mode too */
 #cmpRes .bkchk{appearance:none;-webkit-appearance:none;flex:none;display:grid;place-content:center;width:24px;height:24px;min-height:0;padding:0;margin:0;border:2px solid var(--bd);border-radius:6px;background:var(--paper);cursor:pointer}
@@ -529,3 +528,61 @@ html.cmponly:not(.nf-tallySheet) #cmpTally{display:inline-block!important}
 @media (min-width:1100px){html.cmponly .top,html.cmponly main{max-width:760px}html.cmponly main{display:block}}
 /* Manifest check step buttons on a phone: two equal columns instead of ragged rows */
 @media (max-width:620px){#cmpBody .cmpsteps .row>button{flex:1 1 calc(50% - 10px);min-width:0}}
+
+/* ---- The new look, stage 2: components (config.js newLook; boot.js adds class nl). Colours come from applyTheme(). ---- */
+html.nl{--r:12px}
+html.nl:not(.rd) main{background:transparent;border:0;padding-left:10px;padding-right:10px}
+html.nl:not(.rd) .card:not(.entry){background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:16px 14px}
+html.nl:not(.rd) .card+.card:not(.entry){margin-top:14px;padding-top:16px;border-top:1px solid var(--rule)}
+html.nl .ct{font-weight:600;letter-spacing:-.01em}
+html.nl label,html.nl th,html.nl button{font-weight:600}
+html.nl input,html.nl select,html.nl textarea{background:color-mix(in srgb,var(--bg) 55%,var(--paper))}
+html.nl button.p{color:var(--onac,#1a1206)}
+html.nl th{background:var(--paper)}
+html.nl tbody tr[data-t]{box-shadow:inset 4px 0 0 var(--tc,var(--line))}
+html.nl tbody tr[data-t="BB"]{--tc:var(--bb)}html.nl tbody tr[data-t="FMCG"]{--tc:var(--fm)}html.nl tbody tr[data-t="FPP"]{--tc:var(--fp)}html.nl tbody tr[data-t="Mixed"]{--tc:var(--mx)}
+html.nl #sum span:first-child b{font:600 2.4rem/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:-.02em}
+html.nl #sum b{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600}
+html.nl #panel,html.nl #fbBox,html.nl #instBox{border-radius:20px}
+html.nl .flash{border-radius:12px}
+html.nl :is(.lpnedit,.cmpres .l) .lp{color:var(--mu)}
+html.nl :is(.lpnedit,.cmpres .l) .lg{margin-left:.3em}
+.tbar{display:flex;gap:3px;height:10px;margin:-2px 0 16px}
+.tbar[hidden],.tbar i[hidden],html:not(.nl) .tbar{display:none}
+.tbar i{flex:1 1 0;min-width:4px;border-radius:3px;background:var(--line)}
+.tbar .bb{background:var(--bb)}.tbar .fm{background:var(--fm)}.tbar .fp{background:var(--fp)}.tbar .mx{background:var(--mx)}
+.tbar .left{background:color-mix(in srgb,var(--line) 60%,transparent)}
+/* #cmpSide only groups the results, totals and actions for the wide-screen layout below; everywhere else it adds no box,
+   so the action bar stays sticky as before. */
+#cmpSide{display:contents}
+/* The new look on wide screens with only the Manifest check (pallet log off): inputs on the left, results, totals and
+   Export beside them. Phones keep one column in the same order. */
+@media (min-width:1024px){
+  html.nl.cmponly main,html.nl.cmponly .top{max-width:1180px}
+  html.nl.cmponly #cmpBody{display:grid!important;grid-template-columns:minmax(0,1fr) 400px;column-gap:28px;align-items:start}
+  html.nl.cmponly #cmpBody>*{grid-column:1}
+  html.nl.cmponly #cmpBody>#cmpSide{display:block;grid-column:2;grid-row:1/span 40;padding:16px;border:1px solid var(--rule);border-radius:16px;background:color-mix(in srgb,var(--bg) 40%,var(--paper))}
+  html.nl.cmponly #cmpSide>#cmpSum{margin-top:0!important}
+  html.nl.cmponly #cmpSide:has(#cmpRes[hidden])::before{content:"Tap Check results to see the results here.";display:block;margin:0 0 12px;color:var(--mu);font-size:.95rem}
+}
+/* The new look's motion: short and functional (the bar grows as pallets are added, messages rise in). Off when the
+   phone asks for reduced motion. */
+html.nl .tbar i{transition:flex-grow .18s ease-out}
+@keyframes nlrise{from{opacity:0}}
+html.nl .flash:not([hidden]){animation:nlrise .2s ease-out}
+@media (prefers-reduced-motion:reduce){html.nl .tbar i{transition:none}html.nl .flash:not([hidden]){animation:none}}
+/* Review fixes: result-row buttons wrap on small phones (✕ at least 44 px); the log table meets its card's edge; the
+   Expected pallets number has room between − and +; the date box matches the other boxes. */
+#cmpRes .ribtns{flex-wrap:wrap;justify-content:flex-end}
+#cmpRes .ribtns>button.d{min-width:44px}
+html.nl:not(.rd) .card .wrap{margin-left:-14px;margin-right:-14px}
+html.nl .stepper input{min-width:52px;padding-left:4px;padding-right:4px;text-align:center}
+html.nl .dshow{background:color-mix(in srgb,var(--bg) 55%,var(--paper))}
+/* A grouped LPN never breaks inside the number (people read the last digits off the label); phones use tighter gaps. */
+@media (min-width:420px){html.nl .lpnedit:has(.lg),html.nl .cmpres .l:has(.lg){white-space:nowrap;word-break:normal}}
+@media (min-width:420px) and (max-width:759px){html.nl:not(.rd) .lpnedit .lg{margin-left:.15em}}
+@media (max-width:419px){html.nl:not(.rd) :is(.lpnedit,.cmpres .l) .lg{margin-left:0}}
+html.rd.nl .lpnedit:has(.lg){white-space:nowrap;word-break:normal}
+/* Settings › Android app: the download link looks like a button. */
+a.dlbtn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:var(--r);background:var(--ac);color:var(--onac,#1a1206);font-weight:700;text-decoration:none}
+a.dlbtn:focus-visible{outline:2px solid var(--act,var(--ac));outline-offset:2px}

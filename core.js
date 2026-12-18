@@ -2,7 +2,7 @@
 const FIRST_OPEN=(()=>{try{for(let i=0;i<localStorage.length;i++){if(/^lpn/.test(localStorage.key(i)))return false}return true}catch(e){return false}})();
 /* Site settings from config.js (loaded before this file): which features are shown, and which carry a note that
    they are still being tested. A missing or broken config.js means every feature on and no notes. */
-const FEATURES=["palletLog","report","manifestCheck","manifestPhotos","liveScan","scanByPhoto","photoUpload","torch","damage","refused","noLpn","fppDesc","palletDesc","exportReminder","historyVideo","twoPhones","tallySheet","shareMissing","findLpn","shareApp","welcome","whatsNew"];
+const FEATURES=["palletLog","report","manifestCheck","manifestPhotos","liveScan","scanByPhoto","photoUpload","torch","damage","refused","noLpn","fppDesc","palletDesc","exportReminder","twoPhones","tallySheet","shareMissing","findLpn","shareApp","welcome","whatsNew","newLook","apkDownload"];
 /* Pallets that arrived without an LPN are logged as "No LPN 1", "No LPN 2", … (numbered within the delivery). */
 const isNoLpn=v=>/^No LPN \d+$/i.test(String(v==null?"":v).trim());
 const SITE=(()=>{
@@ -18,8 +18,9 @@ const feat=k=>SITE.on[k]!==false;
 function testNote(k,el,where){
   if(!SITE.test[k]||!el)return null;
   const n=document.createElement("p");n.className="note testnote";n.dataset.test=k;
-  const what={palletLog:"The pallet log",noLpn:"Logging pallets with no LPN",refused:"Marking pallets as refused",exportReminder:"The reminder about deliveries not exported",historyVideo:"The build history video",twoPhones:"Sharing the log",tallySheet:"The blank tally sheet",fppDesc:"Descriptions for FPP pallets",palletDesc:"Descriptions on any pallet",manifestCheck:"The Manifest check",manifestPhotos:"Reading photos",liveScan:"Live scan",scanByPhoto:"Scan by photo",photoUpload:"Upload photo",torch:"The torch",damage:"Marking damage",shareMissing:"Share missing list",findLpn:"Find an LPN",shareApp:"Share this app"}[k];
+  const what={apkDownload:"The Android app download",newLook:"The new look",palletLog:"The pallet log",noLpn:"Logging pallets with no LPN",refused:"Marking pallets as refused",exportReminder:"The reminder about deliveries not exported",twoPhones:"Sharing the log",tallySheet:"The blank tally sheet",fppDesc:"Descriptions for FPP pallets",palletDesc:"Descriptions on any pallet",manifestCheck:"The Manifest check",manifestPhotos:"Reading photos",liveScan:"Live scan",scanByPhoto:"Scan by photo",photoUpload:"Upload photo",torch:"The torch",damage:"Marking damage",shareMissing:"Share missing list",findLpn:"Find an LPN",shareApp:"Share this app"}[k];
   n.textContent=k==="report"?"In testing: reports may not always arrive yet, so for anything urgent also use Download problem report in Settings."
+    :k==="newLook"?"In testing: the new look is still being finished. If anything is hard to read, choose your own colours or a Quick theme below"+(feat("report")?", and use Report a problem to tell us.":".")
     :"In testing: "+what+" may not always work yet, so check what it gives you"+(feat("report")?", and use Report a problem if something goes wrong.":".");
   el.insertAdjacentElement(where||"beforeend",n);return n;
 }
@@ -160,7 +161,7 @@ function render(){
     const n=document.createElement("td");n.textContent=i+1;
     // The LPN is a button, so it can be edited with the keyboard and screen readers too, not only by tapping.
     const l=document.createElement("td");l.className="l";
-    const eb=document.createElement("button");eb.type="button";eb.className="lpnedit";eb.textContent=r.lpn;eb.title=feat("damage")?"Tap to edit or mark damage":"Tap to edit";eb.setAttribute("aria-label","Edit LPN "+r.lpn+(r.ref?", refused, sent back":"")+(r.dmg?", damaged: "+r.dmg:"")+(feat("damage")?", or mark damage":""));eb.dataset.i=i;l.appendChild(eb);
+    const eb=document.createElement("button");eb.type="button";eb.className="lpnedit";lpnShow(eb,r.lpn);eb.title=feat("damage")?"Tap to edit or mark damage":"Tap to edit";eb.setAttribute("aria-label","Edit LPN "+r.lpn+(r.ref?", refused, sent back":"")+(r.dmg?", damaged: "+r.dmg:"")+(feat("damage")?", or mark damage":""));eb.dataset.i=i;l.appendChild(eb);
     if(r.ref){tr.classList.add("refused");const rt=document.createElement("span");rt.className="reftag";rt.textContent="Refused: sent back";l.appendChild(rt)}
     if(r.dmg){tr.classList.add("dmg");const dt=document.createElement("span");dt.className="dmgtag";dt.textContent="Damaged: "+r.dmg;l.appendChild(dt)}
     if(isNoLpn(r.lpn))eb.classList.add("nolpn");
@@ -366,7 +367,20 @@ function summary(){
   // Each type and FSDU is a button: tapping one shows only those pallets in the log, tapping it again shows all.
   const ft=$("fltType").value,ff=$("fltFsdu").value,tb=(k,n,on)=>"<button type=\"button\" class=\"sumbtn\" data-f=\""+k+"\" aria-pressed=\""+on+"\" aria-label=\""+k+" "+n+"\"><b>"+n+"</b>"+k+"</button>";
   $("sum").innerHTML="<span><b>"+t.total+"</b>Total</span>"+["BB","FMCG","FPP","Mixed"].map(k=>tb(k,c[k],ft===k&&!ff)).join("")+tb("FSDU",t.fsdu,ff==="y"&&!ft)+(t.refused?"<span class=\"refsum\"><b>"+t.refused+"</b>Refused</span>":"");
+  drawTypeBar(c,t.total,ex);
 }
+/* The new look shows an LPN like its printed label: the prefix quieter and the digits in threes (VLT 004 040 281). The
+   gaps are spacing, not characters, so the text, copying, searching and every export keep the plain number. */
+function lpnShow(el,v){el.textContent=v;if(!document.documentElement.classList.contains("nl"))return;const m=/^([A-Z]{3})(\d{3})(\d{3})(\d{3})$/.exec(v);if(!m)return;
+  el.textContent="";const sp=(c,t)=>{const s=document.createElement("span");s.className=c;s.textContent=t;el.appendChild(s)};sp("lp",m[1]);sp("lg",m[2]);sp("lg",m[3]);sp("lg",m[4])}
+/* The new look's bar under the totals: one segment per pallet type, sized by its count, then what's still to come
+   (expected pallets not logged yet). Decoration only: the numbers are in the totals beside it. */
+function drawTypeBar(c,total,ex){if(!document.documentElement.classList.contains("nl"))return;let bar=$("tbar");
+  if(!bar){bar=document.createElement("div");bar.id="tbar";bar.className="tbar";bar.setAttribute("aria-hidden","true");$("sum").after(bar)}
+  const seg=[["bb",c.BB],["fm",c.FMCG],["fp",c.FPP],["mx",c.Mixed],["left",ex>0?Math.max(ex-total,0):0]];
+  if(bar.children.length!==seg.length){bar.textContent="";seg.forEach(([k])=>{const i=document.createElement("i");i.className=k;bar.appendChild(i)})}
+  // The segments stay and only change size, so the bar grows smoothly as pallets are added.
+  seg.forEach(([k,n],x)=>{const i=bar.children[x];i.hidden=!n;i.style.flexGrow=n});bar.hidden=!seg.some(x=>x[1]>0);}
 /* Pallets received, by type: refused pallets (sent back with the driver) are left out and counted on their own. Used by
    the totals on screen and by every export. */
 function typeCounts(list){

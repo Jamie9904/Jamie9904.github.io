@@ -42,6 +42,59 @@ module.exports = async ({ browser, URL0 }) => {
     await q.close();
   }
 
+  // The new look (newLook): on gives graphite and paper that follow the phone and IBM Plex Sans, marked on <html> from the
+  // first frame; off keeps the navy look and Atkinson Hyperlegible; in testing adds a note above the colours in Settings.
+  for (const [on, test] of [[true, true], [false, false]]) {
+    p = await withConfig(375, "window.LPN_CONFIG=" + JSON.stringify({ features: { newLook: on }, testing: { newLook: test } }) + ";");
+    await p.emulateMedia({ colorScheme: "dark" }); await p.waitForTimeout(150);
+    s = await p.evaluate(async () => {
+      const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+      await document.fonts.ready;
+      const out = { nl: document.documentElement.classList.contains("nl"), bg: css("--bg"), font: getComputedStyle(document.body).fontFamily };
+      openHelp("settings", "Settings"); const b = document.getElementById("panelBody");
+      out.note = !!b.querySelector('.testnote[data-test="newLook"]'); out.follow = document.getElementById("setFollow").checked; out.followText = document.getElementById("setFollow").closest("label").textContent;
+      out.quick = [...b.querySelectorAll("#setThemes button")].map(x => x.textContent || x.getAttribute("aria-label")).join("|"); closeHelp();
+      // Grouped LPNs (display only) and the bar of pallet types under the totals.
+      rows = [{ lpn: "VLT004040281", type: "BB", fsdu: false }, { lpn: "QUB001899182", type: "FMCG", fsdu: false }, { lpn: "RUN001831102", type: "BB", fsdu: false }]; save();
+      document.getElementById("expect").value = "5"; render();
+      const e = document.querySelector("#body .lpnedit"); out.lpnText = e.textContent; out.groups = e.querySelectorAll(".lg").length;
+      const bar = document.getElementById("tbar"); out.bar = bar && !bar.hidden && bar.getClientRects().length ? [...bar.children].filter(i => !i.hidden).map(i => i.className + i.style.flexGrow).join(",") : "";
+      rows = []; save(); document.getElementById("expect").value = ""; render();
+      return out; });
+    if (on) {
+      check("new look on: marked on <html>, graphite in dark mode, IBM Plex Sans, Follow phone on from the start, Graphite and Paper quick themes, and the in-testing note in Settings", s.nl && s.bg === "#111315" && /^"?IBM Plex Sans/.test(s.font) && s.follow && /graphite and orange/.test(s.followText) && /Graphite and orange/.test(s.quick) && s.note, s);
+      check("new look on: LPNs show grouped in threes but their text stays the plain number, and a bar of pallet types (with what is still to come) sits under the totals", s.lpnText === "VLT004040281" && s.groups === 3 && s.bar === "bb2,fm1,left2", s);
+    } else {
+      check("new look off: the navy look and Atkinson Hyperlegible as before, Follow phone off, no note", !s.nl && s.bg === "#0c1830" && /^"?Atkinson Hyperlegible/.test(s.font) && !s.follow && /navy and orange/.test(s.followText) && !/Graphite/.test(s.quick) && !s.note, s);
+      check("new look off: LPNs and totals as before (no grouping, no bar of pallet types)", s.lpnText === "VLT004040281" && s.groups === 0 && s.bar === "", s);
+    }
+    await p.ctx.close();
+  }
+
+  // New look: a grouped LPN never splits across lines (people read the last digits), and never pushes the page sideways.
+  for (const [w, size] of [[480, "1"], [360, "1.25"]]) {
+    p = await withConfig(w, "window.LPN_CONFIG=" + JSON.stringify({ features: { newLook: true }, testing: {} }) + ";");
+    s = await p.evaluate(size => { cfg.size = size; applyCfg(); rows = [{ lpn: "VLT004040280", type: "Mixed", fsdu: false }, { lpn: "QUB001899182", type: "FMCG", fsdu: true }]; save(); render();
+      const b = document.querySelector("#body .lpnedit"), r = document.createRange(); r.selectNodeContents(b);
+      const tops = new Set([...r.getClientRects()].map(x => Math.round(x.top))); const out = { lines: tops.size, gap: getComputedStyle(b.querySelector(".lg")).marginLeft, page: document.documentElement.scrollWidth - innerWidth };
+      rows = []; save(); render(); return out; }, size);
+    if (w >= 420) check("new look at " + w + " px: the grouped LPN stays on one line and the page doesn't scroll sideways", s.lines === 1 && s.page <= 0, s);
+    else check("new look at " + w + " px with Extra large text: no gaps in the LPN (it wraps as before when it must) and the page doesn't scroll sideways", s.gap === "0px" && s.page <= 0, s);
+    await p.ctx.close();
+  }
+
+  // Download the Android app (apkDownload): a link to the public release's APK in Settings, gone when switched off.
+  // Build 67's joke ("six seven") shows only for build 67, so build 68 drops it by itself.
+  for (const on of [true, false]) {
+    p = await withConfig(375, "window.LPN_CONFIG=" + JSON.stringify({ features: { apkDownload: on }, testing: {} }) + ";");
+    s = await p.evaluate(() => { openHelp("settings", "Settings"); const a = document.getElementById("apkDl");
+      const out = { href: a ? a.getAttribute("href") : "", text: a ? a.textContent : "", j67: sixSeven(67), j68: sixSeven(68), j66: sixSeven("66") }; closeHelp(); return out; });
+    if (on) check("Settings › Android app links to the APK on the public Android app release", s.href === "https://github.com/Jamie9904/Jamie9904.github.io/releases/download/android-app/LPN-Pallet-Log.apk" && s.text === "Download the Android app", s);
+    else check("with apkDownload off there is no Android app download in Settings", !s.href, s);
+    if (on) check("build 67 says six seven; builds 66 and 68 don't", /six seven/.test(s.j67) && s.j68 === "" && s.j66 === "", s);
+    await p.ctx.close();
+  }
+
   // Everything off.
   p = await withConfig(375, "window.LPN_CONFIG=" + JSON.stringify({ features: all(false), testing: {} }) + ";");
   s = await p.evaluate(async () => {

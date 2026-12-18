@@ -87,7 +87,7 @@ public class TextScanActivity extends AppCompatActivity {
         int pad = dp(14);
         LinearLayout strip = new LinearLayout(this);
         strip.setOrientation(LinearLayout.VERTICAL);
-        strip.setBackgroundColor(Color.parseColor("#D90c1830"));
+        strip.setBackgroundColor(Color.parseColor("#D9111315"));
         status = new TextView(this);
         status.setTextColor(Color.WHITE);
         status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
@@ -96,7 +96,7 @@ public class TextScanActivity extends AppCompatActivity {
         status.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);
         strip.addView(status);
         recent = new TextView(this);
-        recent.setTextColor(Color.parseColor("#9db0d0"));
+        recent.setTextColor(Color.parseColor("#A4AAB2"));
         recent.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         recent.setPadding(0, dp(4), 0, 0);
         strip.addView(recent);
@@ -104,7 +104,7 @@ public class TextScanActivity extends AppCompatActivity {
         panel.setOrientation(LinearLayout.HORIZONTAL);
         panel.setGravity(Gravity.CENTER_VERTICAL);
         android.graphics.drawable.GradientDrawable sheetBg = new android.graphics.drawable.GradientDrawable();
-        sheetBg.setColor(Color.parseColor("#F20c1830"));
+        sheetBg.setColor(Color.parseColor("#F2111315"));
         float sheetR = dp(28); sheetBg.setCornerRadii(new float[] { sheetR, sheetR, sheetR, sheetR, 0, 0, 0, 0 });
         panel.setBackground(sheetBg); // a rounded sheet, as in the camera scanner
         undoBtn = button("Remove last");
@@ -117,7 +117,7 @@ public class TextScanActivity extends AppCompatActivity {
         panel.addView(torchBtn, gap(new LinearLayout.LayoutParams(0, dp(52), 1f)));
         Button done = button("Done");
         android.graphics.drawable.GradientDrawable dg = new android.graphics.drawable.GradientDrawable();
-        dg.setCornerRadius(dp(16)); dg.setColor(Color.parseColor("#ff8a2a"));
+        dg.setCornerRadius(dp(16)); dg.setColor(Color.parseColor("#ff8a1f"));
         done.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(Color.parseColor("#33ffffff")), dg, null));
         done.setTextColor(Color.parseColor("#1a0e02")); done.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         done.setOnClickListener(v -> finish());
@@ -128,8 +128,8 @@ public class TextScanActivity extends AppCompatActivity {
         root.addView(panel, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
         strip.setPadding(pad, pad + dp(24), pad, pad);
         panel.setPadding(pad, pad, pad, pad + dp(16));
-        getWindow().setStatusBarColor(Color.parseColor("#0c1830"));
-        getWindow().setNavigationBarColor(Color.parseColor("#0c1830"));
+        getWindow().setStatusBarColor(Color.parseColor("#0B0C0E"));
+        getWindow().setNavigationBarColor(Color.parseColor("#0B0C0E"));
         androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(false);
         ViewCompat.setOnApplyWindowInsetsListener(strip, (v, insets) -> {
             Insets b = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
@@ -174,7 +174,7 @@ public class TextScanActivity extends AppCompatActivity {
         // As in the camera scanner: rounded, a light outline on the dark panel (Done is the orange main button).
         g.setCornerRadius(dp(16)); g.setStroke(dp(1), Color.parseColor("#3Dffffff")); g.setColor(Color.TRANSPARENT);
         b.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(Color.parseColor("#33ffffff")), g, null));
-        b.setTextColor(new ColorStateList(new int[][] { { -android.R.attr.state_enabled }, {} }, new int[] { Color.parseColor("#6b7d99"), Color.parseColor("#eaf0fa") }));
+        b.setTextColor(new ColorStateList(new int[][] { { -android.R.attr.state_enabled }, {} }, new int[] { Color.parseColor("#6B7178"), Color.parseColor("#eaf0fa") }));
         return b;
     }
 
@@ -301,7 +301,7 @@ public class TextScanActivity extends AppCompatActivity {
             if (forget != null) { a.sent.remove(forget); a.seen.remove(forget); } // removed: it can be read again
             a.applyState();
             if ("ok".equals(flash)) a.frame.flash(Color.parseColor("#3ccf6e"));
-            if ("warn".equals(flash)) a.frame.flash(Color.parseColor("#ff8a2a"));
+            if ("warn".equals(flash)) a.frame.flash(Color.parseColor("#ff8a1f"));
         });
     }
 

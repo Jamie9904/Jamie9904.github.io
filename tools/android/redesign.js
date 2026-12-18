@@ -544,9 +544,9 @@
     "html.rd #cmpCard .cmpsteps>.grow:first-child>.row>button:not(#cmpTally){display:none!important}",
     "html.rd:not(.rd-saved) #cmpCard #cmpHist{display:none!important}html.rd.rd-saved #cmpCard #cmpHist{display:block}",
     "html.rd #cmpLogName:not(:empty){background:var(--sel,#1a3562);border-radius:16px;padding:14px 16px;color:var(--ink,#eaf0fa)!important;margin:4px 0 8px}",
-    "html.rd.apkm-cmp #cmpBody>.act{position:sticky;bottom:0;z-index:5;background:var(--bg,#0c1830);margin:12px -18px 0;padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 20px rgba(0,0,0,.25)}",
-    "html.rd.apkm-cmp #cmpBody>.act{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;flex-wrap:nowrap!important}html.rd.apkm-cmp #cmpBody>.act>.row{flex:1;display:flex!important;flex-direction:row!important;gap:8px;flex-wrap:nowrap!important;margin:0}",
-    "html.rd.apkm-cmp #cmpBody>.act button{min-height:52px;border-radius:16px;margin:0;width:auto}html.rd.apkm-cmp #cmpBody>.act>.row>button{flex:1}html.rd.apkm-cmp #cmpClear{flex:none;padding:0 14px}",
+    "html.rd.apkm-cmp #cmpSide>.act{position:sticky;bottom:0;z-index:5;background:var(--bg,#0c1830);margin:12px -18px 0;padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 20px rgba(0,0,0,.25)}",
+    "html.rd.apkm-cmp #cmpSide>.act{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;flex-wrap:nowrap!important}html.rd.apkm-cmp #cmpSide>.act>.row{flex:1;display:flex!important;flex-direction:row!important;gap:8px;flex-wrap:nowrap!important;margin:0}",
+    "html.rd.apkm-cmp #cmpSide>.act button{min-height:52px;border-radius:16px;margin:0;width:auto}html.rd.apkm-cmp #cmpSide>.act>.row>button{flex:1}html.rd.apkm-cmp #cmpClear{flex:none;padding:0 14px}",
     "html.rd.apkm-cmp #cmpExpMenu{display:none!important}",
     "html.rd #cmpCard textarea{border-radius:16px}",
     // Results: the lists as cards under coloured headings
@@ -591,7 +591,7 @@
     // Room under the log for the docked entry panel as well as the bottom bar, so the last pallets (and an open edit row)
     // can be scrolled up clear of it.
     "html.rd.apkm-log main{padding-bottom:calc(var(--dockh,220px) + var(--navh,0px) + 16px)}",
-    "html.rd.apkm-cmp #cmpBody>.act{bottom:var(--navh,0px)!important;padding-bottom:12px!important}html.rd.apkm-cmp main{padding-bottom:calc(var(--navh,0px) + 16px)}",
+    "html.rd.apkm-cmp #cmpSide>.act{bottom:var(--navh,0px)!important;padding-bottom:12px!important}html.rd.apkm-cmp main{padding-bottom:calc(var(--navh,0px) + 16px)}",
     // ↓ Latest in the middle, clear of each row's remove button on the right
     "html.rd .tolatest{right:auto!important;left:50%!important;transform:translateX(-50%)}",
     // Short screens: the count card on one line (number, then the type totals), so more of the log shows

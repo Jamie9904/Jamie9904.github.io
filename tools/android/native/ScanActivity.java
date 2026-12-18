@@ -84,7 +84,7 @@ public class ScanActivity extends AppCompatActivity {
     static volatile boolean sFsdu = false, sCanUndo = false, sBig = false, sAllIn = false;
     private Button doneBtn;
     // The pallet type colours from the main screen (styles.css --bb, --fm, --fp, --mx), sent by the page; these are the same values.
-    static volatile String[] sColours = { "#dba56c", "#6fa8ff", "#a9c95a", "#c79bf0" };
+    static volatile String[] sColours = { "#C9925A", "#5B8DEF", "#8DB24A", "#A77BD9" };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -100,7 +100,7 @@ public class ScanActivity extends AppCompatActivity {
         int pad = dp(14);
         LinearLayout strip = new LinearLayout(this);
         strip.setOrientation(LinearLayout.VERTICAL);
-        strip.setBackgroundColor(Color.parseColor("#D90c1830"));
+        strip.setBackgroundColor(Color.parseColor("#D9111315"));
         // The last pallet's DC in large letters ("RUGBY · 3 of 4"), readable at arm's length; orange for an unknown one.
         dcBig = new TextView(this);
         dcBig.setTextColor(Color.WHITE);
@@ -117,14 +117,14 @@ public class ScanActivity extends AppCompatActivity {
         strip.addView(status);
         // Pallets per DC so far ("Rugby 12 · Vault 8"), from the page.
         dcs = new TextView(this);
-        dcs.setTextColor(Color.parseColor("#dfe7f5"));
+        dcs.setTextColor(Color.parseColor("#ECEEF0"));
         dcs.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         dcs.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         dcs.setPadding(0, dp(6), 0, 0);
         dcs.setVisibility(android.view.View.GONE);
         strip.addView(dcs);
         recent = new TextView(this);
-        recent.setTextColor(Color.parseColor("#9db0d0"));
+        recent.setTextColor(Color.parseColor("#A4AAB2"));
         recent.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         recent.setPadding(0, dp(4), 0, 0);
         strip.addView(recent);
@@ -132,13 +132,13 @@ public class ScanActivity extends AppCompatActivity {
         panel.setOrientation(LinearLayout.VERTICAL);
         // The bottom panel as a rounded sheet, and the types in one dark track (as the app's redesigned screens).
         android.graphics.drawable.GradientDrawable sheetBg = new android.graphics.drawable.GradientDrawable();
-        sheetBg.setColor(Color.parseColor("#F20c1830"));
+        sheetBg.setColor(Color.parseColor("#F2111315"));
         float sheetR = dp(28); sheetBg.setCornerRadii(new float[] { sheetR, sheetR, sheetR, sheetR, 0, 0, 0, 0 });
         panel.setBackground(sheetBg);
         LinearLayout types = new LinearLayout(this);
         types.setOrientation(LinearLayout.HORIZONTAL);
         android.graphics.drawable.GradientDrawable track = new android.graphics.drawable.GradientDrawable();
-        track.setColor(Color.parseColor("#15233f")); track.setCornerRadius(dp(16));
+        track.setColor(Color.parseColor("#22262C")); track.setCornerRadius(dp(16));
         types.setBackground(track); types.setPadding(dp(4), dp(4), dp(4), dp(4));
         for (int i = 0; i < TYPES.length; i++) {
             final String t = TYPES[i];
@@ -159,7 +159,7 @@ public class ScanActivity extends AppCompatActivity {
         fsduBox.setText("FSDU");
         fsduBox.setTextColor(Color.WHITE);
         fsduBox.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        fsduBox.setButtonTintList(ColorStateList.valueOf(Color.parseColor("#ff8a2a")));
+        fsduBox.setButtonTintList(ColorStateList.valueOf(Color.parseColor("#ff8a1f")));
         fsduBox.setOnCheckedChangeListener((v, on) -> { if (applying) return; sFsdu = on; LpnNativePlugin.scanEvent("scanFsdu", new com.getcapacitor.JSObject().put("on", on)); });
         row.addView(fsduBox, new LinearLayout.LayoutParams(0, dp(52), 1f));
         undoBtn = button("Remove last");
@@ -185,8 +185,8 @@ public class ScanActivity extends AppCompatActivity {
         root.addView(panel, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
         strip.setPadding(pad, pad + dp(24), pad, pad); // until the real bar sizes arrive
         panel.setPadding(pad, pad, pad, pad + dp(16));
-        getWindow().setStatusBarColor(Color.parseColor("#0c1830"));
-        getWindow().setNavigationBarColor(Color.parseColor("#0c1830"));
+        getWindow().setStatusBarColor(Color.parseColor("#0B0C0E"));
+        getWindow().setNavigationBarColor(Color.parseColor("#0B0C0E"));
         androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(false);
         ViewCompat.setOnApplyWindowInsetsListener(strip, (v, insets) -> {
             Insets b = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
@@ -387,7 +387,7 @@ public class ScanActivity extends AppCompatActivity {
             } else {
                 // Otherwise Done is the main button, in the app's orange.
                 android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-                g.setCornerRadius(dp(16)); g.setColor(Color.parseColor("#ff8a2a"));
+                g.setCornerRadius(dp(16)); g.setColor(Color.parseColor("#ff8a1f"));
                 doneBtn.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(Color.parseColor("#33ffffff")), g, null));
                 doneBtn.setTextColor(Color.parseColor("#1a0e02"));
                 doneBtn.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
@@ -424,7 +424,7 @@ public class ScanActivity extends AppCompatActivity {
         a.runOnUiThread(() -> {
             boolean on = text != null && !text.isEmpty();
             a.dcBig.setText(on ? text : "");
-            a.dcBig.setTextColor(Color.parseColor(warn ? "#ff8a2a" : "#ffffff"));
+            a.dcBig.setTextColor(Color.parseColor(warn ? "#ff8a1f" : "#ffffff"));
             a.dcBig.setContentDescription(on ? text.toLowerCase(java.util.Locale.UK) : null);
             a.dcBig.setVisibility(on ? android.view.View.VISIBLE : android.view.View.GONE);
         });
@@ -436,7 +436,7 @@ public class ScanActivity extends AppCompatActivity {
         a.runOnUiThread(() -> {
             if (text != null) a.status.setText(text);
             if (a.frame != null && "ok".equals(flash)) a.frame.flash(Color.parseColor("#3ccf6e"));
-            if (a.frame != null && "warn".equals(flash)) a.frame.flash(Color.parseColor("#ff8a2a"));
+            if (a.frame != null && "warn".equals(flash)) a.frame.flash(Color.parseColor("#ff8a1f"));
             if (close) { a.closeReason = "check"; a.frame.postDelayed(a::finish, "warn".equals(flash) ? 500 : 0); }
         });
     }

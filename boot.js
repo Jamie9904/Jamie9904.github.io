@@ -12,5 +12,7 @@
     }
     // Only the Manifest check left: it is the whole page, open from the start (as applySite sets it).
     if (f.palletLog === false && f.manifestCheck !== false) h.classList.add("cmponly");
+    // The new look (graphite and paper, IBM Plex Sans): on unless config.js switches it off, like every feature.
+    if (f.newLook !== false) h.classList.add("nl");
   } catch (e) {}
 })();

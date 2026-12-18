@@ -11,10 +11,14 @@
     // As panels.js's themeNow(): Follow phone gives navy in dark mode and light in light mode. The first open after the
     // update that turned Follow phone on (android.js followOnce) follows too, while the colours are the standard ones.
     var first = !get("lpnapkfollow1"), hex = /^#[0-9a-f]{6}$/i;
-    var std = !t || (String(t.bg).toLowerCase() === "#0c1830" && String(t.ac).toLowerCase() === "#ff8a2a");
+    // The new look (config.js newLook) uses graphite and paper; the old look navy and a light grey.
+    var nl = !(window.LPN_CONFIG && window.LPN_CONFIG.features && window.LPN_CONFIG.features.newLook === false);
+    var D = nl ? "#111315" : "#0c1830", LT = nl ? "#f6f5f2" : "#eef1f6";
+    var tb = t ? String(t.bg).toLowerCase() : "", ta = t ? String(t.ac).toLowerCase() : "";
+    var std = !t || (tb === "#0c1830" && ta === "#ff8a2a") || (tb === "#111315" && ta === "#ff8a1f");
     var follow = (t && t.follow === true) || (first && std);
     var light = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
-    var bg = follow ? (light ? "#eef1f6" : "#0c1830") : (t && hex.test(t.bg) ? t.bg : "#0c1830");
+    var bg = follow ? (light ? LT : D) : (t && hex.test(t.bg) ? t.bg : D);
     var st = document.createElement("style"); st.id = "apkBoot";
     st.textContent = "html.apkboot{background:" + bg + "}html.apkboot body{visibility:hidden}";
     document.head.appendChild(st);

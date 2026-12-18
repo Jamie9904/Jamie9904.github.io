@@ -59,6 +59,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
         phoneColours: async () => ({ available: true, bg: "#1a1c1e", ac: "#9ecaff" }),
         scanners: async () => ({ names: [] }),
         notify: async o => { window.Capacitor.Plugins.LpnNative.calls.push(["notify", o.title, o.text]); return { shown: true }; },
+        glasses: async o => { window.Capacitor.Plugins.LpnNative.calls.push(o.off ? ["glasses", "off"] : ["glasses", o.title, o.text, o.max, o.now]); return { shown: !o.off }; },
         askNotify: async () => { window.Capacitor.Plugins.LpnNative.calls.push(["askNotify"]); return { asked: true }; },
         startTextScan: async o => { window.Capacitor.Plugins.LpnNative.calls.push(["textScan", (o || {}).target]); },
         textScanStatus: async o => { window.Capacitor.Plugins.LpnNative.calls.push(["textStatus", o.text, o.flash, o.recent, o.canUndo, o.forget]); },
@@ -656,7 +657,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     rows = Array.from({ length: 30 }, (x, i) => ({ lpn: "VLT00404" + (1300 + i), type: "BB", fsdu: false })); save(); render();
     LPN_APK_MODE("log"); await wait(200); const nh = getComputedStyle(document.documentElement).getPropertyValue("--navh").trim();
     out.log = getComputedStyle(nav).display + "|" + cur() + "|" + (nh === Math.round(nav.getBoundingClientRect().height) + "px" && getComputedStyle(document.querySelector(".card.entry")).bottom === nh);
-    LPN_APK_MODE("cmp"); await wait(80); const act = document.querySelector("#cmpBody>.act").getBoundingClientRect(); out.cmp = getComputedStyle(nav).display + "|" + cur() + "|" + (act.bottom <= nav.getBoundingClientRect().top + 2);
+    LPN_APK_MODE("cmp"); await wait(80); const act = document.querySelector("#cmpSide>.act").getBoundingClientRect(); out.cmp = getComputedStyle(nav).display + "|" + cur() + "|" + (act.bottom <= nav.getBoundingClientRect().top + 2);
     LPN_APK_MODE("menu"); await wait(50); out.menu = cur();
     document.documentElement.classList.remove("apkm-menu"); document.documentElement.classList.add("apkm-cmp"); await wait(50); out.byClass = cur(); LPN_APK_MODE("menu"); await wait(50);
     LPN_APK_MODE("log"); await wait(50); const tb = document.getElementById("toLatest"), wasH = tb.hidden; tb.hidden = false; const tl = getComputedStyle(tb); out.latest = Math.abs(parseFloat(tl.left) - innerWidth / 2) < 2; tb.hidden = wasH;
@@ -671,7 +672,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     theme = keepT; saveTheme(); applyTheme(); return out; });
   await page.emulateMedia({ colorScheme: "light" }); await page.waitForTimeout(200); const lightBg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
   await page.emulateMedia({ colorScheme: "dark" }); await page.waitForTimeout(200); const darkBg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
-  check("Follow phone is on by default in the Android app (light when the phone is light, navy when dark), set once and only over the standard colours", s.on && s.flag === "1" && s.custom && s.once && /^#eef1f6$/i.test(lightBg) && /^#0c1830$/i.test(darkBg), { s, lightBg, darkBg });
+  check("Follow phone is on by default in the Android app (paper when the phone is light, graphite when dark, with the new look), set once and only over the standard colours", s.on && s.flag === "1" && s.custom && s.once && /^#f6f5f2$/i.test(lightBg) && /^#111315$/i.test(darkBg), { s, lightBg, darkBg });
   // Results per DC in Manifest check.
   s = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); LPN_APK_MODE("cmp"); await wait(50);
     document.getElementById("cmpLogNums").value = "VLT004040801\nVLT004040802\nRBY006292401\nRUN0001830801"; document.getElementById("cmpNums").value = "VLT004040801\nVLT004040899\nRUN0001830801";
@@ -883,6 +884,28 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     const u = [...document.querySelectorAll("#undoBar button, .undo button")].find(b => /Undo/.test(b.textContent)); out.undo = !!u; if (u) u.click(); await wait(100); out.back = rows.length;
     rows = keep; save(); render(); return out; });
   check("swiping a row left past 40% removes it with Undo; a short swipe springs back", s.short === "3|" && s.long === "VLT004040281,VLT004040283" && s.undo && s.back === 3, s);
+  // Smart glasses: off by default; switched on, a notification follows the count; empty log or off removes it.
+  s = await page.evaluate(async () => {
+    const N = window.Capacitor.Plugins.LpnNative, wait = ms => new Promise(r => setTimeout(r, ms)), g = () => N.calls.filter(c => c[0] === "glasses");
+    try { localStorage.removeItem("lpnapkglasses"); } catch (e) {}
+    N.calls.length = 0; rows = [{ lpn: "VLT004040281", type: "BB", fsdu: false }]; save(); render(); await wait(500);
+    const offFirst = g().filter(c => c[1] !== "off").length;
+    openHelp("settings", "Settings"); await wait(200); const box = document.getElementById("apkGlasses"), shown = !!box, def = box && box.checked;
+    box.checked = true; box.dispatchEvent(new Event("change")); await wait(100); closeHelp();
+    document.getElementById("expect").value = "5"; document.getElementById("expect").dispatchEvent(new Event("input"));
+    rows.push({ lpn: "QUB001899182", type: "FMCG", fsdu: true }); save(); render(); await wait(500);
+    const after = g()[g().length - 1];
+    rows = []; save(); render(); await wait(500); const cleared = g()[g().length - 1];
+    try { localStorage.removeItem("lpnapkglasses"); } catch (e) {} document.getElementById("expect").value = "";
+    return { offFirst, shown, def, after: after && after.slice(1).join("|"), cleared: cleared && cleared.join("|") };
+  });
+  check("Settings › Delivery progress notification: off by default; switched on, a notification follows the pallet count; an empty log removes it",
+    s.offFirst === 0 && s.shown && s.def === false && s.after === "2 of 5 pallets · 3 to go|BB 1 · FMCG 1 · FSDU 1 · Last QUB001899182|5|2" && s.cleared === "glasses|off", JSON.stringify(s));
+
+  // Build 67's "six seven" joke is for the website only.
+  s = await page.evaluate(() => ({ j: sixSeven(67), foot: document.getElementById("verText") ? document.getElementById("verText").textContent : "" }));
+  check("the website's build 67 joke (six seven) isn't in the Android app", s.j === "" && !/six seven/.test(s.foot), s);
+
   // Fewer pallets than expected: the Export sheet asks first. The tenth pallet gets a longer buzz, Export says the totals
   // out loud (with the spoken count on), and the scanner hears about Night mode.
   s = await page.evaluate(async () => {

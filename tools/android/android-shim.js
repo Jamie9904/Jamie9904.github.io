@@ -448,6 +448,7 @@
         + '<h4 class="apksub">Display</h4>'
         + (has("palletLog") ? '<label class="chk"><input type="checkbox" id="apkBig"><span><b class="apkt">Bigger buttons, for gloves</b><small class="apkd">Add, Scan, the pallet types, Undo, and the camera scanner’s buttons.</small></span></label>' : "")
         + '<div class="row"><button type="button" id="apkColours" hidden>Use the phone’s colours</button></div>'
+        + (has("palletLog") ? '<h4 class="apksub">Notifications</h4><label class="chk"><input type="checkbox" id="apkGlasses"><span><b class="apkt">Delivery progress notification</b><small class="apkd">Keeps a notification with the pallet count, the types and the last LPN up to date while you scan. It makes no sound.</small></span></label>' : "")
         + '<h4 class="apksub">Exports</h4><p class="note" id="apkDirNote"></p><div class="row"><button type="button" id="apkDirPick">Choose a folder for exports</button><button type="button" id="apkDirOff" hidden>Stop saving there</button></div>'
         + '<div class="row"><button type="button" id="apkFilesSet">Exported files</button></div>';
       $("panelBody").prepend(box);
@@ -456,7 +457,8 @@
       $("apkFilesSet").onclick = () => showFiles();
       const sw = (id, key, def) => { const c = $(id); if (!c) return; c.checked = pref(key, def); c.onchange = () => { try { localStorage.setItem(key, c.checked ? "on" : "off"); } catch (e) {} }; };
       sw("apkQuiet", "lpnapkquiet", true); sw("apkDcWarn", "lpnapkdcwarn", true); sw("apkFpp", "lpnapkfpp", true); sw("apkAutoTorch", "lpnapkautotorch", true);
-      sw("apkCam", "lpnapkcamscan", true); sw("apkSpeak", "lpnapkspeak", false); sw("apkBig", "lpnapkbig", false); sw("apkHand", "lpnapkhand", true); sw("apkTen", "lpnapkten", true); sw("apkNight", "lpnapknight", false);
+      sw("apkCam", "lpnapkcamscan", true); sw("apkSpeak", "lpnapkspeak", false); sw("apkBig", "lpnapkbig", false); sw("apkHand", "lpnapkhand", true); sw("apkTen", "lpnapkten", true); sw("apkNight", "lpnapknight", false); sw("apkGlasses", "lpnapkglasses", false);
+      if ($("apkGlasses")) $("apkGlasses").addEventListener("change", () => { if ($("apkGlasses").checked && N() && typeof N().askNotify === "function") N().askNotify().catch(() => {}); syncGlasses(); });
       if ($("apkHand")) $("apkHand").addEventListener("change", syncHand);
       const dirShow = () => { const d = dirGet(), n = $("apkDirNote"); if (!n) return;
         n.textContent = "Exports are saved in Documents › LPN Pallet Log" + (d ? " and in " + d.name + "." : ". Choose a folder (for example a OneDrive or Google Drive folder on this phone) to put a copy of every export there too.");
@@ -1365,6 +1367,32 @@
   if (N()) window.addEventListener("load", () => {
     syncContinue();
     if (typeof window.save === "function") { const orig = window.save; window.save = function () { const r = orig.apply(this, arguments); clearTimeout(contT); contT = setTimeout(syncContinue, 1000); return r; }; }
+  });
+
+  /* Smart glasses: a notification kept up to date with the delivery's count, for glasses that show the phone's
+     notifications (RayNeo iO). Off unless switched on in Settings › Android app. */
+  let glT = 0, glLast = "start"; // "start": the first sync clears a notification left from before the app was closed
+  function glassesMsg() {
+    const n = rows.length, t = typeCounts(), ex = parseInt(($("expect") || {}).value, 10);
+    const title = ex > 0 ? n + " of " + ex + " pallets" + (n < ex ? " · " + (ex - n) + " to go" : n === ex ? " · all here" : " · " + (n - ex) + " over") : n + (n === 1 ? " pallet" : " pallets");
+    const parts = TYPES.filter(k => t.c[k]).map(k => k + " " + t.c[k]);
+    if (t.fsdu) parts.push("FSDU " + t.fsdu); if (t.refused) parts.push(t.refused + " refused");
+    const last = rows[n - 1]; if (last) parts.push("Last " + last.lpn);
+    return { title, text: parts.join(" · "), max: ex > 0 ? ex : 0, now: n };
+  }
+  function syncGlasses() {
+    if (!N() || typeof N().glasses !== "function") return;
+    const on = pref("lpnapkglasses", false) && has("palletLog") && rows.length > 0;
+    if (!on) { if (glLast) { glLast = ""; N().glasses({ off: true }).catch(() => {}); } return; }
+    const m = glassesMsg(), key = m.title + "|" + m.text;
+    if (key === glLast) return; glLast = key;
+    N().glasses(m).catch(() => {});
+  }
+  window.LPN_APK_GLASSES = syncGlasses;
+  if (N()) window.addEventListener("load", () => {
+    syncGlasses();
+    if (typeof window.save === "function") { const orig = window.save; window.save = function () { const r = orig.apply(this, arguments); clearTimeout(glT); glT = setTimeout(syncGlasses, 300); return r; }; }
+    const ex = $("expect"); if (ex) ex.addEventListener("input", () => { clearTimeout(glT); glT = setTimeout(syncGlasses, 300); });
   });
 
   /* Volume-down: starts Live scan, or stops it. On unless switched off in Settings, and only with Live scan on. */

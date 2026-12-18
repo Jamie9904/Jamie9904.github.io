@@ -339,7 +339,7 @@ module.exports = async ({ browser, URL0 }) => {
       c.createOscillator = () => { const o = mk(); const st = o.start.bind(o); o.start = t => { freqs.push(o.frequency.value); st(t); }; return o; }; return c; };
     actx = null; cfg.sound = true; openHelp("settings", "Settings"); const t = document.getElementById("setTone"); t.value = "chirp"; t.dispatchEvent(new Event("change"));
     out.saved = JSON.parse(localStorage.getItem("lpncfg")).tone; out.chirp = freqs.join(","); freqs.length = 0; sfx("warn"); out.warn = freqs.join(",");
-    const q = document.getElementById("setQuick"); out.def = q.value.split("\n")[0]; q.value = "Seal broken\n  Trailer   not swept \n\nNo manifest"; q.dispatchEvent(new Event("input")); closeHelp();
+    const q = document.getElementById("setQuick"); out.box = q.tagName; out.dupIds = [...document.querySelectorAll("[id]")].map(e => e.id).filter((v, i, all) => all.indexOf(v) !== i); out.def = q.value.split("\n")[0]; q.value = "Seal broken\n  Trailer   not swept \n\nNo manifest"; q.dispatchEvent(new Event("input")); closeHelp();
     cfg.tone = "classic"; saveCfg(); window.AudioContext = AC; actx = null;
     const n = document.getElementById("notes"); n.value = ""; const bs = [...document.querySelectorAll("#quickNotes button")]; out.chips = bs.map(b => b.textContent).join("|");
     bs[1].click(); bs[0].click(); bs[0].click(); out.notes = n.value; out.msg = document.getElementById("msg").textContent; out.kept = JSON.parse(localStorage.getItem("lpnlog")).notes;
@@ -356,7 +356,8 @@ module.exports = async ({ browser, URL0 }) => {
       c.hit === "Logged as #2 · BB: QUB001899182" && c.miss === "Not in this log: RBY006291167" && c.n === 2 && c.off === "false|false", c);
   }
   check("a chosen sound for an added pallet is kept and played; warnings always sound the same", s.saved === "chirp" && s.chirp === "990,1480" && s.warn === "300,300", s);
-  check("Quick notes: your own list (tidied) under Delivery notes, a tap adds one to the notes once, and it's kept", s.def === "Seal broken" && s.chips === "+ Seal broken|+ Trailer not swept|+ No manifest"
+  check("no two parts of the page share an id with Settings open", s.dupIds.length === 0, s.dupIds);
+  check("Quick notes: your own list (tidied) under Delivery notes, a tap adds one to the notes once, and it's kept", s.box === "TEXTAREA" && s.def === "Seal broken" && s.chips === "+ Seal broken|+ Trailer not swept|+ No manifest"
     && s.notes === "Trailer not swept. Seal broken." && s.msg === "“Seal broken” is already in the notes." && s.kept === "Trailer not swept. Seal broken." && s.backup === '["A","B"]', s);
   check("no script errors", p.errors.length === 0, p.errors);
   await p.ctx.close();
