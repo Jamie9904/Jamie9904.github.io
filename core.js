@@ -376,8 +376,10 @@ function lpnShow(el,v){el.textContent=v;if(!document.documentElement.classList.c
    (expected pallets not logged yet). Decoration only: the numbers are in the totals beside it. */
 function drawTypeBar(c,total,ex){if(!document.documentElement.classList.contains("nl"))return;let bar=$("tbar");
   if(!bar){bar=document.createElement("div");bar.id="tbar";bar.className="tbar";bar.setAttribute("aria-hidden","true");$("sum").after(bar)}
-  const seg=[["bb",c.BB],["fm",c.FMCG],["fp",c.FPP],["mx",c.Mixed],["left",ex>0?Math.max(ex-total,0):0]].filter(x=>x[1]>0);
-  bar.hidden=!seg.length;bar.textContent="";seg.forEach(([k,n])=>{const i=document.createElement("i");i.className=k;i.style.flexGrow=n;bar.appendChild(i)})}
+  const seg=[["bb",c.BB],["fm",c.FMCG],["fp",c.FPP],["mx",c.Mixed],["left",ex>0?Math.max(ex-total,0):0]];
+  if(bar.children.length!==seg.length){bar.textContent="";seg.forEach(([k])=>{const i=document.createElement("i");i.className=k;bar.appendChild(i)})}
+  // The segments stay and only change size, so the bar grows smoothly as pallets are added.
+  seg.forEach(([k,n],x)=>{const i=bar.children[x];i.hidden=!n;i.style.flexGrow=n});bar.hidden=!seg.some(x=>x[1]>0);}
 /* Pallets received, by type: refused pallets (sent back with the driver) are left out and counted on their own. Used by
    the totals on screen and by every export. */
 function typeCounts(list){

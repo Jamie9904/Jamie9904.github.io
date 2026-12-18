@@ -58,7 +58,7 @@ module.exports = async ({ browser, URL0 }) => {
       rows = [{ lpn: "VLT004040281", type: "BB", fsdu: false }, { lpn: "QUB001899182", type: "FMCG", fsdu: false }, { lpn: "RUN001831102", type: "BB", fsdu: false }]; save();
       document.getElementById("expect").value = "5"; render();
       const e = document.querySelector("#body .lpnedit"); out.lpnText = e.textContent; out.groups = e.querySelectorAll(".lg").length;
-      const bar = document.getElementById("tbar"); out.bar = bar && !bar.hidden && bar.getClientRects().length ? [...bar.children].map(i => i.className + i.style.flexGrow).join(",") : "";
+      const bar = document.getElementById("tbar"); out.bar = bar && !bar.hidden && bar.getClientRects().length ? [...bar.children].filter(i => !i.hidden).map(i => i.className + i.style.flexGrow).join(",") : "";
       rows = []; save(); document.getElementById("expect").value = ""; render();
       return out; });
     if (on) {

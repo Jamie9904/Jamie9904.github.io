@@ -232,9 +232,14 @@ function applyTheme(){
     // Boxes on a mid-tone background are first moved away from the text colour if even pure white or black text
     // wouldn't be readable on them (4.6:1).
     {const away=dark?"#000000":"#ffffff",p0=v["--paper"];let pp=p0;for(let i=1;i<=10&&r(pole,pp)<4.6;i++)pp=mixC(p0,away,i/10);v["--paper"]=pp}
-    [["--ink",7],["--mu",4.5]].forEach(([k,want])=>{const c0=v[k];let c=c0;for(let i=1;i<=10&&Math.min(r(c,v["--paper"]),r(c,bg))<want;i++)c=mixC(c0,pole,i/10);v[k]=c})}
+    [["--ink",7],["--mu",4.8]].forEach(([k,want])=>{const c0=v[k];let c=c0;for(let i=1;i<=10&&Math.min(r(c,v["--paper"]),r(c,bg))<want;i++)c=mixC(c0,pole,i/10);v[k]=c})}
   // Warning colour (refused pallets, reminders, notes): moved towards the text colour until it is readable (4.5:1).
   {const r=(a,b)=>{const x=lumOf(a)+.05,y=lumOf(b)+.05;return Math.max(x,y)/Math.min(x,y)};const w0=v["--wn"];let w=w0;for(let i=1;i<=10&&Math.min(r(w,v["--paper"]),r(w,bg))<4.5;i++)w=mixC(w0,v["--ink"],i/10);v["--wn"]=w}
+  // Danger colour (Clear all, Missing, Damaged): moved towards the text colour until it is readable (4.5:1).
+  {const r=(a,b)=>{const x=lumOf(a)+.05,y=lumOf(b)+.05;return Math.max(x,y)/Math.min(x,y)};const d0=v["--dg"];if(d0){let d=d0;for(let i=1;i<=10&&Math.min(r(d,v["--paper"]),r(d,bg))<4.5;i++)d=mixC(d0,v["--ink"],i/10);v["--dg"]=d}}
+  // Accent for borders, tick boxes and focus marks (the LPN box, FSDU ticks, the date's focus ring): 3:1 against the
+  // background and the boxes, so they show on a light theme in daylight.
+  {const r=(a,b)=>{const x=lumOf(a)+.05,y=lumOf(b)+.05;return Math.max(x,y)/Math.min(x,y)};let acb=ac;for(let i=1;i<=10&&Math.min(r(acb,v["--paper"]),r(acb,bg))<3;i++)acb=mixC(ac,v["--ink"],i/10);v["--acb"]=acb}
   // Accent as text (headings, links, focus ring): moved towards the text colour until it is readable (4.5:1).
   {const r=(a,b)=>{const x=lumOf(a)+.05,y=lumOf(b)+.05;return Math.max(x,y)/Math.min(x,y)};let act=ac;for(let i=1;i<=10&&Math.min(r(act,v["--paper"]),r(act,bg))<4.5;i++)act=mixC(ac,v["--ink"],i/10);v["--act"]=act}
   const st=document.documentElement.style;

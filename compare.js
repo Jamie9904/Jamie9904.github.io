@@ -762,7 +762,7 @@ $("cmpHist").onchange=()=>{
 };
 $("cmpCheck").onclick=()=>{
   const C=cmpData();if(!C)return;
-  renderCmp(C);cmpMsg("Check the results below and fix anything that was misread. Then download or email the document.");
+  renderCmp(C);cmpMsg("Check the results and fix anything that was misread. Then download or email the document.");
 };
 $("cmpLogNums").addEventListener("input",()=>{if(!$("cmpRes").hidden)refreshCmp()});
 $("cmpNums").addEventListener("input",()=>{if(!$("cmpRes").hidden)refreshCmp()});
