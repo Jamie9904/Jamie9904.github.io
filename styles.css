@@ -375,7 +375,6 @@ details.opts>summary{white-space:nowrap;overflow:hidden}
 details.opts>summary .note{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cmpToggle,#manShow{min-height:44px}
 
-/* Demo video at the top of the Guide */
 .stepper{display:flex;gap:6px;align-items:stretch}.stepper input{flex:1;min-width:0;text-align:center}.stepper .step{min-width:48px;min-height:44px;padding:0;font-size:1.3rem;font-weight:700}
 .helpq{display:inline-grid;place-items:center;width:28px;height:28px;min-height:0;padding:0;margin-left:8px;border-radius:50%;font:700 .95rem/1 var(--ui);vertical-align:middle;position:relative}
 .helpq::after{content:"";position:absolute;inset:-9px} /* a 44 px tap area (26 px inside the border + 2 × 9) round the small circle */

@@ -836,6 +836,7 @@ function initSettings(){
   $("setMerge").checked=mergeLog;
   $("setMerge").onchange=()=>{mergeLog=$("setMerge").checked;try{localStorage.setItem("lpnmergelog",mergeLog?"1":"0")}catch(e){}};
   {const fl=$("setFollow");if(fl)testNote("newLook",fl.closest("label"),"beforebegin")}
+  if($("apkDl"))testNote("apkDownload",$("apkDl").closest(".row"),"afterend");
   // The boxes show the colours in use. Choosing your own colours turns Follow phone off.
   const sync=()=>{const T=themeNow();$("setBgPick").value=hexNorm(T.bg);$("setAcPick").value=hexNorm(T.ac);$("setBgHex").value=hexNorm(T.bg);$("setAcHex").value=hexNorm(T.ac);$("setFollow").checked=!!theme.follow};
   window.themeSync=()=>{if($("setFollow"))sync()};
