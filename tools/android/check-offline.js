@@ -657,7 +657,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     rows = Array.from({ length: 30 }, (x, i) => ({ lpn: "VLT00404" + (1300 + i), type: "BB", fsdu: false })); save(); render();
     LPN_APK_MODE("log"); await wait(200); const nh = getComputedStyle(document.documentElement).getPropertyValue("--navh").trim();
     out.log = getComputedStyle(nav).display + "|" + cur() + "|" + (nh === Math.round(nav.getBoundingClientRect().height) + "px" && getComputedStyle(document.querySelector(".card.entry")).bottom === nh);
-    LPN_APK_MODE("cmp"); await wait(80); const act = document.querySelector("#cmpBody>.act").getBoundingClientRect(); out.cmp = getComputedStyle(nav).display + "|" + cur() + "|" + (act.bottom <= nav.getBoundingClientRect().top + 2);
+    LPN_APK_MODE("cmp"); await wait(80); const act = document.querySelector("#cmpSide>.act").getBoundingClientRect(); out.cmp = getComputedStyle(nav).display + "|" + cur() + "|" + (act.bottom <= nav.getBoundingClientRect().top + 2);
     LPN_APK_MODE("menu"); await wait(50); out.menu = cur();
     document.documentElement.classList.remove("apkm-menu"); document.documentElement.classList.add("apkm-cmp"); await wait(50); out.byClass = cur(); LPN_APK_MODE("menu"); await wait(50);
     LPN_APK_MODE("log"); await wait(50); const tb = document.getElementById("toLatest"), wasH = tb.hidden; tb.hidden = false; const tl = getComputedStyle(tb); out.latest = Math.abs(parseFloat(tl.left) - innerWidth / 2) < 2; tb.hidden = wasH;
@@ -672,7 +672,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     theme = keepT; saveTheme(); applyTheme(); return out; });
   await page.emulateMedia({ colorScheme: "light" }); await page.waitForTimeout(200); const lightBg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
   await page.emulateMedia({ colorScheme: "dark" }); await page.waitForTimeout(200); const darkBg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
-  check("Follow phone is on by default in the Android app (light when the phone is light, navy when dark), set once and only over the standard colours", s.on && s.flag === "1" && s.custom && s.once && /^#eef1f6$/i.test(lightBg) && /^#0c1830$/i.test(darkBg), { s, lightBg, darkBg });
+  check("Follow phone is on by default in the Android app (paper when the phone is light, graphite when dark, with the new look), set once and only over the standard colours", s.on && s.flag === "1" && s.custom && s.once && /^#f6f5f2$/i.test(lightBg) && /^#111315$/i.test(darkBg), { s, lightBg, darkBg });
   // Results per DC in Manifest check.
   s = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); LPN_APK_MODE("cmp"); await wait(50);
     document.getElementById("cmpLogNums").value = "VLT004040801\nVLT004040802\nRBY006292401\nRUN0001830801"; document.getElementById("cmpNums").value = "VLT004040801\nVLT004040899\nRUN0001830801";

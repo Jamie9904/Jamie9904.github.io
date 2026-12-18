@@ -13,7 +13,7 @@ const path = require("path");
 const AND = path.join(__dirname, "android", "app");
 const RES = path.join(AND, "src", "main", "res");
 const ICON = path.join(__dirname, "..", "..", "icon-512.png");
-const BG = "#0c1830", BG_LIGHT = "#eef1f6"; // the dark and light themes' backgrounds (panels.js THEME_DEFAULT, THEME_LIGHT)
+const BG = "#111315", BG_LIGHT = "#f6f5f2"; // the new look's dark and light backgrounds (panels.js THEME_DEFAULT, THEME_LIGHT with newLook on)
 const GH = !!process.env.GITHUB_ACTIONS;
 const fail = m => { console.log((GH ? "::error title=Android project::" : "FAIL ") + m); process.exit(1); };
 const [code, name] = process.argv.slice(2);

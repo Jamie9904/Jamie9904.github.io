@@ -537,14 +537,12 @@ html.cmponly:not(.nf-tallySheet) #cmpTally{display:inline-block!important}
 
 /* ---- The new look, stage 2: components (config.js newLook; boot.js adds class nl). Colours come from applyTheme(). ---- */
 html.nl{--r:12px}
-html.nl main{background:transparent;border:0;padding-left:10px;padding-right:10px}
-html.nl .card:not(.entry){background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:16px 14px}
-html.nl .card+.card:not(.entry){margin-top:14px;padding-top:16px;border-top:1px solid var(--rule)}
+html.nl:not(.rd) main{background:transparent;border:0;padding-left:10px;padding-right:10px}
+html.nl:not(.rd) .card:not(.entry){background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:16px 14px}
+html.nl:not(.rd) .card+.card:not(.entry){margin-top:14px;padding-top:16px;border-top:1px solid var(--rule)}
 html.nl .ct{font-weight:600;letter-spacing:-.01em}
 html.nl label,html.nl th,html.nl button{font-weight:600}
 html.nl input,html.nl select,html.nl textarea{background:color-mix(in srgb,var(--bg) 55%,var(--paper))}
-html.nl button:not(.p):not(.d):not(.lpnedit):not(.sumbtn):not(.helpq){background:var(--paper)}
-html.nl button:not(.p):not(.d):not(.lpnedit):not(.sumbtn):not(.helpq):hover{background:var(--sel)}
 html.nl button.p{color:var(--onac,#1a1206)}
 html.nl th{background:var(--paper)}
 html.nl tbody tr[data-t]{box-shadow:inset 4px 0 0 var(--tc,var(--line))}
@@ -560,6 +558,9 @@ html.nl :is(.lpnedit,.cmpres .l) .lg{margin-left:.3em}
 .tbar i{flex:1 1 0;min-width:4px;border-radius:3px;background:var(--line)}
 .tbar .bb{background:var(--bb)}.tbar .fm{background:var(--fm)}.tbar .fp{background:var(--fp)}.tbar .mx{background:var(--mx)}
 .tbar .left{background:color-mix(in srgb,var(--line) 60%,transparent)}
+/* #cmpSide only groups the results, totals and actions for the wide-screen layout below; everywhere else it adds no box,
+   so the action bar stays sticky as before. */
+#cmpSide{display:contents}
 /* The new look on wide screens with only the Manifest check (pallet log off): inputs on the left, results, totals and
    Export beside them. Phones keep one column in the same order. */
 @media (min-width:1024px){
