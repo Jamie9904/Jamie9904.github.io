@@ -53,7 +53,7 @@ module.exports = async ({ browser, URL0 }) => {
       const out = { nl: document.documentElement.classList.contains("nl"), bg: css("--bg"), font: getComputedStyle(document.body).fontFamily };
       openHelp("settings", "Settings"); const b = document.getElementById("panelBody");
       out.note = !!b.querySelector('.testnote[data-test="newLook"]'); out.follow = document.getElementById("setFollow").checked; out.followText = document.getElementById("setFollow").closest("label").textContent;
-      out.quick = [...b.querySelectorAll("#setQuick button")].map(x => x.textContent || x.getAttribute("aria-label")).join("|"); closeHelp();
+      out.quick = [...b.querySelectorAll("#setThemes button")].map(x => x.textContent || x.getAttribute("aria-label")).join("|"); closeHelp();
       return out; });
     if (on) check("new look on: marked on <html>, graphite in dark mode, IBM Plex Sans, Follow phone on from the start, Graphite and Paper quick themes, and the in-testing note in Settings", s.nl && s.bg === "#111315" && /^"?IBM Plex Sans/.test(s.font) && s.follow && /graphite and orange/.test(s.followText) && /Graphite and orange/.test(s.quick) && s.note, s);
     else check("new look off: the navy look and Atkinson Hyperlegible as before, Follow phone off, no note", !s.nl && s.bg === "#0c1830" && /^"?Atkinson Hyperlegible/.test(s.font) && !s.follow && /navy and orange/.test(s.followText) && !/Graphite/.test(s.quick) && !s.note, s);

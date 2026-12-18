@@ -258,7 +258,7 @@ HELP.settings=`<h3>Colours</h3>
 <div class="msg" id="setMsg" role="status" aria-live="polite"></div>
 <div class="msg" id="setWarn" role="status" aria-live="polite"></div>
 <h3>Quick themes</h3>
-<div class="swatches" id="setQuick"></div>
+<div class="swatches" id="setThemes"></div>
 <div class="act"><button class="d" id="setReset">Reset to default colours</button></div>
 <p style="color:var(--mu)">Text, borders and shading adjust to suit the background. The pallet type colours stay the same.</p>
 <h3>Logo</h3>
@@ -835,7 +835,7 @@ function initSettings(){
   $("setCheck").checked=cfg.check;$("setCheck").onchange=()=>{cfg.check=$("setCheck").checked;saveCfg();if(!cfg.check){if(typeof stopPhotos==="function")stopPhotos("stopped");hideCheck()}};
   $("setTone").value=cfg.tone;$("setTone").onchange=()=>{cfg.tone=$("setTone").value;saveCfg();const was=cfg.sound;cfg.sound=true;sfx("ok");cfg.sound=was};
   if($("setRefScan")){$("setRefScan").checked=cfg.refScan;$("setRefScan").onchange=()=>{cfg.refScan=$("setRefScan").checked;saveCfg()}}
-  $("setQuick").value=quickNotes().join("\n");$("setQuick").oninput=()=>{saveQuick($("setQuick").value.split(/\r?\n/));drawQuick()};
+  if($("setQuick")){$("setQuick").value=quickNotes().join("\n");$("setQuick").oninput=()=>{saveQuick($("setQuick").value.split(/\r?\n/));drawQuick()}}
   $("setSound").checked=cfg.sound;$("setSound").onchange=()=>{cfg.sound=$("setSound").checked;saveCfg();if(typeof syncMute==="function")syncMute();if(cfg.sound)sfx("ok")};
   $("setDate").value=cfg.dateFmt;$("setDate").onchange=()=>{cfg.dateFmt=$("setDate").value;saveCfg();showDate();updateDel()};
   $("setSize").value=cfg.size;$("setSize").onchange=()=>{cfg.size=$("setSize").value;saveCfg();applyCfg()};
@@ -861,7 +861,7 @@ function initSettings(){
     else{$("setMsg").textContent="Enter a hex code with 3 or 6 digits, for example #ff8a2a.";$(hexId).style.borderColor="var(--dg)"}
   };$(hexId).onblur=()=>{$(hexId).value=hexNorm(themeNow()[key]);$(hexId).style.borderColor="";$("setMsg").textContent=""}};
   typed("setBgHex","bg","setBgPick");typed("setAcHex","ac","setAcPick");
-  const q=$("setQuick");q.innerHTML="";
+  const q=$("setThemes");q.innerHTML="";
   THEME_QUICK.forEach(t=>{
     const b=document.createElement("button");b.type="button";b.className="sw";
     b.innerHTML='<span class="chip" style="background:'+t[1]+'"><i style="background:'+t[2]+'"></i></span>'+t[0];
