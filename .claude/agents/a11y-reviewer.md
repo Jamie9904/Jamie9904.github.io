@@ -43,7 +43,6 @@ Screenshots go in the scratchpad.
    needs sideways scrolling at 360 px.
 8. **Motion and sound.** Animations respect `prefers-reduced-motion`; sound and vibration can be turned off
    (Settings) and nothing relies on them alone.
-9. **The demo video.** Has subtitles, doesn't autoplay with sound, and its controls are reachable.
 
 Finish with: what you checked and at which sizes, the screenshots' paths, and the three fixes that would help
 warehouse users most.

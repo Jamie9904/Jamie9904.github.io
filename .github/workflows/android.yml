@@ -25,8 +25,12 @@ on:
         description: "Bug hunt on the virtual phone after the screenshots (about 15 minutes more; needs Screenshots ticked)"
         type: boolean
         default: false
+      publish:
+        description: "Put the signed APK on the public \"Android app\" release, which the website's Download the Android app button links to (untick for a test build)"
+        type: boolean
+        default: true
 permissions:
-  contents: write # only to keep the signing key as a draft release (tools/android/sign.sh)
+  contents: write # to keep the signing key as a draft release (tools/android/sign.sh) and publish the APK on the "Android app" release
 concurrency:
   group: android-app # one at a time, so the signing key is only ever made once
   cancel-in-progress: false
@@ -163,3 +167,20 @@ jobs:
           path: ${{ steps.sign.outputs.name }}
           if-no-files-found: error
           retention-days: 90
+      # The website's "Download the Android app" button links to this public release's LPN-Pallet-Log.apk, which always
+      # holds the newest approved build (replaced each time).
+      - name: Publish the APK on the public "Android app" release
+        if: github.event_name == 'workflow_dispatch' && inputs.apk && inputs.publish && steps.sign.outputs.signed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk=$(node -p 'require("./tools/android/build.json").build')
+          cp "${{ steps.sign.outputs.name }}" LPN-Pallet-Log.apk
+          notes="LPN Pallet Log for Android, build $apk. Download LPN-Pallet-Log.apk below, open it on the phone and allow the install when asked. It installs over earlier builds and keeps your data."
+          if gh release view android-app --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload android-app LPN-Pallet-Log.apk --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit android-app --repo "$GITHUB_REPOSITORY" --title "Android app (build $apk)" --notes "$notes" --draft=false
+          else
+            gh release create android-app LPN-Pallet-Log.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Android app (build $apk)" --notes "$notes" --latest=false
+          fi
+          echo "::notice title=APK published::https://github.com/$GITHUB_REPOSITORY/releases/download/android-app/LPN-Pallet-Log.apk (build $apk)"

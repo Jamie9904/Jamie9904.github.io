@@ -83,6 +83,18 @@ module.exports = async ({ browser, URL0 }) => {
     await p.ctx.close();
   }
 
+  // Download the Android app (apkDownload): a link to the public release's APK in Settings, gone when switched off.
+  // Build 67's joke ("six seven") shows only for build 67, so build 68 drops it by itself.
+  for (const on of [true, false]) {
+    p = await withConfig(375, "window.LPN_CONFIG=" + JSON.stringify({ features: { apkDownload: on }, testing: {} }) + ";");
+    s = await p.evaluate(() => { openHelp("settings", "Settings"); const a = document.getElementById("apkDl");
+      const out = { href: a ? a.getAttribute("href") : "", text: a ? a.textContent : "", j67: sixSeven(67), j68: sixSeven(68), j66: sixSeven("66") }; closeHelp(); return out; });
+    if (on) check("Settings › Android app links to the APK on the public Android app release", s.href === "https://github.com/Jamie9904/Jamie9904.github.io/releases/download/android-app/LPN-Pallet-Log.apk" && s.text === "Download the Android app", s);
+    else check("with apkDownload off there is no Android app download in Settings", !s.href, s);
+    if (on) check("build 67 says six seven; builds 66 and 68 don't", /six seven/.test(s.j67) && s.j68 === "" && s.j66 === "", s);
+    await p.ctx.close();
+  }
+
   // Everything off.
   p = await withConfig(375, "window.LPN_CONFIG=" + JSON.stringify({ features: all(false), testing: {} }) + ";");
   s = await p.evaluate(async () => {
