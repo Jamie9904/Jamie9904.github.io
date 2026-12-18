@@ -428,6 +428,12 @@ Changed in `16-welcome.js`: the first-visit card is checked for "New here? The G
 
 Not covered: the footer's "(build 67, six seven 🤷)" text (only `sixSeven()` is checked, not `#verText`), that exports and the problem report leave the joke out, the download link's look and 48px height, the publish step in `android.yml` and that the release file really downloads and installs, and Live read's new colours (Java, not run by the checks).
 
+**Commits `d0e59fb` and `5121aca` (build 67 follow-ups; on `updates`, not on `main`):** no website check added or changed, so still 625 locally (the real-library export checks skipped), as reported by the session that made the change; GitHub's Checks and the Android app workflow passed on `5121aca`. 1 more offline check in `tools/android/check-offline.js` (147, counting from the 146 above):
+
+- **the website's build 67 joke (six seven) isn't in the Android app**: in the offline copy, `sixSeven(67)` is empty and `#verText`'s text doesn't contain "six seven".
+
+Not covered: the `apkDownload` "In testing" note added by `d0e59fb` (no check marks `apkDownload` as in testing or looks for the note after `#apkDl`), and the Android app's update card text at build 67 (only `sixSeven()` and the footer are checked).
+
 **Commits `d3ca87c` to `a44d3b8` (redesign stages 2 and 3; on `updates`, not on `main`; website still build 66; Android APK build 16):** 4 more website checks in `19-site-config.js`, so 635 locally (the real-library export checks skipped), as reported by the session that made the change; GitHub's Checks and the Android app workflow passed on `a44d3b8`, and a compile-only Android run (50256506005, no APK) passed with its screenshots looked over. No new offline check (still 146); one offline check changed (see the Follow phone check above), and the bottom-bar check now measures `#cmpSide>.act`. New:
 
 - **new look on: LPNs show grouped in threes but their text stays the plain number, and a bar of pallet types (with what is still to come) sits under the totals** (375px, `newLook` on): with the log set to `VLT004040281` BB, `QUB001899182` FMCG and `RUN001831102` BB and Expected pallets 5, the first `#body .lpnedit`'s `textContent` is `VLT004040281` and it has 3 `.lg` spans; `#tbar` is shown and its visible children read `bb2,fm1,left2` (class and `flex-grow`).
