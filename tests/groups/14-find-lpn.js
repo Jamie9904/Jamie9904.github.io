@@ -111,17 +111,24 @@ module.exports = async ({ browser, URL0 }) => {
     await q.emulateMedia({ colorScheme: "dark" });
     await q.evaluate(() => { document.getElementById("btnSet").click(); });
     await q.waitForTimeout(200);
+    const nl = await q.evaluate(() => feat("newLook"));
     await q.check("#setFollow"); await q.waitForTimeout(100);
     const bg = () => q.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
     const dark = await bg();
     await q.emulateMedia({ colorScheme: "light" }); await q.waitForTimeout(150);
     const light = await bg();
     s = await q.evaluate(() => ({ saved: JSON.parse(localStorage.getItem("lpntheme")), hex: document.getElementById("setBgHex").value, ac: getComputedStyle(document.documentElement).getPropertyValue("--ac").trim() }));
-    check("Follow phone uses navy in dark mode and light in light mode, switching straight away", dark === "#0c1830" && light === "#eef1f6" && s.saved.follow === true && s.hex === "#eef1f6", { dark, light, s });
-    check("the light theme keeps the B&M orange (a darker shade that reads on light)", s.ac === "#c2410c", s);
+    // The new look (config.js newLook) follows the phone from the start, in graphite and paper, so nothing is saved.
+    if (nl) {
+      check("new look: Follow phone is on from the start, graphite in dark mode and paper in light mode, switching straight away", dark === "#111315" && light === "#f6f5f2" && s.saved === null && s.hex === "#f6f5f2", { dark, light, s });
+      check("new look: the light theme keeps the hi-vis orange (buttons carry dark text, orange text uses a darker shade)", s.ac === "#ff8a1f", s);
+    } else {
+      check("Follow phone uses navy in dark mode and light in light mode, switching straight away", dark === "#0c1830" && light === "#eef1f6" && s.saved.follow === true && s.hex === "#eef1f6", { dark, light, s });
+      check("the light theme keeps the B&M orange (a darker shade that reads on light)", s.ac === "#c2410c", s);
+    }
     await q.fill("#setAcHex", "#aa3300"); await q.waitForTimeout(100);
     s = await q.evaluate(() => ({ follow: document.getElementById("setFollow").checked, saved: JSON.parse(localStorage.getItem("lpntheme")) }));
-    check("choosing your own colour turns Follow phone off and keeps the colours shown", !s.follow && !s.saved.follow && s.saved.bg === "#eef1f6" && s.saved.ac === "#aa3300", s);
+    check("choosing your own colour turns Follow phone off and keeps the colours shown", !s.follow && !s.saved.follow && s.saved.bg === (nl ? "#f6f5f2" : "#eef1f6") && s.saved.ac === "#aa3300", s);
     // A delivery's Manifest check is saved with it (Start new delivery) and comes back when it is opened from Saved deliveries.
     s = await q.evaluate(async () => {
       const wait = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id), out = {};

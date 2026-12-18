@@ -8,12 +8,12 @@ module.exports = async ({ browser, URL0 }) => {
   await p.fill("#recv", "Tester"); await p.fill("#expect", "3");
   await p.fill("#trailer", "TR1"); await p.fill("#sealIn", "SI1"); await p.fill("#sealOut", "SO1");
   await p.fill("#lpn", "VLT003977037"); await p.press("#lpn", "Enter"); await p.waitForTimeout(100);
-  s = await p.evaluate(() => ({ rows: rows.length, flash: document.getElementById("flash").textContent, dock: document.getElementById("dockCnt").getAttribute("aria-label"), dockShort: document.getElementById("dockCnt").textContent,
+  s = await p.evaluate(() => ({ rows: rows.length, flash: document.getElementById("flash").textContent, dock: document.getElementById("dockCnt").getAttribute("aria-label"), dockShort: document.getElementById("dockCnt").textContent, dockFits: document.getElementById("dockCnt").scrollWidth <= document.getElementById("dockCnt").clientWidth,
     collapsed: document.getElementById("delCard").classList.contains("dcollapsed"), sum: document.getElementById("delSumTxt").textContent,
     saved: JSON.parse(localStorage.getItem("lpnlog")) }));
   check("pallet added", s.rows === 1, s.rows);
   check("added confirmation shown", /Added #1: VLT003977037/.test(s.flash), s.flash);
-  check("entry bar counter (shorter on narrow phones, full wording for screen readers)", s.dock === "1 of 3 logged" && ["1/3 logged", "1/3"].includes(s.dockShort), [s.dock, s.dockShort]);
+  check("entry bar counter (the longest wording that fits, full wording for screen readers)", s.dock === "1 of 3 logged" && ["1 of 3 logged", "1/3 logged", "1/3"].includes(s.dockShort) && s.dockFits, [s.dock, s.dockShort, s.dockFits]);
   check("Delivery folds into one line", s.collapsed && /Tester/.test(s.sum) && /Trailer TR1/.test(s.sum), s.sum);
   check("trailer and seals saved", s.saved.trailer === "TR1" && s.saved.sealIn === "SI1" && s.saved.sealOut === "SO1", s.saved);
   await p.evaluate(() => { lastAdded = null; }); // past the 2-second handheld double-scan window

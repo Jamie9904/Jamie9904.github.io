@@ -42,6 +42,24 @@ module.exports = async ({ browser, URL0 }) => {
     await q.close();
   }
 
+  // The new look (newLook): on gives graphite and paper that follow the phone and IBM Plex Sans, marked on <html> from the
+  // first frame; off keeps the navy look and Atkinson Hyperlegible; in testing adds a note above the colours in Settings.
+  for (const [on, test] of [[true, true], [false, false]]) {
+    p = await withConfig(375, "window.LPN_CONFIG=" + JSON.stringify({ features: { newLook: on }, testing: { newLook: test } }) + ";");
+    await p.emulateMedia({ colorScheme: "dark" }); await p.waitForTimeout(150);
+    s = await p.evaluate(async () => {
+      const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+      await document.fonts.ready;
+      const out = { nl: document.documentElement.classList.contains("nl"), bg: css("--bg"), font: getComputedStyle(document.body).fontFamily };
+      openHelp("settings", "Settings"); const b = document.getElementById("panelBody");
+      out.note = !!b.querySelector('.testnote[data-test="newLook"]'); out.follow = document.getElementById("setFollow").checked; out.followText = document.getElementById("setFollow").closest("label").textContent;
+      out.quick = [...b.querySelectorAll("#setQuick button")].map(x => x.textContent || x.getAttribute("aria-label")).join("|"); closeHelp();
+      return out; });
+    if (on) check("new look on: marked on <html>, graphite in dark mode, IBM Plex Sans, Follow phone on from the start, Graphite and Paper quick themes, and the in-testing note in Settings", s.nl && s.bg === "#111315" && /^"?IBM Plex Sans/.test(s.font) && s.follow && /graphite and orange/.test(s.followText) && /Graphite and orange/.test(s.quick) && s.note, s);
+    else check("new look off: the navy look and Atkinson Hyperlegible as before, Follow phone off, no note", !s.nl && s.bg === "#0c1830" && /^"?Atkinson Hyperlegible/.test(s.font) && !s.follow && /navy and orange/.test(s.followText) && !/Graphite/.test(s.quick) && !s.note, s);
+    await p.ctx.close();
+  }
+
   // Everything off.
   p = await withConfig(375, "window.LPN_CONFIG=" + JSON.stringify({ features: all(false), testing: {} }) + ";");
   s = await p.evaluate(async () => {
