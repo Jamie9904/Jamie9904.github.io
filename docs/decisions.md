@@ -384,7 +384,7 @@ Publishing is `sh tools/release/ship.sh`, not a list of git commands followed by
 
 - **Why:** the steps after the push (wait for Checks and Pages, check the live site, update the download copy and zip) were easy to skip or do in a different order. The script does them the same way every time and stops at the first problem, so a release is only reported as done when the live site has been checked.
 - **Why it waits for Checks on `updates` first:** `main` is only fast-forwarded to a commit that has already passed every check on GitHub, including the real-library and photo reading checks that are skipped locally.
-- **Why it starts the health check:** the weekly `health.yml` already checks the live build number, the CDN libraries, the live demo video and the live photo reading, so running it straight after a release checks the published site rather than the repository, without a second set of checks to keep up to date.
+- **Why it starts the health check:** the weekly `health.yml` already checks the live build number, the CDN libraries, the live demo video (until build 67) and the live photo reading, so running it straight after a release checks the published site rather than the repository, without a second set of checks to keep up to date.
 - **Limits:** it needs `gh` signed in and network access to GitHub; it never touches the `docs` branch. In the download folder it overwrites the site files and removes any file that is no longer one, so a file deleted from the app doesn't linger in `lpn-site` or the zip. The built-in browser check of the live site is still done separately when the browser is connected.
 
 ## Live photo reading in the weekly health check
@@ -396,6 +396,8 @@ Publishing is `sh tools/release/ship.sh`, not a list of git commands followed by
 
 ## Demo video recorder kept in the repository
 
+*Superseded in build 67 (commit `ac69429`, on `updates`): the videos, their tools and checks were removed; see "Build 67" at the end.*
+
 The tool that makes `media/demo.mp4` lives in `tools/demo-video/` on `main`, and records the real app from the repository rather than a separate mock-up.
 
 - **Why in the repository:** the video has to be remade whenever the screens it shows change. With the recorder next to the app, one command (`sh tools/demo-video/make.sh`) re-records it from the current files and saves a fingerprint of the key screens (`screens.json`) that `npm test` compares the app with.
@@ -406,6 +408,8 @@ The tool that makes `media/demo.mp4` lives in `tools/demo-video/` on `main`, and
 - **Trade-off:** `tools/` is on `main`, so GitHub Pages publishes it, though the app never loads it. It is kept out of the site zip and the download copy.
 
 ## Demo video staleness: screen fingerprint that warns, not fails
+
+*Superseded in build 67 (commit `ac69429`, on `updates`): the videos, their tools and checks were removed; see "Build 67" at the end.*
 
 Whether the demo video is out of date is judged by comparing the app's key screens with `tools/demo-video/screens.json`, not by counting commits. The session-start line only counts commits to `index.html` and `styles.css`.
 
@@ -433,6 +437,8 @@ The weekly check of the live site, the CDN libraries and the tests is `.github/w
 - **Trade-off:** if an accepted advisory's reason stops being true (for example the app starts using `addJS`), the check won't notice; the `security-reviewer` agent and the note at the top of the file are the reminder.
 
 ## Demo video in the Guide, loaded on demand and not cached
+
+*Superseded in build 67 (commit `ac69429`, on `updates`): the videos, their tools and checks were removed; see "Build 67" at the end.*
 
 The Guide starts with a button that shows a narrated demo video of about 47 seconds (`media/demo.mp4`, about 1.8 MB, with subtitles; 39.7 seconds from build 39, when the button changed from 38 to 40 seconds, and 46.6 seconds since build 49, when it was re-recorded with the damage scene and the button says 47 seconds) instead of loading the player straight away. The service worker leaves `.mp4` and `.webm` requests to the browser.
 
@@ -981,6 +987,8 @@ With **Read the printed LPN** next to **Torch** and **Stop scanning**, the butto
 
 ## Build history video in the Changelog (build 65)
 
+*Superseded in build 67 (commit `ac69429`, on `updates`): the videos, their tools and checks were removed; see "Build 67" at the end.*
+
 The Changelog starts with a one-minute narrated video of the app at ten builds, from 13 to 65.
 
 - **Made from the real old builds:** `tools/history-video/capture.js` runs each milestone build from git history with the same sample delivery, so the screens are what each build really looked like, not mock-ups. It reuses the demo video's offline voice (`voice.py` now takes a folder).
@@ -1201,7 +1209,7 @@ Commits `1c7fb46` to `6929d5e` (21 and 22 Nov 2026), Android-only (`tools/androi
 - **Recent deliveries on the menu,** with Saved deliveries and Exported files, so the way to earlier work is on the first screen instead of at the bottom of the log.
 - **A ⋮ menu instead of a row of three buttons,** like other Android apps, with room for Exported files and About without crowding the header.
 - **About with the licences.** The app carries open-source libraries, fonts and Google's ML Kit inside it; About names each with its licence, and says plainly that the data stays on the phone.
-- **Its own introduction, and the welcome card off.** The website's welcome card offers a demo video recorded from the website's one-page layout, which no longer matches the app (the comment in `tools/android/config.js`). Three short cards cover the menu and the camera prompt instead, and only on a fresh install, so people updating with data already in the app don't see it.
+- **Its own introduction, and the welcome card off.** The website's welcome card offers a demo video recorded from the website's one-page layout, which no longer matches the app (the comment in `tools/android/config.js`). Since build 67 the card offers the Guide instead (which the app leaves out), and the comment reads "off in the Android app, which has its own introduction". Three short cards cover the menu and the camera prompt instead, and only on a fresh install, so people updating with data already in the app don't see it.
 - **Handheld scans as intents, on by default, with a switch.** A Zebra or Honeywell handheld normally types its scan into whatever box has focus, so a scan could land in the search box, a description or a seal number. Taking each scan from Android as one whole code lets the app decide where it goes: into a box being filled in on purpose, into the manifest numbers on the Manifest check, otherwise logged as the next pallet (closing a pallet edit first). On other phones the broadcasts do nothing, so it is safe to have on; the switch is there for scanners that should keep typing. The edge flash, with the usual buzz and sound, says added or check without reading the screen.
 - **The phone's text reader as an option, off by default.** ML Kit's text reader can be faster than the app's own, but on the owner's manifest photos on the virtual phone it got 53 of 54 LPNs (it missed `V0013323651`), where the app's own reader gets them all. It stands in for the app's reader at the worker level, so the app's close-ups, tidy-up and prefix list still apply, and the app's reader takes over if it fails. (Removed in commit `c6805c7`, see below.)
 - **A copy in a chosen folder, as well as Documents.** Exports should reach a desktop to be printed; a OneDrive or Google Drive folder synced on the phone does that without sharing each file. The Documents copy stays, so Exported files and the Saved bar work the same; a file of the same name is replaced so exporting twice doesn't make "(1)" copies.
@@ -1592,3 +1600,13 @@ Stage 2 is the website's components (`d3ca87c`), stage 3 the Android app (`ed46c
 - **Motion kept short and functional** (the bar growing, messages fading in) and switched off under reduced motion.
 - **The testing note says what to do.** The new look's note has its own wording, pointing at own colours or a Quick theme if anything is hard to read, instead of the general "may not always work yet".
 - **Left out, decided with the owner:** a redrawn pallet-label icon (it would replace the B&M logo), a separate tablet layout, and re-recording the Guide's demo video until the owner is happy with the look (so the demo video still shows the navy look). The IBM Plex Sans 700 weight isn't shipped; 600 is used for headings and buttons.
+
+## Build 67: the build number moves on, the videos go, the APK on a public release, and a joke with an end date (commits `7f2da56` and `ac69429`, 18 Dec 2026, on `updates`, not on `main`)
+
+The redesign stages were kept at build 66 by "Keep build 66" commits. Build 67 (`ac69429`) lets `CACHE` in `sw.js` move on to `lpn-log-v67`, at the owner's request, so phones see an update and the what's-new card when it goes live.
+
+- **Videos removed rather than re-recorded.** The owner said the Guide's demo video and the Changelog's build history video weren't used. Both showed the navy look and older screens, and keeping them meant re-recording after every visible change, a screen-fingerprint warning in the checks, and `ffmpeg` installs in the weekly health check, which had hung and timed the check out (see "Review fixes after the 30 Nov design reviews" above). Build 67 deletes `media/demo.mp4`, `demo-poster.jpg`, `history.mp4`, `history-poster.jpg`, `tools/demo-video/`, `tools/history-video/`, `tests/groups/08-demo-video.js`, the health check's video steps (its limit drops to 20 minutes) and the `historyVideo` switch, and the welcome card now offers the Guide. **Kept as history:** older changelog lines that mention the demo video stay as they were; only the build 65 history video bullet, which belonged to the removed switch, was taken out. The `lpn-demo-video` skill no longer applies. **Trade-off:** new users get a text Guide only, with no walk-through video.
+- **The APK on a public release, linked from Settings.** Until now the APK only came as a run artifact, which needs a GitHub sign-in and expires after 90 days. A fixed public address (`releases/download/android-app/LPN-Pallet-Log.apk`) lets anyone on the website download the newest approved APK. The upload is a step in `android.yml` after signing, only on an approved hand-started build with `publish` ticked (default), so test builds can be kept off it with `publish=false`. The release is created with `--latest=false` so it never shows as the repository's latest release, and the file is replaced (`--clobber`) each time, so the link never changes. The signing key stays on its own draft release, which is never published. **Trade-off:** the link points at a file that doesn't exist until the first approved APK build after this change has run, so that build has to come before build 67 goes live. The section is off in the Android app's own settings file (`apkDownload: false`), as the app needn't offer to download itself. It says the app keeps its own log and points at Backup, because the website's and the app's data are separate.
+- **A joke that removes itself.** The owner asked for a "six seven" reference for build 67 that goes in build 68. Rather than a change to undo later, `sixSeven(b)` only returns text when the build read from `sw.js` is 67, so bumping `CACHE` to 68 removes it with no code change. It is on screen only (the footer and the update card); `appVersion()`, which exports, the problem report and reports use, doesn't call it, so no printed or saved record carries it. A check makes sure it is empty for 66 and 68. **Trade-off:** `sixSeven()` and its two call sites stay in the code after build 68 as dead code until someone removes them.
+- **The update card takes the first visible bullet whatever its attributes.** The card matched only a plain `<li>`, so with the new look bullet (`data-f="newLook"`) first it would have announced an older, plain bullet. Since build 67 it matches `<li[^>]*>` on the text after `siteHtml()` has removed switched-off bullets, so it announces the newest bullet that is shown.
+- **Live read in graphite.** Stage 3 left `TextScanActivity.java` navy; `7f2da56` gives it the camera scanner's graphite and the new orange, so the two camera screens match. Like the camera scanner, its colours are written in and don't follow `newLook`.

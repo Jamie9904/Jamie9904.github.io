@@ -18,11 +18,7 @@
 ├── logo.png                 default logo for the header and exports (optional; not in the Android app)
 ├── presets.json             shared LPN prefix presets (optional)
 ├── media/
-│   ├── demo.mp4             narrated demo video for the Guide (720×1280, about 47 seconds, about 1.7 MB; re-recorded for v4.0 in build 52, again in build 59 to show the Report a problem button, in build 65 to show the four-button scan row, and in build 66 to show Share log, the four-item Export menu, the totals and ↓ Latest, then again for the later build 66 additions (the mute button by LPN number, − and + by Expected pallets); loaded only when tapped, not cached)
-│   ├── demo-poster.jpg      still picture shown before the video plays
-│   ├── history.mp4          narrated build history video for the top of the Changelog (build 65; 1280×720, about 66 seconds, about 2.8 MB; loaded only when tapped, not cached)
-│   ├── history-poster.jpg   still picture shown before it plays (the last frame)
-│   └── share-qr.svg         QR code for Settings → Share this app (opens https://jamie9904.github.io/; in the offline shell, build 50)
+│   └── share-qr.svg         QR code for Settings → Share this app (opens https://jamie9904.github.io/; in the offline shell, build 50). Since build 67 (commit `ac69429`, on `updates`) the only file here: the Guide's demo.mp4, the Changelog's history.mp4 and their posters were removed
 ├── fonts/
 │   ├── AtkinsonHyperlegible-{Regular,Bold}.woff2
 │   ├── IBMPlexSans-{Regular,Medium,SemiBold}.woff2   the new look's interface font (Latin subsets; since commit `537996a`, on `updates`; in sw.js's install list since `d3ca87c`)
@@ -40,30 +36,12 @@
 │   ├── lib.js               shared helpers for the checks: serve() (serves `config.js` with `palletLog` forced on), check(), page(), EXCEL_STUB, LIBS / libFile() / REAL_LIBS, file types (TYPES), counts()
 │   ├── groups/              the checks, one self-contained file per area (since build 52)
 │   │   ├── 01-layout.js … 06-real-export.js     layout; phone flows and Settings; Excel export; version note, PDF safety and spreadsheet import; saved data from outside and fingerprints; real export libraries and library versions
-│   │   ├── 07-security-policy.js … 12-report.js security policy; demo video and the Changelog's build history video (build 65); manifest photos and problem report; accessibility; feedback Worker; Report a problem or idea
-│   │   └── 13-photo-notes.js … 23-offline.js    photo notes; Find an LPN and turned photos; damaged pallets and Share this app; welcome card; offline store; real photo reading (GitHub only); site settings (config.js, build 53); pallets with no LPN, FPP descriptions and descriptions on any pallet (20-no-lpn.js, builds 55 and 56); data saved by older builds (21-old-data.js, after build 55); refused pallets, the reminder about a delivery not exported and the site name on exports (22-refused-reminder-site.js, build 62; Scan by photo reading the printed LPN added in build 63, moved to Upload photo in build 64; Read the printed LPN and several photos in build 65); Share log and the blank tally sheet (225-two-phones-tally.js, build 66); Back button, no pull-to-refresh, totals as filters and ↓ Latest (226-small-touches.js, build 66); pasting a list, the mute button, clearing the search, copying an LPN and tidied typed LPNs (227-paste-mute-search-copy.js, build 66); − and + by Expected pallets, the type badge in the Added note, keyboard shortcuts, the seal keypad and trailer capitals (228-expected-badge-keys.js, build 66); ? help buttons, Simple view, the empty log, double scans and the delivery fold (229-help-simple-empty-double-fold.js, build 66; also the Manifest date starting as today); the pallet log switch (230-pallet-log-switch.js, still build 66, live since main 38c031c); offline (23-offline.js since build 62). The runner sorts names as text, so 225- to 230- run after 22- and before 23-offline.js
+│   │   ├── 07-security-policy.js … 12-report.js security policy; (08-demo-video.js, the demo and build history videos, until build 67, which deleted it); manifest photos and problem report; accessibility; feedback Worker; Report a problem or idea
+│   │   └── 13-photo-notes.js … 23-offline.js    photo notes; Find an LPN and turned photos; damaged pallets and Share this app; welcome card; offline store; real photo reading (GitHub only); site settings (config.js, build 53; since build 67 also Download the Android app and the build 67 joke); pallets with no LPN, FPP descriptions and descriptions on any pallet (20-no-lpn.js, builds 55 and 56); data saved by older builds (21-old-data.js, after build 55); refused pallets, the reminder about a delivery not exported and the site name on exports (22-refused-reminder-site.js, build 62; Scan by photo reading the printed LPN added in build 63, moved to Upload photo in build 64; Read the printed LPN and several photos in build 65); Share log and the blank tally sheet (225-two-phones-tally.js, build 66); Back button, no pull-to-refresh, totals as filters and ↓ Latest (226-small-touches.js, build 66); pasting a list, the mute button, clearing the search, copying an LPN and tidied typed LPNs (227-paste-mute-search-copy.js, build 66); − and + by Expected pallets, the type badge in the Added note, keyboard shortcuts, the seal keypad and trailer capitals (228-expected-badge-keys.js, build 66); ? help buttons, Simple view, the empty log, double scans and the delivery fold (229-help-simple-empty-double-fold.js, build 66; also the Manifest date starting as today); the pallet log switch (230-pallet-log-switch.js, still build 66, live since main 38c031c); offline (23-offline.js since build 62). The runner sorts names as text, so 225- to 230- run after 22- and before 23-offline.js
 │   ├── fixtures/old/build-N/  files saved by builds 19, 30, 46, 49, 54 and 64 (build 64 since build 65) with their own code: storage.json, backup.json, cells.json, keywords.txt, log.xlsx, log.pdf, expect.json (read by groups/21-old-data.js)
 │   ├── advisories.js        asks osv.dev about security advisories for the pinned libraries
 │   ├── advisories-accepted.json  advisories checked and found not to affect the app, with reasons
 │   └── sri.js               checks the library fingerprints in core.js against the CDNs
-├── tools/demo-video/        recorder for the Guide demo video (development only, see below)
-│   ├── make.sh              one command: voice, recording, render, web copy, poster, screen fingerprint and check frames
-│   ├── lines.json           the spoken line for each scene
-│   ├── voice.py             speaks the lines offline; since build 65 it takes a folder (python3 voice.py <folder>) and reads that folder's lines.json and writes its out/, which tools/history-video uses (Kokoro "Heart" voice through sherpa-onnx, downloaded once into ~/.cache/lpn-voice)
-│   ├── stage.html           the 1080×1920 stage: headline, phone frame with the live app, subtitles, cards
-│   ├── record.mjs           serves the repository locally, drives the app scene by scene (SCENES) with Playwright and records frames (en-GB locale and browser language; a drawn barcode label stands in for the Live scan camera)
-│   ├── render.py            joins the frames with the narration; adds music and sound effects only when SFX_DIR is set
-│   ├── screens.js           fingerprint of the key screens the video shows (npm test compares; --write saves it)
-│   ├── screens.json         the saved fingerprint, rewritten by make.sh after each recording
-│   ├── README.md            how to re-record
-│   └── .gitignore           keeps the working folder out/ out of git
-├── tools/history-video/     recorder for the Changelog's build history video (development only, build 65)
-│   ├── make.sh              one command: voice (../demo-video/voice.py on this folder), capture, render, then the web copy media/history.mp4 (1280×720) and its poster
-│   ├── lines.json           the spoken line for each scene (an intro and one per milestone build)
-│   ├── capture.js           takes each milestone build (13, 19, 23, 34, 44, 49, 52, 56, 62, 65) from git history (git archive), runs it with the same sample delivery and screenshots it with the part to outline (out/shots/)
-│   ├── render.js            draws every frame on stage.html at 1920×1080, 25 frames a second, then mixes the voice with music and a sound on each change
-│   ├── stage.html           the stage: screenshot, build number, date, caption and the row of builds
-│   └── .gitignore           keeps the working folder out/ out of git
 ├── tools/ocr-check/         photo reading check on real manifest photos (development only)
 │   ├── check.js             runs the app's photo code on the photos and scores the LPNs (also used by tests/groups/18-real-photo.js on GitHub)
 │   ├── expected.json        the LPNs printed on each photo (23)
@@ -99,14 +77,14 @@
 │   └── photo-ok.sh          confirms manifest photos in tools/ocr-check/photos/ were checked for addresses, names and phone numbers, so the git guard lets them be committed (records their git hash in .git/lpn-photos-ok)
 ├── .github/workflows/
 │   ├── test.yml             runs the checks on every push and pull request (advisories and fingerprints without blocking)
-│   ├── android.yml          checks the offline Android copy on every push to updates and main (not for docs-only changes); builds and signs the APK only when run by hand (Run workflow, or gh workflow run android.yml --ref updates) after the owner approves an Android update, or only checks it compiles with "Make and sign the APK" unticked (-f apk=false); the APK is that run's artifact LPN-Pallet-Log-Android; hand-started runs also take screenshots on a virtual phone unless "shots" is unticked (-f shots=false)
+│   ├── android.yml          checks the offline Android copy on every push to updates and main (not for docs-only changes); builds and signs the APK only when run by hand (Run workflow, or gh workflow run android.yml --ref updates) after the owner approves an Android update, or only checks it compiles with "Make and sign the APK" unticked (-f apk=false); the APK is that run's artifact LPN-Pallet-Log-Android; hand-started runs also take screenshots on a virtual phone unless "shots" is unticked (-f shots=false); since build 67 a signed APK is also put on the public release android-app as LPN-Pallet-Log.apk (the website's Download the Android app link) unless "publish" is unticked (-f publish=false)
 │   ├── feedback-worker.yml  deploys tools/feedback-worker to Cloudflare (by hand, or when it changes on main; skips until its secrets exist)
-│   └── health.yml           weekly health check of the live site, the live demo video, the report system, CDN libraries, advisories, fingerprints, checks and the live site's photo reading
+│   └── health.yml           weekly health check of the live site (and, up to build 66, the live demo and history videos), the report system, CDN libraries, advisories, fingerprints, checks and the live site's photo reading
 └── .claude/                 Claude Code automations (development only)
     ├── CLAUDE.md            working notes: branches, release steps, site settings (how to give a new feature a switch), user decisions
     ├── settings.json        registers the hooks below
     ├── hooks/
-    │   ├── session_start.py fetches every branch, sets the upstream and NODE_PATH, prints a status line (including the updates branch and page or style changes since the demo video); the docs lag counts main commits that touch the app files, `config.js`, `tests/run.js`, `tests/lib.js` or `tests/groups/`
+    │   ├── session_start.py fetches every branch, sets the upstream and NODE_PATH, prints a status line (including the updates branch and page or style changes since the demo video, a part that only runs while `media/demo.mp4` exists, so not from build 67); the docs lag counts main commits that touch the app files, `config.js`, `tests/run.js`, `tests/lib.js` or `tests/groups/`
     │   ├── syntax-check.sh  `node --check` after a `.js` file is edited
     │   ├── config_check.js  checks config.js right after it is edited, with the same rules as tests/groups/19-site-config.js
     │   ├── lpn_git_guard.py commit and push guard (cache bump, also accepted when the same command runs bump.sh first; docs on main, no commits on main or new branches, unconfirmed manifest photos, no push with uncommitted or new untracked app or check files, tests before push)
@@ -130,7 +108,7 @@
 | `compare.js` | Everything manifest-related, file readers, OCR | Saved-delivery storage |
 | `panels.js` | Side-panel content (Guide, Changelog, Settings, Saved deliveries, Share log) and app-wide extras that run last | Code other scripts depend on during their own load |
 | `sw.js` | Caching only | App logic |
-| `media/` | The Guide's demo video and its poster, kept under 3 MB (a check fails above that), the Changelog's build history video and its poster (build 65, kept under 4 MB), and the Settings QR code `share-qr.svg` (build 50, cached for offline use in `SHELL`). Since commit `c6805c7` none of it is copied into the Android app | Anything else the app needs to work offline (the video is never cached) |
+| `media/` | The Settings QR code `share-qr.svg` (build 50, cached for offline use in `SHELL`). Up to build 66 also the Guide's demo video and the Changelog's build history video with their posters (removed in build 67). Since commit `c6805c7` none of it is copied into the Android app | Videos (the service worker still never caches `.mp4` or `.webm`) |
 
 ## Load order and dependencies
 
@@ -146,12 +124,11 @@
 `tests/`, `tools/`, `package.json`, `.gitignore`, `.github/`, `.claude/`, `.mcp.json`, `docs/`, `DESIGN.md` and `README.md` are for development only. None of them is loaded by the app or cached by `sw.js`.
 
 - `tests/`, `tools/`, `package.json`, `DESIGN.md` and `README.md` are on `main`, so GitHub Pages publishes them alongside the app. `tools/` is kept out of the site zip and the download copy (`outputs_reminder.py` doesn't count it as a site file).
-- `tools/demo-video/` only reads the app files; its output goes to `media/demo.mp4` and `media/demo-poster.jpg`, which the app does use, and to `tools/demo-video/screens.json`, which only `tests/groups/08-demo-video.js` reads.
-- `tools/history-video/` reads the app's older builds from git history (and, through `../demo-video/voice.py`, the offline voice); its output goes to `media/history.mp4` and `media/history-poster.jpg`, which the app uses in the Changelog.
+- `tools/demo-video/` and `tools/history-video/`, which made the Guide's and Changelog's videos, were deleted in build 67 (commit `ac69429`, on `updates`) with the videos.
 - `tools/ocr-check/` only reads the app files and its own photos; `tests/groups/18-real-photo.js` loads `check.js` to read the photos on GitHub, and `health.yml` runs it with `--url=` against the live site.
 - `tools/old-data/` reads older builds from git history and writes only into `tests/fixtures/old/`, which only `tests/groups/21-old-data.js` reads.
 - `tools/feedback-worker/` runs on Cloudflare, not on GitHub Pages; the app only talks to it through `FEEDBACK_URL` in `panels.js` (`https://lpn-feedback.jamie9904.workers.dev/report` since build 43). `tests/groups/11-feedback-worker.js` imports `worker.mjs` to check it.
-- `tools/android/` only reads the site's files; everything it makes (`lib/`, `www/`, the Android project, the APK) stays in ignored folders on GitHub's machine, and the APK is uploaded as a run artifact. The app doesn't use it, and it is not in the site zip. Its `config.js` is separate from the site's: changing it doesn't change the website.
+- `tools/android/` only reads the site's files; everything it makes (`lib/`, `www/`, the Android project, the APK) stays in ignored folders on GitHub's machine, and the APK is uploaded as a run artifact (since build 67 also to the public release `android-app`, which the website's Download the Android app link points to). The app doesn't use it, and it is not in the site zip. Its `config.js` is separate from the site's: changing it doesn't change the website.
 - `tools/release/ship.sh` only runs git and `gh` commands and copies files to the download folder; `tools/release/bump.sh` only changes the `CACHE` line in `sw.js`; `tools/release/photo-ok.sh` only adds lines to `.git/lpn-photos-ok`. Nothing in the app or the checks uses them.
 - `.github/`, `.claude/` and `.mcp.json` are on `main` but not published: Jekyll, which GitHub Pages uses to build the site, leaves out files and folders whose names start with a dot.
 - `docs/`, and the version of `README.md` that goes with it, live only on the `docs` branch (`main` has its own `README.md`). Pages publishes from `main`, so they are not on the site. The git guard in `.claude/hooks/lpn_git_guard.py` blocks committing `docs/` files on `main` and merging or pushing `docs` into `main`.
