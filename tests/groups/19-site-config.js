@@ -54,9 +54,20 @@ module.exports = async ({ browser, URL0 }) => {
       openHelp("settings", "Settings"); const b = document.getElementById("panelBody");
       out.note = !!b.querySelector('.testnote[data-test="newLook"]'); out.follow = document.getElementById("setFollow").checked; out.followText = document.getElementById("setFollow").closest("label").textContent;
       out.quick = [...b.querySelectorAll("#setThemes button")].map(x => x.textContent || x.getAttribute("aria-label")).join("|"); closeHelp();
+      // Grouped LPNs (display only) and the bar of pallet types under the totals.
+      rows = [{ lpn: "VLT004040281", type: "BB", fsdu: false }, { lpn: "QUB001899182", type: "FMCG", fsdu: false }, { lpn: "RUN001831102", type: "BB", fsdu: false }]; save();
+      document.getElementById("expect").value = "5"; render();
+      const e = document.querySelector("#body .lpnedit"); out.lpnText = e.textContent; out.groups = e.querySelectorAll(".lg").length;
+      const bar = document.getElementById("tbar"); out.bar = bar && !bar.hidden && bar.getClientRects().length ? [...bar.children].map(i => i.className + i.style.flexGrow).join(",") : "";
+      rows = []; save(); document.getElementById("expect").value = ""; render();
       return out; });
-    if (on) check("new look on: marked on <html>, graphite in dark mode, IBM Plex Sans, Follow phone on from the start, Graphite and Paper quick themes, and the in-testing note in Settings", s.nl && s.bg === "#111315" && /^"?IBM Plex Sans/.test(s.font) && s.follow && /graphite and orange/.test(s.followText) && /Graphite and orange/.test(s.quick) && s.note, s);
-    else check("new look off: the navy look and Atkinson Hyperlegible as before, Follow phone off, no note", !s.nl && s.bg === "#0c1830" && /^"?Atkinson Hyperlegible/.test(s.font) && !s.follow && /navy and orange/.test(s.followText) && !/Graphite/.test(s.quick) && !s.note, s);
+    if (on) {
+      check("new look on: marked on <html>, graphite in dark mode, IBM Plex Sans, Follow phone on from the start, Graphite and Paper quick themes, and the in-testing note in Settings", s.nl && s.bg === "#111315" && /^"?IBM Plex Sans/.test(s.font) && s.follow && /graphite and orange/.test(s.followText) && /Graphite and orange/.test(s.quick) && s.note, s);
+      check("new look on: LPNs show grouped in threes but their text stays the plain number, and a bar of pallet types (with what is still to come) sits under the totals", s.lpnText === "VLT004040281" && s.groups === 3 && s.bar === "bb2,fm1,left2", s);
+    } else {
+      check("new look off: the navy look and Atkinson Hyperlegible as before, Follow phone off, no note", !s.nl && s.bg === "#0c1830" && /^"?Atkinson Hyperlegible/.test(s.font) && !s.follow && /navy and orange/.test(s.followText) && !/Graphite/.test(s.quick) && !s.note, s);
+      check("new look off: LPNs and totals as before (no grouping, no bar of pallet types)", s.lpnText === "VLT004040281" && s.groups === 0 && s.bar === "", s);
+    }
     await p.ctx.close();
   }
 

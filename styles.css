@@ -534,3 +534,39 @@ html.cmponly:not(.nf-tallySheet) #cmpTally{display:inline-block!important}
 @media (min-width:1100px){html.cmponly .top,html.cmponly main{max-width:760px}html.cmponly main{display:block}}
 /* Manifest check step buttons on a phone: two equal columns instead of ragged rows */
 @media (max-width:620px){#cmpBody .cmpsteps .row>button{flex:1 1 calc(50% - 10px);min-width:0}}
+
+/* ---- The new look, stage 2: components (config.js newLook; boot.js adds class nl). Colours come from applyTheme(). ---- */
+html.nl{--r:12px}
+html.nl main{background:transparent;border:0;padding-left:10px;padding-right:10px}
+html.nl .card:not(.entry){background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:16px 14px}
+html.nl .card+.card:not(.entry){margin-top:14px;padding-top:16px;border-top:1px solid var(--rule)}
+html.nl .ct{font-weight:600;letter-spacing:-.01em}
+html.nl label,html.nl th,html.nl button{font-weight:600}
+html.nl input,html.nl select,html.nl textarea{background:color-mix(in srgb,var(--bg) 55%,var(--paper))}
+html.nl button:not(.p):not(.d):not(.lpnedit):not(.sumbtn):not(.helpq){background:var(--paper)}
+html.nl button:not(.p):not(.d):not(.lpnedit):not(.sumbtn):not(.helpq):hover{background:var(--sel)}
+html.nl button.p{color:var(--onac,#1a1206)}
+html.nl th{background:var(--paper)}
+html.nl tbody tr[data-t]{box-shadow:inset 4px 0 0 var(--tc,var(--line))}
+html.nl tbody tr[data-t="BB"]{--tc:var(--bb)}html.nl tbody tr[data-t="FMCG"]{--tc:var(--fm)}html.nl tbody tr[data-t="FPP"]{--tc:var(--fp)}html.nl tbody tr[data-t="Mixed"]{--tc:var(--mx)}
+html.nl #sum span:first-child b{font:600 2.4rem/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:-.02em}
+html.nl #sum b{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600}
+html.nl #panel,html.nl #fbBox,html.nl #instBox{border-radius:20px}
+html.nl .flash{border-radius:12px}
+html.nl :is(.lpnedit,.cmpres .l) .lp{color:var(--mu)}
+html.nl :is(.lpnedit,.cmpres .l) .lg{margin-left:.3em}
+.tbar{display:flex;gap:3px;height:10px;margin:-2px 0 16px}
+.tbar[hidden],html:not(.nl) .tbar{display:none}
+.tbar i{flex:1 1 0;min-width:4px;border-radius:3px;background:var(--line)}
+.tbar .bb{background:var(--bb)}.tbar .fm{background:var(--fm)}.tbar .fp{background:var(--fp)}.tbar .mx{background:var(--mx)}
+.tbar .left{background:color-mix(in srgb,var(--line) 60%,transparent)}
+/* The new look on wide screens with only the Manifest check (pallet log off): inputs on the left, results, totals and
+   Export beside them. Phones keep one column in the same order. */
+@media (min-width:1024px){
+  html.nl.cmponly main,html.nl.cmponly .top{max-width:1180px}
+  html.nl #cmpBody:not([hidden]),html.nl.cmponly #cmpBody{display:grid!important;grid-template-columns:minmax(0,1fr) 400px;column-gap:28px;align-items:start}
+  html.nl #cmpBody>*{grid-column:1}
+  html.nl #cmpBody>#cmpSide{grid-column:2;grid-row:1/span 40;position:sticky;top:16px;padding:16px;border:1px solid var(--rule);border-radius:16px;background:color-mix(in srgb,var(--bg) 40%,var(--paper))}
+  html.nl #cmpSide>#cmpSum{margin-top:0!important}
+  html.nl #cmpSide:has(#cmpRes[hidden])::before{content:"Results show here after Check results.";display:block;margin:0 0 12px;color:var(--mu);font-size:.95rem}
+}

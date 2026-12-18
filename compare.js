@@ -673,14 +673,14 @@ function renderCmp(C){
   // The tick box sits in a 44 px tap area (a label round it), so it's easy to hit with a thumb or a glove.
   const bkBox=x=>{const w=document.createElement("label");w.className="bkhit";const c=document.createElement("input");w.appendChild(c);const t=document.createElement("span");t.className="bktxt";t.textContent="Booked in";w.appendChild(t);c.type="checkbox";c.className="bkchk";c.checked=!!x.booked;c.setAttribute("aria-label",x.n+": booked in");c.title="Booked in";
     c.onchange=()=>{const k=norm(x.n);if(c.checked)cmpBooked.add(k);else cmpBooked.delete(k);x.booked=c.checked;saveBooked();const b=$("cmpBkN");if(b)b.textContent=String(res.filter(y=>cmpBooked.has(norm(y.n))).length)};return w};
-  const bkRow=(x,extra)=>{const row=document.createElement("div");row.className="ri bkri";const l=document.createElement("span");l.className="l";l.textContent=x.n+(extra||"");row.append(l,bkBox(x));return row};
+  const bkRow=(x,extra)=>{const row=document.createElement("div");row.className="ri bkri";const l=document.createElement("span");l.className="l";if(extra)l.textContent=x.n+extra;else lpnShow(l,x.n);row.append(l,bkBox(x));return row};
   {const bh=document.createElement("p");bh.className="note bknote";bh.textContent="Tick Booked in as each pallet is booked in. Any not ticked are left blank on the Excel and PDF, to fill in by hand.";box.appendChild(bh)}
   const mk=(title,cls,items,src,hint,found)=>{
     const h=document.createElement("h3");h.className=cls;h.textContent=title+" ("+items.length+")";box.appendChild(h);
     const note=document.createElement("div");note.className="note";note.style.margin="0 0 4px";note.textContent=items.length?hint:"None";box.appendChild(note);
     items.forEach(x=>{
       const row=document.createElement("div");row.className="ri";
-      const l=document.createElement("span");l.className="l";l.textContent=x.n;
+      const l=document.createElement("span");l.className="l";lpnShow(l,x.n);
       const fix=document.createElement("button");fix.textContent="Fix";fix.setAttribute("aria-label","Fix "+x.n);
       const del=document.createElement("button");del.className="d";del.textContent="✕";del.setAttribute("aria-label","Remove "+x.n);
       fix.onclick=()=>{
@@ -706,7 +706,7 @@ function renderCmp(C){
     const h=document.createElement("h3");h.className="fd";h.textContent="✓ Found by hand ("+fd.length+")";box.appendChild(h);
     const note=document.createElement("div");note.className="note";note.style.margin="0 0 4px";note.textContent="Counted as matched. Add them to your log too if they’re being booked in.";box.appendChild(note);
     fd.forEach(x=>{const row=document.createElement("div");row.className="ri";
-      const l=document.createElement("span");l.className="l";l.textContent=x.n;
+      const l=document.createElement("span");l.className="l";lpnShow(l,x.n);
       const b=document.createElement("button");b.type="button";b.textContent="Not found";b.setAttribute("aria-label",x.n+": not found after all");
       b.onclick=()=>{cmpFound.delete(norm(x.n));refreshCmp()};const bs=document.createElement("span");bs.className="ribtns";bs.append(bkBox(x),b);row.append(l,bs);box.appendChild(row)});
   }

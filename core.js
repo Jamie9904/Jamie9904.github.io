@@ -160,7 +160,7 @@ function render(){
     const n=document.createElement("td");n.textContent=i+1;
     // The LPN is a button, so it can be edited with the keyboard and screen readers too, not only by tapping.
     const l=document.createElement("td");l.className="l";
-    const eb=document.createElement("button");eb.type="button";eb.className="lpnedit";eb.textContent=r.lpn;eb.title=feat("damage")?"Tap to edit or mark damage":"Tap to edit";eb.setAttribute("aria-label","Edit LPN "+r.lpn+(r.ref?", refused, sent back":"")+(r.dmg?", damaged: "+r.dmg:"")+(feat("damage")?", or mark damage":""));eb.dataset.i=i;l.appendChild(eb);
+    const eb=document.createElement("button");eb.type="button";eb.className="lpnedit";lpnShow(eb,r.lpn);eb.title=feat("damage")?"Tap to edit or mark damage":"Tap to edit";eb.setAttribute("aria-label","Edit LPN "+r.lpn+(r.ref?", refused, sent back":"")+(r.dmg?", damaged: "+r.dmg:"")+(feat("damage")?", or mark damage":""));eb.dataset.i=i;l.appendChild(eb);
     if(r.ref){tr.classList.add("refused");const rt=document.createElement("span");rt.className="reftag";rt.textContent="Refused: sent back";l.appendChild(rt)}
     if(r.dmg){tr.classList.add("dmg");const dt=document.createElement("span");dt.className="dmgtag";dt.textContent="Damaged: "+r.dmg;l.appendChild(dt)}
     if(isNoLpn(r.lpn))eb.classList.add("nolpn");
@@ -366,7 +366,18 @@ function summary(){
   // Each type and FSDU is a button: tapping one shows only those pallets in the log, tapping it again shows all.
   const ft=$("fltType").value,ff=$("fltFsdu").value,tb=(k,n,on)=>"<button type=\"button\" class=\"sumbtn\" data-f=\""+k+"\" aria-pressed=\""+on+"\" aria-label=\""+k+" "+n+"\"><b>"+n+"</b>"+k+"</button>";
   $("sum").innerHTML="<span><b>"+t.total+"</b>Total</span>"+["BB","FMCG","FPP","Mixed"].map(k=>tb(k,c[k],ft===k&&!ff)).join("")+tb("FSDU",t.fsdu,ff==="y"&&!ft)+(t.refused?"<span class=\"refsum\"><b>"+t.refused+"</b>Refused</span>":"");
+  drawTypeBar(c,t.total,ex);
 }
+/* The new look shows an LPN like its printed label: the prefix quieter and the digits in threes (VLT 004 040 281). The
+   gaps are spacing, not characters, so the text, copying, searching and every export keep the plain number. */
+function lpnShow(el,v){el.textContent=v;if(!document.documentElement.classList.contains("nl"))return;const m=/^([A-Z]{3})(\d{3})(\d{3})(\d{3})$/.exec(v);if(!m)return;
+  el.textContent="";const sp=(c,t)=>{const s=document.createElement("span");s.className=c;s.textContent=t;el.appendChild(s)};sp("lp",m[1]);sp("lg",m[2]);sp("lg",m[3]);sp("lg",m[4])}
+/* The new look's bar under the totals: one segment per pallet type, sized by its count, then what's still to come
+   (expected pallets not logged yet). Decoration only: the numbers are in the totals beside it. */
+function drawTypeBar(c,total,ex){if(!document.documentElement.classList.contains("nl"))return;let bar=$("tbar");
+  if(!bar){bar=document.createElement("div");bar.id="tbar";bar.className="tbar";bar.setAttribute("aria-hidden","true");$("sum").after(bar)}
+  const seg=[["bb",c.BB],["fm",c.FMCG],["fp",c.FPP],["mx",c.Mixed],["left",ex>0?Math.max(ex-total,0):0]].filter(x=>x[1]>0);
+  bar.hidden=!seg.length;bar.textContent="";seg.forEach(([k,n])=>{const i=document.createElement("i");i.className=k;i.style.flexGrow=n;bar.appendChild(i)})}
 /* Pallets received, by type: refused pallets (sent back with the driver) are left out and counted on their own. Used by
    the totals on screen and by every export. */
 function typeCounts(list){
