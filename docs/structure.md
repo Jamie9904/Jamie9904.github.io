@@ -25,7 +25,7 @@
 │   └── share-qr.svg         QR code for Settings → Share this app (opens https://jamie9904.github.io/; in the offline shell, build 50)
 ├── fonts/
 │   ├── AtkinsonHyperlegible-{Regular,Bold}.woff2
-│   ├── IBMPlexSans-{Regular,Medium,SemiBold}.woff2   the new look's interface font (Latin subsets; since commit `537996a`, on `updates`; not in sw.js's install list)
+│   ├── IBMPlexSans-{Regular,Medium,SemiBold}.woff2   the new look's interface font (Latin subsets; since commit `537996a`, on `updates`; in sw.js's install list since `d3ca87c`)
 │   ├── IBMPlexMono-{Regular,Medium,SemiBold}.woff2
 │   └── OFL-*.txt            font licences (OFL-IBMPlexSans.txt since commit `537996a`)
 ├── docs/                    this documentation (docs branch only, not on main)
