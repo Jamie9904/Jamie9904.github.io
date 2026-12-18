@@ -35,7 +35,7 @@ window.LPN_CONFIG = {
     historyVideo: true,    // the one-minute video at the top of the Changelog showing how the app has grown
     twoPhones: true,       // Share log: send this log's pallets to another person's phone with QR codes, e.g. when two people unload one trailer
     tallySheet: true,      // Blank tally sheet, a paper sheet to fill in by hand: in the Export menu (in the Manifest check's step 1 when palletLog is off)
-    newLook: true          // the redesigned look: graphite and paper colours that follow the phone, and the IBM Plex Sans font. Off keeps the navy look
+    newLook: true          // the redesigned look: graphite and paper colours that follow the phone, and the IBM Plex Sans font. Off keeps the navy look on the pages (the camera scanner and the start-up screen stay graphite either way)
   },
   testing: {
     palletLog: false,

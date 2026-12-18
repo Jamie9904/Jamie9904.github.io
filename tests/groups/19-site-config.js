@@ -71,6 +71,18 @@ module.exports = async ({ browser, URL0 }) => {
     await p.ctx.close();
   }
 
+  // New look: a grouped LPN never splits across lines (people read the last digits), and never pushes the page sideways.
+  for (const [w, size] of [[480, "1"], [360, "1.25"]]) {
+    p = await withConfig(w, "window.LPN_CONFIG=" + JSON.stringify({ features: { newLook: true }, testing: {} }) + ";");
+    s = await p.evaluate(size => { cfg.size = size; applyCfg(); rows = [{ lpn: "VLT004040280", type: "Mixed", fsdu: false }, { lpn: "QUB001899182", type: "FMCG", fsdu: true }]; save(); render();
+      const b = document.querySelector("#body .lpnedit"), r = document.createRange(); r.selectNodeContents(b);
+      const tops = new Set([...r.getClientRects()].map(x => Math.round(x.top))); const out = { lines: tops.size, gap: getComputedStyle(b.querySelector(".lg")).marginLeft, page: document.documentElement.scrollWidth - innerWidth };
+      rows = []; save(); render(); return out; }, size);
+    if (w >= 420) check("new look at " + w + " px: the grouped LPN stays on one line and the page doesn't scroll sideways", s.lines === 1 && s.page <= 0, s);
+    else check("new look at " + w + " px with Extra large text: no gaps in the LPN (it wraps as before when it must) and the page doesn't scroll sideways", s.gap === "0px" && s.page <= 0, s);
+    await p.ctx.close();
+  }
+
   // Everything off.
   p = await withConfig(375, "window.LPN_CONFIG=" + JSON.stringify({ features: all(false), testing: {} }) + ";");
   s = await p.evaluate(async () => {
