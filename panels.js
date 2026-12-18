@@ -939,9 +939,9 @@ function applySite(){
   const tn=testNote("torch",$("scanbox"));if(tn)tn.hidden=true;
 }
 applySite();
-/* Build 67's joke ("six seven"): shown on screen only while the build is 67, so it goes by itself in build 68. Never in
+/* Build 67's joke ("six seven"): on the website only, and only while the build is 67, so it goes by itself in build 68. Never in
    exports, which use appVersion(). */
-function sixSeven(b){return +b===67?", six seven 🤷":""}
+function sixSeven(b){return +b===67&&!window.Capacitor?", six seven 🤷":""} // website only: not in the Android app
 /* A card at the top of the page: on the first visit, an offer of the Guide; after an update, what's new.
    lpnseenbuild remembers the build last opened on this phone; lpnwelcome that the welcome was answered. */
 async function hello(){

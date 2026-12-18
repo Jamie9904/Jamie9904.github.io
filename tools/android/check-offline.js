@@ -902,6 +902,10 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
   check("Settings › Delivery progress notification: off by default; switched on, a notification follows the pallet count; an empty log removes it",
     s.offFirst === 0 && s.shown && s.def === false && s.after === "2 of 5 pallets · 3 to go|BB 1 · FMCG 1 · FSDU 1 · Last QUB001899182|5|2" && s.cleared === "glasses|off", JSON.stringify(s));
 
+  // Build 67's "six seven" joke is for the website only.
+  s = await page.evaluate(() => ({ j: sixSeven(67), foot: document.getElementById("verText") ? document.getElementById("verText").textContent : "" }));
+  check("the website's build 67 joke (six seven) isn't in the Android app", s.j === "" && !/six seven/.test(s.foot), s);
+
   // Fewer pallets than expected: the Export sheet asks first. The tenth pallet gets a longer buzz, Export says the totals
   // out loud (with the spoken count on), and the scanner hears about Night mode.
   s = await page.evaluate(async () => {
