@@ -176,7 +176,7 @@ module.exports = async ({ browser, URL0 }) => {
   s = await p.evaluate(async () => {
     const made = [];
     const mk = () => { let base = 1, pages = 1, rows1 = 0, rows2 = 0; const doc = new Proxy({}, { get(t, k) {
-      if (k === "autoTable") return o => { if (o.head) { if (base === 1) { rows1 = o.body.length; pages = rows1 > 18 ? 2 : 1; } else { rows2 = o.body.length - 1; pages = base + (rows2 > 30 ? 1 : 0); } } return doc; };
+      if (k === "autoTable") return o => { if (o.head) { if (base === 1) { rows1 = o.body.length; pages = rows1 > 18 ? 2 : 1; } else { rows2 = o.body.length - 1; pages = base + (rows2 > 25 ? 1 : 0); } } return doc; };
       if (k === "addPage") return () => { base++; pages = base; return doc; };
       if (k === "internal") return { pageSize: { getWidth: () => 210, getHeight: () => 297 } };
       if (k === "lastAutoTable") return { finalY: 90 }; if (k === "getTextWidth") return () => 50;
@@ -186,7 +186,7 @@ module.exports = async ({ browser, URL0 }) => {
     const J = function () { return mk(); }; J.API = { autoTable() {} }; window.jspdf = { jsPDF: J };
     await buildTallyPdf(); return made;
   });
-  check("a tally sheet whose front or back runs over is made again with fewer rows on that side until both fit", s.length === 1 && s[0] === "18+30", s);
+  check("a tally sheet whose front or back runs over is made again with fewer rows on that side until both fit", s.length === 1 && s[0] === "18+25", s);
   s = await p.evaluate(() => { SITE.on.tallySheet = false; applySite(); const r = document.getElementById("tallyBtn").hidden; SITE.on.tallySheet = true; SITE.on.twoPhones = false; applySite(); r && (window.__p = document.getElementById("phonesBtn").hidden); SITE.on.twoPhones = true; return { tally: r, phones: window.__p }; });
   check("each has its own switch in the site settings", s.tally && s.phones, s);
   // Marked as in testing: a note in the Share log panel, and one in the Export menu under Blank tally sheet.

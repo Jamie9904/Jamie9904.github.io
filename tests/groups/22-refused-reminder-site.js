@@ -40,12 +40,12 @@ module.exports = async ({ browser, URL0 }) => {
     return { total: at("Total"), refused: at("Refused (not in total)"), fsdu: at("FSDU (not in total)"), detail: at("Refused pallet"), imp: imp.rows.map(r => r.lpn + (r.ref ? "*" : "")).join(), pdf: pdf.rows.map(r => r.lpn + (r.ref ? "*" : "")).join() };
   });
   check("the Excel export leaves refused pallets out of the total, counts them on their own and lists them in Delivery details; Excel and PDF logs read back with them marked", s.total === "2" && s.refused === "1" && s.fsdu === "0" && s.detail === "VLT004040273: sent back with the driver" && s.imp === "VLT004040265,VLT004040273*" && s.pdf === "VLT004040265,VLT004040273*", s);
-  // The Excel boxes (thick outer edges, medium inner ones): the Pallet Type box ends under its Refused row, and the
+  // The Excel boxes (medium black outer edges, thin grey inner lines): the Pallet Type box ends under its Refused row, and the
   // Delivery Details box starts with its header row, however many rows the first box has.
   s = await p.evaluate(() => { const ws = window.__wb.sheets[0], find = t => Object.keys(ws.rows).find(k => ws.rows[k]._c[6] && ws.rows[k]._c[6].value === t);
     const ref = find("Refused (not in total)"), dd = find("Delivery Details"), b = (k, c) => ws.rows[k]._c[c].border, st = x => x && (x.style || x);
     return { refBottom: st(b(ref, 6).bottom), refTop: st(b(ref, 6).top), ddTop: st(b(dd, 6).top), ddBottom: st(b(dd, 6).bottom), fsduBottom: st(b(+ref - 1, 6).bottom) }; });
-  check("in the Excel export the Refused row closes the Pallet Type box and the Delivery Details box starts on its header", s.refBottom === "thick" && s.fsduBottom === "medium" && s.ddTop === "thick" && s.ddBottom === "thick", s);
+  check("in the Excel export the Refused row closes the Pallet Type box and the Delivery Details box starts on its header", s.refBottom === "medium" && s.fsduBottom === "thin" && s.ddTop === "medium" && s.ddBottom === "medium", s);
   // The Manifest check's copy of the log and the Saved deliveries list count refused pallets the same way.
   s = await p.evaluate(() => { const g = logGridFrom(rows.map(r => Object.assign({}, r)), "2026-11-11", "Jamie"), at = l => { const r = g.find(x => x[4] === l); return r ? r[5] : null; };
     hist = [{ id: "h1", saved: new Date().toISOString(), date: localToday(), rows: rows.map(r => Object.assign({}, r)) }]; saveHist(); openHelp("history", "Saved deliveries");
