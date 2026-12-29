@@ -1,8 +1,9 @@
 {
   "_about": "Shown once on each phone after it installs a new Android update (not on a first install). Replace the list with what this update changes, in plain words, each time an Android update is approved and built.",
   "items": [
-    "A new look: graphite and paper colours that follow your phone’s light or dark mode, the same orange, and a new font. LPNs show in groups of three like the printed label, and a bar under the totals shows the pallet types.",
-    "The camera scanner and Live read are graphite too.",
-    "Fixed: Settings › Quick notes now shows your quick notes and saves your changes."
+    "New paperwork, laid out for printing in black and white: the total and anything to check come first, every fifth line is darker for counting, and LPNs show the DC letters and last three digits in bold.",
+    "FSDU pallets are no longer counted in the total, so a pallet is never counted twice. They’re counted on their own, like refused pallets.",
+    "The log PDF ends with lines for Checked by and Signature, with no Driver line.",
+    "The blank tally sheet has plain lines to write on, with no small boxes in the way."
   ]
 }
