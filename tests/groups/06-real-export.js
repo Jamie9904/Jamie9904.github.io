@@ -64,6 +64,7 @@ module.exports = async ({ browser, URL0 }) => {
     check("real jsPDF: a 13-character LPN stays on one line", s.oneLine, s);
     check("real jsPDF: the log PDF puts the answer first (total, a Check before signing box for the damaged pallet) and ends with comment lines and a sign-off",
       ["pallets in total", "By pallet type", "Check before signing", "Damaged", "Comments", "Signed off", "Checked by (print)"].every(w => s.words.includes(w)), s.words);
+    check("real jsPDF: the log PDF's sign-off has no Driver line", !s.words.includes("Driver"), s.words);
     check("real jsPDF: the footer names the version", /^LPN Pallet Log v\d+\.\d+ \(build \d+\)/.test(s.footer || ""), s.footer);
     s = await p.evaluate(async () => {
       let out = null; window.sendFile = async (buf, name) => { out = new File([buf], name); };

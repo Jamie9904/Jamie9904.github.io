@@ -57,10 +57,9 @@ async function appVersion(){
 }
 /* A small grey line under the tables saying when and with which version the file was made. */
 function xlMadeWith(ws,row,lastCol){
-  const now=new Date(),t=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
   ws.mergeCells(row,1,row,lastCol);
   const c=ws.getRow(row).getCell(1);
-  c.value="Made with "+(appVer||appVerTry||"LPN Pallet Log")+" on "+ukDate(localToday())+" at "+t+".";
+  c.value="Made with "+(appVer||appVerTry||"LPN Pallet Log")+" on "+ukDate(localToday())+".";
   c.font={name:"Arial",size:10,italic:true,color:{argb:"FF595959"}};
   c.alignment={vertical:"middle",horizontal:"left"};
   ws.getRow(row).height=18;
@@ -310,16 +309,16 @@ async function buildLogPdf(d){
   doc.setFont("helvetica","bold");doc.setFontSize(44);doc.setTextColor(0);doc.text(String(tc.total),PDF_L,y+14);
   doc.setFontSize(10);doc.text("pallet"+(tc.total===1?"":"s")+" in total",PDF_L,y+20.5);
   doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(70);
-  const small=[];if(exp>=0)small.push(tc.total+" of "+exp+" expected.");if(tc.refused)small.push("Refused pallets not counted.");
+  const small=[];if(exp>=0)small.push(tc.total+" of "+exp+" expected.");if(tc.fsdu||tc.refused)small.push((tc.fsdu&&tc.refused?"FSDU and refused":tc.fsdu?"FSDU":"Refused")+" pallets not counted.");
   small.forEach((t,i)=>doc.text(t,PDF_L,y+25.5+i*4));doc.setTextColor(0);
   const nDmg=rows.filter(r=>r.dmg&&!r.ref).length,nNo=rows.filter(r=>isNoLpn(r.lpn)&&!r.ref).length;
   const y1=pdfCountList(doc,PDF_L+56,y,58,"By pallet type",[["Brown box (BB)",c.BB],["FMCG",c.FMCG],["FPP",c.FPP],["Mixed",c.Mixed],["Total",tc.total,"total"]]);
-  let y2=pdfCountList(doc,PDF_L+124,y,58,"Of these",[["FSDU",tc.fsdu],["Damaged",nDmg],["No LPN",nNo]]);
-  y2=pdfCountList(doc,PDF_L+124,y2+3,58,"Not in the total",[["Refused",tc.refused||0]]);
+  let y2=pdfCountList(doc,PDF_L+124,y,58,"Of these",[["Damaged",nDmg],["No LPN",nNo]]);
+  y2=pdfCountList(doc,PDF_L+124,y2+3,58,"Not in the total",[["FSDU",tc.fsdu],["Refused",tc.refused||0]]);
   y=Math.max(y+34,y1,y2)+6;
   // Check before signing: every damaged, refused or no-LPN pallet, by its line number.
   const chk=[];rows.forEach((r,i)=>{
-    if(r.ref)chk.push([i+1,r.lpn,"Refused","Sent back with the driver. Not in the total."+(r.dmg?" "+r.dmg+".":"")+(r.desc?" "+r.desc+".":"")]);
+    if(r.ref)chk.push([i+1,r.lpn,"Refused","Sent back. Not in the total."+(r.dmg?" "+r.dmg+".":"")+(r.desc?" "+r.desc+".":"")]);
     else if(r.dmg)chk.push([i+1,r.lpn,"Damaged",r.dmg+(r.desc?" · "+r.desc:"")]);
     else if(isNoLpn(r.lpn))chk.push([i+1,r.lpn,"No LPN",r.type+(r.desc?" · "+r.desc:"")]);
   });
@@ -360,7 +359,7 @@ async function buildLogPdf(d){
   doc.text(tc.total+" in total · "+tc.fsdu+" FSDU"+(tc.refused?" · "+tc.refused+" refused":""),PDF_R,y+6,{align:"right"});
   y=pdfRoom(doc,y+12,74,running);
   y=pdfLines(doc,y,"Comments",3)+6;
-  y=pdfSignOff(doc,y,["Checked by (print)","Signature","Driver"])+4;
+  y=pdfSignOff(doc,y,["Checked by (print)","Signature"])+4;
   doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(70);
   doc.text("This PDF carries the log inside it. Open it in LPN Pallet Log (Saved deliveries › Import an exported log) to bring the delivery back.",PDF_L,y+2,{maxWidth:W});
   doc.setTextColor(0);
@@ -368,7 +367,7 @@ async function buildLogPdf(d){
   return doc.output("arraybuffer");
 }
 /* A blank tally sheet to fill in by hand (Export menu): the delivery details with space to write, then numbered
-   rows with a box for each pallet type, FSDU and a note, and a totals row. One A4 page; print more as needed. */
+   rows with open columns for each pallet type, FSDU and a note, and a totals row. One A4 page; print more as needed. */
 async function buildTallyPdf(){
   // Two pages, to print double-sided: the front has the delivery details and the first rows, the back carries on
   // with the next numbers and ends with the totals for both sides. Rows are counted from where each table starts;
@@ -398,20 +397,14 @@ async function tallyPdf(want1,want2){
   doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(0);doc.text("Totals for this side",L,ty+3.5);ty+=5.5;
   const tw=(PDF_R-L)/5;["BB","FMCG","FPP","Mixed","FSDU"].forEach((t,i)=>{
     const x=L+i*tw;doc.setDrawColor(0);doc.setLineWidth(0.3);doc.rect(x,ty,tw,10);
-    doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.text(t,x+2,ty+6);doc.rect(x+tw-15,ty+2,12.5,6);
+    doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.text(t,x+2,ty+6);
   });
   ty+=10;
   // Row heights: 10 pt text with 1.5 mm padding top and bottom is under 7.4 mm, so every row is 7.4 mm; the
   // one-line header is about 8 mm.
   const ph=doc.internal.pageSize.getHeight(),rowH=7.4,headH=8.2;
   const rowsFrom=(from,n)=>Array.from({length:n},(x,i)=>[String(from+i),"","","","","","",""]);
-  // A tick box in each type column, and twelve short lines in groups of three to write the LPN on.
-  const tick=d=>{
-    if(d.section!=="body"||typeof d.row.raw[0]!=="string")return;
-    const c=d.cell,g=d.doc;g.setDrawColor(0);
-    if(d.column.index>=2&&d.column.index<=6){const s=3.6;g.setLineWidth(0.35);g.rect(c.x+(c.width-s)/2,c.y+(c.height-s)/2,s,s)}
-    if(d.column.index===1){g.setDrawColor(150);g.setLineWidth(0.2);for(let i=0;i<12;i++){const x=c.x+2+i*3.7+Math.floor(i/3)*2.4;g.line(x,c.y+c.height-1.7,x+2.7,c.y+c.height-1.7)}g.setDrawColor(0)}
-  };
+  // No boxes in the rows: the LPN and type columns are left open to write in, on the ruled lines.
   const table=(startY,body,from)=>{const ruled=pdfRuled(-1,null,from);return doc.autoTable(Object.assign({},ruled,{
     startY:startY,margin:{left:L,right:210-PDF_R,top:12,bottom:16},
     head:[["#","LPN","BB","FMCG","FPP","Mixed","FSDU","Notes (damage, refused)"]],
@@ -419,7 +412,7 @@ async function tallyPdf(want1,want2){
     styles:Object.assign({},ruled.styles,{minCellHeight:rowH,fontSize:10,cellPadding:{top:1.5,bottom:1.5,left:1.5,right:1.5}}),
     headStyles:Object.assign({},ruled.headStyles,{fontSize:8.5,halign:"center"}),
     columnStyles:{0:{cellWidth:9,halign:"right",textColor:70,font:"courier",fontSize:9},1:{cellWidth:56,halign:"left"},2:{cellWidth:13},3:{cellWidth:13},4:{cellWidth:13},5:{cellWidth:13},6:{cellWidth:13},7:{halign:"left"}},
-    didDrawCell:d=>{ruled.didDrawCell(d);tick(d)}
+    didDrawCell:d=>ruled.didDrawCell(d)
   }))};
   // Front: rows 1 to n1, then "Continued on the back." (room is kept for that line).
   const top1=ty+5;
@@ -440,7 +433,7 @@ async function tallyPdf(want1,want2){
   table(top2,body,n1);
   if(doc.getNumberOfPages()>2)return {ok:false,page:2,rows:n2,rows1:n1};
   const sy=doc.lastAutoTable.finalY+5;
-  doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(70);doc.text("Total = BB + FMCG + FPP + Mixed. Leave refused pallets out of it.",L,sy);doc.setTextColor(0);
+  doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(70);doc.text("Total = BB + FMCG + FPP + Mixed. Leave FSDU and refused pallets out of it.",L,sy);doc.setTextColor(0);
   const cw=(PDF_R-L-8)/2;["Checked by","Signature"].forEach((l,i)=>{const x=L+i*(cw+8);doc.setFontSize(7.5);doc.setTextColor(70);doc.text(l,x,sy+13);doc.setTextColor(0);pdfRule(doc,x,sy+14.2,x+cw,0.3)});
   pdfFooter(doc,0,true,true);
   return {ok:true,buf:doc.output("arraybuffer"),pages:doc.getNumberOfPages(),rows1:n1,rows2:n2};

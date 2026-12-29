@@ -79,7 +79,7 @@ module.exports = async ({ browser, URL0 }) => {
   s = await p.evaluate(() => document.querySelector(".dmgrow .refbtn").textContent);
   await p.click(".dmgrow .refbtn"); await p.waitForTimeout(100);
   s = { btn: s, ref: await p.evaluate(() => rows[1].ref || false), sum: await p.evaluate(() => document.getElementById("sum").textContent) };
-  check("Not refused counts it as received again", s.btn === "Not refused" && s.ref === false && /^3Total/.test(s.sum) && !/Refused/.test(s.sum), s);
+  check("Not refused counts it as received again (an FSDU pallet goes back under FSDU, not the total)", s.btn === "Not refused" && s.ref === false && /^2Total/.test(s.sum) && /1FSDU/.test(s.sum) && !/Refused/.test(s.sum), s);
   check("no script errors", p.errors.length === 0, p.errors);
   await p.ctx.close();
   // Switched off: no button, but a pallet already marked keeps its mark; in testing: the note shows by the button.

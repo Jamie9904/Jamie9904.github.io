@@ -46,7 +46,7 @@ module.exports = async ({ browser, URL0 }) => {
   });
   check("tapping a total shows only those pallets, and tapping it again shows all", s.fmcg === 2 && s.pressed === "true" && s.sel === "FMCG" && s.focus && s.all === 6 && s.sel2 === "", s);
   check("FSDU works the same way, and picking a type clears the FSDU filter", s.fsdu === 1 && s.ff === "y" && s.bb === 2 && s.ff2 === "", s);
-  check("the totals are buttons big enough to tap, named for screen readers, and the Total itself isn't a filter", s.h >= 44 && s.label === "FMCG 2" && /^6Total$/.test(s.total), s);
+  check("the totals are buttons big enough to tap, named for screen readers, and the Total itself isn't a filter (the FSDU pallet is counted under FSDU, not in its type or the total)", s.h >= 44 && s.label === "FMCG 1" && /^5Total$/.test(s.total), s);
   // ↓ Latest.
   s = await p.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms)); const b = document.getElementById("toLatest");
