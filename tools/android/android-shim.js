@@ -1309,12 +1309,13 @@
 
   /* "26 pallets: 20 BB, 4 FMCG, 2 FPP. 1 damaged." (types with none are left out). */
   function exportSummary() {
-    const n = rows.length, c = {}, names = { BB: "BB", FMCG: "FMCG", FPP: "FPP", MIXED: "mixed", Mixed: "mixed" };
-    rows.forEach(r => { c[r.type] = (c[r.type] || 0) + 1; });
+    const got = rows.filter(r => !r.ref && !r.fsdu), n = got.length, c = {}, names = { BB: "BB", FMCG: "FMCG", FPP: "FPP", MIXED: "mixed", Mixed: "mixed" };
+    got.forEach(r => { c[r.type] = (c[r.type] || 0) + 1; }); // the total: FSDU and refused pallets are said on their own
+    const fs = rows.filter(r => !r.ref && r.fsdu).length;
     const parts = Object.keys(c).map(k => c[k] + " " + (names[k] || k));
     const dm = rows.filter(r => r.dmg).length, rf = rows.filter(r => r.ref).length;
     return n + (n === 1 ? " pallet" : " pallets") + (parts.length > 1 ? ": " + parts.join(", ") : parts.length ? ", all " + parts[0].replace(/^\d+ /, "") : "") + "."
-      + (dm ? " " + dm + " damaged." : "") + (rf ? " " + rf + " refused." : "");
+      + (fs ? " " + fs + " FSDU." : "") + (dm ? " " + dm + " damaged." : "") + (rf ? " " + rf + " refused." : "");
   }
   window.LPN_APK_EXPSUM = exportSummary;
   /* The count out loud after each pallet, and a word for a warning (Settings › Android app). */
