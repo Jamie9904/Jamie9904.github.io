@@ -100,8 +100,7 @@ async function fallbackXls(d){
     h+="</tr>";
   }
   await appVersion();
-  const nw=new Date(),hm=String(nw.getHours()).padStart(2,"0")+":"+String(nw.getMinutes()).padStart(2,"0");
-  h+="</table><p style=\"font-family:Arial;font-size:10pt;color:#595959;font-style:italic\">Made with "+esc(appVer||appVerTry)+" on "+esc(ukDate(localToday()))+" at "+hm+".</p></body></html>";
+  h+="</table><p style=\"font-family:Arial;font-size:10pt;color:#595959;font-style:italic\">Made with "+esc(appVer||appVerTry)+" on "+esc(ukDate(localToday()))+".</p></body></html>";
   await deliver(h,"LPN-log-"+d+fileTag()+".xls","application/vnd.ms-excel");
 }
 function pdfLogSheet(doc,sh,multi){
