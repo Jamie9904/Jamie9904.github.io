@@ -381,12 +381,13 @@ function drawTypeBar(c,total,ex){if(!document.documentElement.classList.contains
   if(bar.children.length!==seg.length){bar.textContent="";seg.forEach(([k])=>{const i=document.createElement("i");i.className=k;bar.appendChild(i)})}
   // The segments stay and only change size, so the bar grows smoothly as pallets are added.
   seg.forEach(([k,n],x)=>{const i=bar.children[x];i.hidden=!n;i.style.flexGrow=n});bar.hidden=!seg.some(x=>x[1]>0);}
-/* Pallets received, by type: refused pallets (sent back with the driver) are left out and counted on their own. Used by
+/* Pallets received, by type: FSDU pallets and refused pallets (sent back) are left out and counted on their own, so the
+   total never counts a pallet twice. Used by
    the totals on screen and by every export. */
 function typeCounts(list){
   list=list||rows;
-  const c={BB:0,FMCG:0,FPP:0,Mixed:0},got=list.filter(r=>!r.ref);got.forEach(r=>{if(c[r.type]!==undefined)c[r.type]++});
-  return {c:c,total:got.length,fsdu:got.filter(r=>r.fsdu).length,refused:list.length-got.length};
+  const c={BB:0,FMCG:0,FPP:0,Mixed:0},got=list.filter(r=>!r.ref),counted=got.filter(r=>!r.fsdu);counted.forEach(r=>{if(c[r.type]!==undefined)c[r.type]++});
+  return {c:c,total:counted.length,fsdu:got.length-counted.length,refused:list.length-got.length};
 }
 /* LPN digit counts: 9 or 10 after the letters, except IM (full pallet picks), which has 10 or 11. */
 function lpnDigitsOk(x){const m=String(x).toUpperCase().replace(/\s+/g,"").match(/^([A-Z]+)(\d+)$/);if(!m)return false;const n=m[2].length;return m[1]==="IM"?n===10||n===11:n===9||n===10}

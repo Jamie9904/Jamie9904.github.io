@@ -899,8 +899,8 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
     try { localStorage.removeItem("lpnapkglasses"); } catch (e) {} document.getElementById("expect").value = "";
     return { offFirst, shown, def, after: after && after.slice(1).join("|"), cleared: cleared && cleared.join("|") };
   });
-  check("Settings › Delivery progress notification: off by default; switched on, a notification follows the pallet count; an empty log removes it",
-    s.offFirst === 0 && s.shown && s.def === false && s.after === "2 of 5 pallets · 3 to go|BB 1 · FMCG 1 · FSDU 1 · Last QUB001899182|5|2" && s.cleared === "glasses|off", JSON.stringify(s));
+  check("Settings › Delivery progress notification: off by default; switched on, a notification follows the pallet count (an FSDU pallet shows under FSDU, not under its type); an empty log removes it",
+    s.offFirst === 0 && s.shown && s.def === false && s.after === "2 of 5 pallets · 3 to go|BB 1 · FSDU 1 · Last QUB001899182|5|2" && s.cleared === "glasses|off", JSON.stringify(s));
 
   // Build 67's "six seven" joke is for the website only.
   s = await page.evaluate(() => ({ j: sixSeven(67), foot: document.getElementById("verText") ? document.getElementById("verText").textContent : "" }));

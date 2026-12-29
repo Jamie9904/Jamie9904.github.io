@@ -15,7 +15,7 @@ module.exports = async ({ browser, URL0 }) => {
     let html = ""; window.saveOnly = async (buf) => { html = typeof buf === "string" ? buf : ""; };
     await fallbackXls("2026-10-26"); return html.match(/Made with [^<]*/) ? html.match(/Made with [^<]*/)[0] : null;
   });
-  check("basic .xls fallback has the version line with a time", /^Made with LPN Pallet Log v\d+\.\d+.* on \d\d\/\d\d\/\d{4} at \d\d:\d\d\.$/.test(s || ""), s);
+  check("basic .xls fallback has the version line with the date and no time", /^Made with LPN Pallet Log v\d+\.\d+.* on \d\d\/\d\d\/\d{4}\.$/.test(s || ""), s);
   s = await p.evaluate(async () => {
     const texts = []; let kw = "";
     const any = () => new Proxy(function () {}, { get: (t, k) => k === "lastAutoTable" ? { finalY: 60 } : k === "internal" ? { pageSize: { getWidth: () => 210, getHeight: () => 297 } } : k === "getNumberOfPages" ? () => 1 : k === "output" ? () => new ArrayBuffer(4) : k === "text" ? (x) => { texts.push(String(x)); } : k === "setProperties" ? (o) => { kw = o.keywords; } : () => {} , apply: () => {} });

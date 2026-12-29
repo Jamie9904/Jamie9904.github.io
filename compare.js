@@ -50,7 +50,7 @@ function trimGrid(g){
 function logGridFrom(rows,d,who){
   // Counted the same way as the log's own export: refused pallets are left out of the total and counted on their own.
   const t=typeCounts(rows),c=t.c;
-  const side=[["Pallet Type","Count"],["Brown Box",c.BB],["FMCG",c.FMCG],["FPP",c.FPP],["Mixed",c.Mixed],["Total",t.total],["FSDU (not in total)",t.fsdu]].concat(t.refused?[["Refused (not in total)",t.refused]]:[]).concat([["",""],["Delivery Details",""],["Date",d||""],["Received by",who||""]]);
+  const side=[["Pallet Type","Count"],["Brown box (BB)",c.BB],["FMCG",c.FMCG],["FPP",c.FPP],["Mixed",c.Mixed],["Total",t.total],["FSDU (not in total)",t.fsdu]].concat(t.refused?[["Refused (not in total)",t.refused]]:[]).concat([["",""],["Delivery Details",""],["Date",d||""],["Received by",who||""]]);
   const n=Math.max(rows.length+1,side.length),g=[];
   for(let i=0;i<n;i++){
     const left=i===0?["LPN","Pallet Type","FSDU"]:rows[i-1]?[rows[i-1].lpn,rows[i-1].type,rows[i-1].fsdu?"Yes":"No"]:["","",""];
@@ -472,7 +472,10 @@ async function readLogPdf(f,say){
     const head=items.find(i=>i.str.trim()==="LPN");
     if(!head)continue;
     const x=head.transform[4],y=head.transform[5];
-    items.forEach(i=>{if(i!==head&&i.transform[5]<y-1&&Math.abs(i.transform[4]-x)<6)col.push(i.str.trim())});
+    // Build-67 PDFs draw each LPN whole and then its DC letters and last three digits again in bold on top, so a
+    // piece that is part of a longer item on the same line is the bold copy, not another LPN.
+    const cand=items.filter(i=>i!==head&&i.transform[5]<y-1&&Math.abs(i.transform[4]-x)<6);
+    cand.forEach(i=>{const t=i.str.trim();if(!cand.some(o=>o!==i&&Math.abs(o.transform[5]-i.transform[5])<2&&o.str.trim().length>t.length&&o.str.trim().indexOf(t)>=0))col.push(t)});
   }
   if(col.length)return col;
   return readPdf(f,say);

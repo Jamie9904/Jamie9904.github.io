@@ -29,7 +29,7 @@ module.exports = async ({ browser, URL0 }) => {
     check("LPNs in Courier New", s.lpnFont === "Courier New", s.lpnFont);
     check("page footer with page numbers", /Page &P of &N/.test(s.footer || ""), s.footer);
     check("footer names the app version and build", /LPN Pallet Log v\d+\.\d+ \(build \d+\)/.test(s.footer || ""), s.footer);
-    check("note under the tables says which version made it", /^Made with LPN Pallet Log v\d+\.\d+ \(build \d+\) on \d\d\/\d\d\/\d{4} at \d\d:\d\d\.$/.test(s.made || ""), s.made);
+    check("note under the tables says which version made it, with the date and no time", /^Made with LPN Pallet Log v\d+\.\d+ \(build \d+\) on \d\d\/\d\d\/\d{4}\.$/.test(s.made || ""), s.made);
     check("fits one page wide, header repeats", s.fit === 1 && s.titles === s.hdrRow + ":" + s.hdrRow, s);
     check("delivery details include the trailer", s.side.includes("Trailer number"), s.side);
     check("LPN column fits the longest LPN (13 characters)", s.lpnW >= 27, s.lpnW);

@@ -54,7 +54,7 @@ module.exports = async ({ browser, URL0 }) => {
       const vp = pg.getViewport({ scale: 1 }); const cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
       await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
       const px = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data; let ink = 0; for (let i = 3; i < px.length; i += 4) if (px[i] > 0 && px[i - 1] < 128) ink++;
-      return { version: pdfjsLib.version, ink, size: buf.byteLength, rows: imp.rows, notes: imp.notes, sealOut: imp.sealOut, cmp, oneLine: words.includes("RUN0001830763"), footer: words.find(w => /^LPN Pallet Log v/.test(w)) || null };
+      return { version: pdfjsLib.version, ink, size: buf.byteLength, rows: imp.rows, notes: imp.notes, sealOut: imp.sealOut, cmp, oneLine: words.includes("RUN0001830763"), words, footer: words.find(w => /^LPN Pallet Log v/.test(w)) || null };
     });
     check("real jsPDF: the log PDF is made", s.size > 4000, s.size);
     check("real pdf.js: the pinned version is the one loaded", s.version === JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).devDependencies["pdfjs-dist"], s.version);
@@ -62,6 +62,9 @@ module.exports = async ({ browser, URL0 }) => {
     check("real jsPDF: importing the PDF gives back the same pallets and notes", JSON.stringify(s.rows) === JSON.stringify(LOG) && s.notes === NOTE && s.sealOut === "S2002", s);
     check("real jsPDF: the Manifest check reads the same LPNs from the PDF", JSON.stringify(s.cmp) === JSON.stringify(LOG.map(r => r.lpn)), s.cmp);
     check("real jsPDF: a 13-character LPN stays on one line", s.oneLine, s);
+    check("real jsPDF: the log PDF puts the answer first (total, a Check before signing box for the damaged pallet) and ends with comment lines and a sign-off",
+      ["pallets in total", "By pallet type", "Check before signing", "Damaged", "Comments", "Signed off", "Checked by (print)"].every(w => s.words.includes(w)), s.words);
+    check("real jsPDF: the log PDF's sign-off has no Driver line", !s.words.includes("Driver"), s.words);
     check("real jsPDF: the footer names the version", /^LPN Pallet Log v\d+\.\d+ \(build \d+\)/.test(s.footer || ""), s.footer);
     s = await p.evaluate(async () => {
       let out = null; window.sendFile = async (buf, name) => { out = new File([buf], name); };
@@ -101,8 +104,10 @@ module.exports = async ({ browser, URL0 }) => {
         cmpBooked.clear(); cmpBooked.add("VLT0039770371");
         const C = cmpData(), out = await buildCmpPdf(C.res, C.cnt, C.man.length, "2026-10-26", null, "", C.nmDcs, cmpByDc(C), C.dups);
         cmpBooked.clear(); saveBooked();
-        const pdf = await openPdf(new Uint8Array(out.slice ? out.slice(0) : out)), pg = await pdf.getPage(1);
-        return (await pg.getTextContent()).items.map(i => i.str.trim()).filter(Boolean);
+        // The answer is on page 1 and every LPN with its Booked in box follows, so read every page.
+        const pdf = await openPdf(new Uint8Array(out.slice ? out.slice(0) : out)), words = [];
+        for (let n = 1; n <= pdf.numPages; n++) words.push(...(await (await pdf.getPage(n)).getTextContent()).items.map(i => i.str.trim()).filter(Boolean));
+        return words;
       });
       // Words may wrap at a space ("Booked / in"), but none may be broken in the middle.
       const words = r.join(" ").split(/\s+/), want = ["VLT0039770371", "IM00012345678", "MANIFEST", "manifest", "Booked", "Yes"];
