@@ -460,7 +460,14 @@ public class LpnNativePlugin extends Plugin {
             i.putExtra("total", call.getInt("total", 0));
             i.putExtra("counts", call.getString("counts", "{}"));
             i.putExtra("finished", Boolean.TRUE.equals(call.getBoolean("finished", false)));
-            getContext().sendBroadcast(i);
+            if (android.os.Build.VERSION.SDK_INT >= 34) {
+                // Android 14+: share this app's identity with the receiver, so the glasses app can check who sent it.
+                android.app.BroadcastOptions o = android.app.BroadcastOptions.makeBasic();
+                o.setShareIdentityEnabled(true);
+                getContext().sendBroadcast(i, null, o.toBundle());
+            } else {
+                getContext().sendBroadcast(i);
+            }
         } catch (Exception e) { /* nothing to do: the glasses are optional */ }
         call.resolve();
     }
