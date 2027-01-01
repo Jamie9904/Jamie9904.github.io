@@ -432,7 +432,7 @@ async function tallyPdf(want1,want2){
   table(top2,body,n1);
   if(doc.getNumberOfPages()>2)return {ok:false,page:2,rows:n2,rows1:n1};
   const sy=doc.lastAutoTable.finalY+5;
-  doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(70);doc.text("Total = BB + FMCG + FPP + Mixed. Leave FSDU and refused pallets out of it.",L,sy);doc.setTextColor(0);
+  doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(70);doc.text("Total = BB + FMCG + FPP + Mixed. Mark FSDU pallets under FSDU only, and leave refused pallets out.",L,sy);doc.setTextColor(0);
   const cw=(PDF_R-L-8)/2;["Checked by","Signature"].forEach((l,i)=>{const x=L+i*(cw+8);doc.setFontSize(7.5);doc.setTextColor(70);doc.text(l,x,sy+13);doc.setTextColor(0);pdfRule(doc,x,sy+14.2,x+cw,0.3)});
   pdfFooter(doc,0,true,true);
   return {ok:true,buf:doc.output("arraybuffer"),pages:doc.getNumberOfPages(),rows1:n1,rows2:n2};
