@@ -465,6 +465,8 @@ Not covered: the Guide's two reworded sentences and the new changelog bullet (no
 
 Not covered: the Android side (`LpnNativePlugin.glassesCounts`: the intent's action, package and extras, and that nothing fails without the companion app), a refused pallet, damage or description edits, Clear all, the switch with the pallet log off, and whether any real glasses companion app receives the broadcast.
 
+**Commits `eb5e48d` and `6382658` (Send counts to glasses: the companion app in the manifest's `<queries>`, and the sender's identity shared on Android 14+; on `updates`, for the next APK):** no check added or changed (`check-offline.js` is untouched; both changes are in the Android-only Java and manifest patch, which the stand-in `LpnNative` doesn't run). Compile-only Android runs passed: 53180047813 (`eb5e48d`) and 53182356796 (`6382658`), both `apk=false`; GitHub's Checks passed. Not covered: that the `<queries>` entry is in the built manifest, which `sendBroadcast` form is used on which Android version, and whether a real companion app receives the broadcast and sees the sender; neither has been tried on a phone with the companion app.
+
 **Commits `d0e59fb` and `5121aca` (build 67 follow-ups; on `main` since `ae749e4`):** no website check added or changed, so still 625 locally (the real-library export checks skipped), as reported by the session that made the change; GitHub's Checks and the Android app workflow passed on `5121aca`. 1 more offline check in `tools/android/check-offline.js` (147, counting from the 146 above):
 
 - **the website's build 67 joke (six seven) isn't in the Android app**: in the offline copy, `sixSeven(67)` is empty and `#verText`'s text doesn't contain "six seven".

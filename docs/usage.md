@@ -989,6 +989,8 @@ What's new after installing Android APK build 14 has three lines: "Is this logge
 - **What it sends:** an Android broadcast to the companion app `com.smartglasses.companion` only, with the pallet total and the count of each pallet type that has at least one pallet, for example total 10 with `{"BB":6,"FMCG":4}`, and whether the delivery is finished. The total and the type counts are the same as the app's totals: FSDU and refused pallets aren't in them. No LPNs, delivery details, names or anything else are sent.
 - **Finished delivery:** on **Start new delivery** it sends the counts of the delivery just finished, marked as finished.
 - **No glasses app:** if the companion app isn't installed nothing happens, and the app shows no message or error. It doesn't ask for any permission.
+- **Android 11 and later:** the app names the companion app in its manifest (since commit `eb5e48d`), so Android lets the counts reach it.
+- **Who sent it:** on Android 14 and later the app lets the companion app see that the counts came from LPN Pallet Log, so it can check the sender (since commit `6382658`, at the owner's request). Older Android sends the same counts without that.
 - It is separate from **Delivery progress notification**: either can be on without the other.
 
 **Opening and sharing files into the app.** The app is offered when you open or share a PDF, an Excel file (`.xlsx` or `.xls`), a CSV, a backup (`.json`) or a photo from another app (Files, Gmail, WhatsApp and so on). Files over 40 MB are refused with "The file is too large to open (over 40 MB)."
