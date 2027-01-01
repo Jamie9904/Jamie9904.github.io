@@ -448,7 +448,8 @@
         + '<h4 class="apksub">Display</h4>'
         + (has("palletLog") ? '<label class="chk"><input type="checkbox" id="apkBig"><span><b class="apkt">Bigger buttons, for gloves</b><small class="apkd">Add, Scan, the pallet types, Undo, and the camera scanner’s buttons.</small></span></label>' : "")
         + '<div class="row"><button type="button" id="apkColours" hidden>Use the phone’s colours</button></div>'
-        + (has("palletLog") ? '<h4 class="apksub">Notifications</h4><label class="chk"><input type="checkbox" id="apkGlasses"><span><b class="apkt">Delivery progress notification</b><small class="apkd">Keeps a notification with the pallet count, the types and the last LPN up to date while you scan. It makes no sound.</small></span></label>' : "")
+        + (has("palletLog") ? '<h4 class="apksub">Notifications</h4><label class="chk"><input type="checkbox" id="apkGlasses"><span><b class="apkt">Delivery progress notification</b><small class="apkd">Keeps a notification with the pallet count, the types and the last LPN up to date while you scan. It makes no sound.</small></span></label>'
+          + '<label class="chk"><input type="checkbox" id="apkGlassCounts"><span><b class="apkt">Send counts to glasses</b><small class="apkd">Sends the pallet total and the count for each type to the smart-glasses companion app after each change and when a delivery is finished. No LPNs or other details are sent.</small></span></label>' : "")
         + '<h4 class="apksub">Exports</h4><p class="note" id="apkDirNote"></p><div class="row"><button type="button" id="apkDirPick">Choose a folder for exports</button><button type="button" id="apkDirOff" hidden>Stop saving there</button></div>'
         + '<div class="row"><button type="button" id="apkFilesSet">Exported files</button></div>';
       $("panelBody").prepend(box);
@@ -457,7 +458,7 @@
       $("apkFilesSet").onclick = () => showFiles();
       const sw = (id, key, def) => { const c = $(id); if (!c) return; c.checked = pref(key, def); c.onchange = () => { try { localStorage.setItem(key, c.checked ? "on" : "off"); } catch (e) {} }; };
       sw("apkQuiet", "lpnapkquiet", true); sw("apkDcWarn", "lpnapkdcwarn", true); sw("apkFpp", "lpnapkfpp", true); sw("apkAutoTorch", "lpnapkautotorch", true);
-      sw("apkCam", "lpnapkcamscan", true); sw("apkSpeak", "lpnapkspeak", false); sw("apkBig", "lpnapkbig", false); sw("apkHand", "lpnapkhand", true); sw("apkTen", "lpnapkten", true); sw("apkNight", "lpnapknight", false); sw("apkGlasses", "lpnapkglasses", false);
+      sw("apkCam", "lpnapkcamscan", true); sw("apkSpeak", "lpnapkspeak", false); sw("apkBig", "lpnapkbig", false); sw("apkHand", "lpnapkhand", true); sw("apkTen", "lpnapkten", true); sw("apkNight", "lpnapknight", false); sw("apkGlasses", "lpnapkglasses", false); sw("apkGlassCounts", "lpnapkglasscounts", false);
       if ($("apkGlasses")) $("apkGlasses").addEventListener("change", () => { if ($("apkGlasses").checked && N() && typeof N().askNotify === "function") N().askNotify().catch(() => {}); syncGlasses(); });
       if ($("apkHand")) $("apkHand").addEventListener("change", syncHand);
       const dirShow = () => { const d = dirGet(), n = $("apkDirNote"); if (!n) return;
@@ -1394,6 +1395,35 @@
     syncGlasses();
     if (typeof window.save === "function") { const orig = window.save; window.save = function () { const r = orig.apply(this, arguments); clearTimeout(glT); glT = setTimeout(syncGlasses, 300); return r; }; }
     const ex = $("expect"); if (ex) ex.addEventListener("input", () => { clearTimeout(glT); glT = setTimeout(syncGlasses, 300); });
+  });
+
+  /* Send counts to glasses (the owner asked for this to stay in every version): off unless switched on in
+     Settings › Android app. After any pallet is added, changed or removed, and when a delivery is finished with
+     Start new delivery, it sends the companion app a broadcast with only the total and the count for each type
+     (the same counts as the app's totals: FSDU and refused pallets aren't in them). Nothing else changes. */
+  const gcSig = list => JSON.stringify(list.map(r => [r.lpn, r.type, r.fsdu ? 1 : 0, r.ref ? 1 : 0, r.dmg ? 1 : 0, r.desc || ""]));
+  function gcSend(list, finished) {
+    if (!N() || typeof N().glassesCounts !== "function") return;
+    const t = typeCounts(list), counts = {};
+    TYPES.forEach(k => { if (t.c[k]) counts[k] = t.c[k]; });
+    N().glassesCounts({ total: t.total, counts: JSON.stringify(counts), finished: !!finished }).catch(() => {});
+  }
+  if (N()) window.addEventListener("load", () => {
+    if (typeof window.save !== "function") return;
+    let prev = rows.slice(), prevSig = gcSig(prev);
+    const orig = window.save;
+    window.save = function () {
+      const r = orig.apply(this, arguments);
+      try {
+        const sig = gcSig(rows);
+        if (sig !== prevSig && pref("lpnapkglasscounts", false) && has("palletLog")) {
+          const h = typeof hist !== "undefined" && hist[0], done = !rows.length && prev.length && h && Array.isArray(h.rows) && gcSig(h.rows) === prevSig;
+          gcSend(done ? prev : rows, done);
+        }
+        prev = rows.slice(); prevSig = sig;
+      } catch (e) {}
+      return r;
+    };
   });
 
   /* Volume-down: starts Live scan, or stops it. On unless switched off in Settings, and only with Live scan on. */

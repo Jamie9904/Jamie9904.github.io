@@ -59,6 +59,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
         phoneColours: async () => ({ available: true, bg: "#1a1c1e", ac: "#9ecaff" }),
         scanners: async () => ({ names: [] }),
         notify: async o => { window.Capacitor.Plugins.LpnNative.calls.push(["notify", o.title, o.text]); return { shown: true }; },
+        glassesCounts: async o => { window.Capacitor.Plugins.LpnNative.calls.push(["glassCounts", JSON.stringify(o)]); },
         glasses: async o => { window.Capacitor.Plugins.LpnNative.calls.push(o.off ? ["glasses", "off"] : ["glasses", o.title, o.text, o.max, o.now]); return { shown: !o.off }; },
         askNotify: async () => { window.Capacitor.Plugins.LpnNative.calls.push(["askNotify"]); return { asked: true }; },
         startTextScan: async o => { window.Capacitor.Plugins.LpnNative.calls.push(["textScan", (o || {}).target]); },
@@ -901,6 +902,33 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
   });
   check("Settings › Delivery progress notification: off by default; switched on, a notification follows the pallet count (an FSDU pallet shows under FSDU, not under its type); an empty log removes it",
     s.offFirst === 0 && s.shown && s.def === false && s.after === "2 of 5 pallets · 3 to go|BB 1 · FSDU 1 · Last QUB001899182|5|2" && s.cleared === "glasses|off", JSON.stringify(s));
+  // Send counts to glasses: off by default; switched on, a broadcast with only the total and type counts after each change, and finished:true on Start new delivery.
+  s = await page.evaluate(async () => {
+    const N = window.Capacitor.Plugins.LpnNative, wait = ms => new Promise(r => setTimeout(r, ms)), g = () => N.calls.filter(c => c[0] === "glassCounts").map(c => c[1]);
+    const keep = rows.slice(); try { localStorage.removeItem("lpnapkglasscounts"); } catch (e) {}
+    N.calls.length = 0; rows = [{ lpn: "VLT004040281", type: "BB", fsdu: false }]; save(); render(); await wait(100);
+    const offSent = g().length;
+    openHelp("settings", "Settings"); await wait(200); const box = document.getElementById("apkGlassCounts"), shown = !!box, def = box && box.checked;
+    box.checked = true; box.dispatchEvent(new Event("change")); await wait(50); closeHelp();
+    N.calls.length = 0;
+    rows.push({ lpn: "VLT004040282", type: "FMCG", fsdu: false }); save(); render(); await wait(50);     // added
+    rows.push({ lpn: "QUB001899182", type: "BB", fsdu: true }); save(); render(); await wait(50);       // added (FSDU: not in the counts)
+    rows[1] = Object.assign({}, rows[1], { type: "BB" }); save(); render(); await wait(50);            // edited
+    rows.splice(0, 1); save(); render(); await wait(50);                                              // removed
+    const same = g().length; save(); await wait(50); const noChange = g().length === same;           // a save with no pallet change sends nothing
+    exported = { sig: logSig() }; newDelivery(); await wait(100);                                      // finished
+    const sent = g(), all = sent.join(" ");
+    try { localStorage.removeItem("lpnapkglasscounts"); } catch (e) {}
+    rows = keep; save(); render();
+    return { offSent, shown, def, sent, noChange, leak: /VLT|QUB|RBY|RUN/.test(all) };
+  });
+  check("Settings › Send counts to glasses: off by default and sends nothing; switched on, each add, edit and remove sends only the total and type counts, and Start new delivery sends finished:true",
+    s.offSent === 0 && s.shown && s.def === false && s.noChange && !s.leak && JSON.stringify(s.sent) === JSON.stringify([
+      '{"total":2,"counts":"{\\"BB\\":1,\\"FMCG\\":1}","finished":false}',
+      '{"total":2,"counts":"{\\"BB\\":1,\\"FMCG\\":1}","finished":false}',
+      '{"total":2,"counts":"{\\"BB\\":2}","finished":false}',
+      '{"total":1,"counts":"{\\"BB\\":1}","finished":false}',
+      '{"total":1,"counts":"{\\"BB\\":1}","finished":true}']), JSON.stringify(s));
 
   // Build 67's "six seven" joke is for the website only.
   s = await page.evaluate(() => ({ j: sixSeven(67), foot: document.getElementById("verText") ? document.getElementById("verText").textContent : "" }));

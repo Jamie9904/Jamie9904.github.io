@@ -448,6 +448,23 @@ public class LpnNativePlugin extends Plugin {
        buzz on every pallet; not "ongoing", because notification forwarders often skip those. {off:true} removes it. */
     private static final String GLASSES = "glasses";
 
+    /* Send counts to glasses (owner's permanent feature): a broadcast to the smart-glasses companion app only
+       (setPackage), with the delivery's counts and nothing else: no LPNs, names or other details. If that app
+       isn't installed Android simply delivers it to no one, so this never fails or shows anything. */
+    @PluginMethod
+    public void glassesCounts(PluginCall call) {
+        try {
+            Intent i = new Intent("com.smartglasses.companion.PALLET_UPDATE");
+            i.setPackage("com.smartglasses.companion");
+            i.putExtra("version", 1);
+            i.putExtra("total", call.getInt("total", 0));
+            i.putExtra("counts", call.getString("counts", "{}"));
+            i.putExtra("finished", Boolean.TRUE.equals(call.getBoolean("finished", false)));
+            getContext().sendBroadcast(i);
+        } catch (Exception e) { /* nothing to do: the glasses are optional */ }
+        call.resolve();
+    }
+
     @PluginMethod
     public void glasses(PluginCall call) {
         Context ctx = getContext();
