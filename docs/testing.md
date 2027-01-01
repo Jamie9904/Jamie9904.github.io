@@ -453,6 +453,18 @@ Not covered: the log PDF's new "Not in the total" list with FSDU and its "FSDU p
 
 - Changed in `04-version-note.js`: **basic .xls fallback has the version line with the date and no time** (was "… with a time"): the "Made with …" text from `fallbackXls("2026-10-26")` must match `^Made with LPN Pallet Log vX.Y… on dd/mm/yyyy\.$` (was "… on dd/mm/yyyy at hh:mm.").
 
+**Commit `9e6d112` (build 68, clearer FSDU wording; on `updates`, not live yet):** 1 new website check in `225-two-phones-tally.js`, none changed:
+
+- **the blank tally sheet says to mark FSDU pallets under FSDU only, so its totals match the app's**: among the texts the stand-in jsPDF received for the tally sheet, one matches "Mark FSDU pallets under FSDU only" (on failure it prints the texts starting "Total =").
+
+Not covered: the Guide's two reworded sentences and the new changelog bullet (no check reads them).
+
+**Commit `c216130` (Send counts to glasses, Android only; on `updates`, for the next APK):** 1 more offline check in `tools/android/check-offline.js`, which passed on GitHub in the Android app workflow run 53177854245; a compile-only run (53177853645, `apk=false`) showed the Java compiles. The stand-in `LpnNative` gets `glassesCounts(o)`, which records `["glassCounts", JSON.stringify(o)]`. New:
+
+- **Settings › Send counts to glasses: off by default and sends nothing; switched on, each add, edit and remove sends only the total and type counts, and Start new delivery sends finished:true**: with `lpnapkglasscounts` removed, logging one BB pallet (`VLT004040281`) sends nothing; Settings shows `#apkGlassCounts`, unticked. After ticking it (a `change` event) and closing Settings: adding an FMCG pallet, adding a BB FSDU pallet, changing the FMCG pallet to BB, removing the first pallet, then a `save()` with no change (which must send nothing), then `newDelivery()` (with `exported` set so it doesn't stop) must send exactly, in order, `{"total":2,"counts":"{\"BB\":1,\"FMCG\":1}","finished":false}` twice (the FSDU pallet isn't counted), `{"total":2,"counts":"{\"BB\":2}","finished":false}`, `{"total":1,"counts":"{\"BB\":1}","finished":false}` and `{"total":1,"counts":"{\"BB\":1}","finished":true}`; none of them may contain VLT, QUB, RBY or RUN. The switch is removed and the log put back afterwards.
+
+Not covered: the Android side (`LpnNativePlugin.glassesCounts`: the intent's action, package and extras, and that nothing fails without the companion app), a refused pallet, damage or description edits, Clear all, the switch with the pallet log off, and whether any real glasses companion app receives the broadcast.
+
 **Commits `d0e59fb` and `5121aca` (build 67 follow-ups; on `main` since `ae749e4`):** no website check added or changed, so still 625 locally (the real-library export checks skipped), as reported by the session that made the change; GitHub's Checks and the Android app workflow passed on `5121aca`. 1 more offline check in `tools/android/check-offline.js` (147, counting from the 146 above):
 
 - **the website's build 67 joke (six seven) isn't in the Android app**: in the offline copy, `sixSeven(67)` is empty and `#verText`'s text doesn't contain "six seven".
