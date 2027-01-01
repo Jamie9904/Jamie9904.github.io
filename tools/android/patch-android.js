@@ -28,8 +28,10 @@ edit(man, /(<manifest[^>]*>)/, `$1
     <uses-feature android:name="android.hardware.camera" android:required="false" />`);
 // Scan by photo opens the camera app (the page's capture="environment" input). Since Android 11 an app has to say it
 // will look for a camera app, or Android finds none and the photo picker opens instead (the same as Upload photo).
+// The smart-glasses companion app is named too, so Android 11+ lets Send counts to glasses reach it.
 edit(man, /(<application)/, `<queries>
         <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
+        <package android:name="com.smartglasses.companion" />
     </queries>
     $1`);
 // The app's data stays on the phone: no copies in Google's backups (the owner keeps backups with Download backup).
